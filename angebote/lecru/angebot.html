@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>TaxiAds Angebot Le Cru</title>
+<style>
+/* Layout nach dem Muster der Folienprofis-Angebote (16:9-Seiten), im TaxiAds-CI:
+   Blau #23AFFF, Schwarz, Pin-Gelb #FFC200 sparsam, Radio Canada + Inter.
+   Le-Cru-Braun #3B1F17 nur in Bildern und Kundenbezug. */
+@font-face{font-family:"Radio Canada";font-weight:600;src:url(fonts/radio-canada-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Radio Canada";font-weight:700;src:url(fonts/radio-canada-latin-700-normal.woff2) format("woff2")}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#888}
+body{font:24px/1.45 Inter,Arial,sans-serif;color:#1b1b1b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:1920px;height:1080px;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-after:page;padding:80px 96px 0}
+.pg:last-child{page-break-after:auto;break-after:auto}
+h1,h2,h3,.big{font-family:"Radio Canada",Inter,sans-serif;font-weight:700;letter-spacing:-.015em;margin:0;color:#000}
+h1{font-size:96px;line-height:1}
+h2{font-size:58px;line-height:1.05}
+h3{font-size:38px;line-height:1.1}
+.bar{width:44px;height:6px;background:#23afff;margin-bottom:18px}
+.kick{font:600 20px "Radio Canada",Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#515151;margin:0 0 10px}
+.muted{color:#515151}
+.foot{position:absolute;left:96px;right:96px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#8a8f94}
+.foot img{height:30px}
+.foot.dark{color:#9aa3ab}
+/* Cover */
+.cover{padding:0;background:#0d0f11}
+.cover .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 34%,rgba(0,0,0,0) 52%,rgba(0,0,0,0) 78%,rgba(0,0,0,.6) 100%)}
+.cover .brand{position:absolute;left:96px;bottom:60px;display:flex;align-items:center;gap:18px}
+.cover .brand img{height:64px}
+.cover .txt{position:absolute;left:96px;right:96px;top:84px;color:#fff}
+.cover h1{color:#fff;font-size:104px;max-width:1500px}
+.cover .kick{color:#23afff}
+.cover p{font-size:28px;margin:22px 0 0;max-width:1100px;color:#eef3f6}
+.cover .ph{object-position:50% 70%}
+.cover .meta{position:absolute;right:96px;bottom:60px;text-align:right;font-size:22px;color:#cfd8de;white-space:nowrap}
+.cover .meta b{display:block;color:#fff;font:700 26px "Radio Canada",Inter,sans-serif}
+.tag{position:absolute;right:20px;bottom:16px;font-size:15px;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px}
+/* Auf einen Blick */
+.glance{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:44px;height:640px}
+.panel{background:#f2f5f7;border-radius:22px;padding:40px 44px}
+.panel ol{list-style:none;margin:18px 0 0;padding:0;counter-reset:n}
+.panel li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;padding:20px 0;border-top:1px solid #dde3e8;font-size:26px}
+.panel li:first-child{border-top:0}
+.panel li::before{content:counter(n);font:700 26px "Radio Canada",Inter,sans-serif}
+.price{background:#23afff;border-radius:22px;padding:40px 44px;display:flex;flex-direction:column;color:#000}
+.price .kick{color:#000}
+.price .grow{flex:1}
+.price .amt{font:700 104px/1 "Radio Canada",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.price .sub{font-size:22px;margin-top:12px}
+.price .note{font-size:20px}
+/* Detail */
+.det{display:grid;grid-template-columns:1.55fr 1fr;gap:56px;height:900px}
+.det .pics{display:grid;gap:24px;align-content:start}
+.det .pics figure{margin:0;position:relative;border-radius:18px;overflow:hidden;background:#ddd}
+.det .pics img{display:block;width:100%;height:100%;object-fit:cover}
+.one figure{height:860px}
+.two figure{height:418px}
+.det .side{display:flex;flex-direction:column;padding-top:6px}
+.check{list-style:none;padding:0;margin:26px 0 0}
+.check li{padding:16px 0 16px 40px;border-top:1px solid #e3e8ec;position:relative;font-size:24px}
+.check li::before{content:"✓";position:absolute;left:4px;top:15px;color:#23afff;font-weight:700}
+.minip{margin-top:auto;margin-bottom:60px;background:#23afff;border-radius:18px;padding:26px 30px}
+.minip .s{font-size:20px}
+.minip .a{font:700 64px/1.05 "Radio Canada",Inter,sans-serif;white-space:nowrap}
+.minip.alt{background:#000;color:#fff}
+.minip.alt .a{color:#fff}
+/* Karten */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.card{background:#f2f5f7;border-radius:20px;padding:34px 34px 38px;font-size:22px;color:#3a3f44}
+.card h3{font-size:30px;margin-bottom:12px}
+.card.hi{background:#23afff;color:#000}
+.card .n{font:700 52px/1 "Radio Canada",Inter,sans-serif;color:#000;margin-bottom:8px;white-space:nowrap}
+.strip{margin-top:28px;height:330px;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.strip img{width:100%;height:100%;object-fit:cover;border-radius:20px}
+/* Tabelle */
+table{width:100%;border-collapse:collapse;margin-top:30px;font-size:22px}
+th{background:#000;color:#fff;text-align:left;padding:14px 16px;font-weight:600}
+td{padding:14px 16px;border-bottom:1px solid #e3e8ec}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sum td{color:#515151}
+tr.tot td{background:#23afff;color:#000;font-weight:700;border:0}
+.small{font-size:18px;color:#6b7176;margin-top:16px}
+.hd{display:flex;justify-content:space-between;align-items:end}
+.hd .small{margin:0 0 6px}
+/* Ablauf */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin-top:56px}
+.steps div{border-top:4px solid #000;padding-top:22px}
+.steps .no{font:700 36px "Radio Canada",Inter,sans-serif;color:#b9c2c9}
+.steps b{display:block;font:700 30px "Radio Canada",Inter,sans-serif;margin:14px 0 10px}
+.steps p{margin:0;font-size:22px;color:#515151}
+.prep{margin-top:56px;background:#f2f5f7;border-radius:18px;padding:30px 36px;font-size:22px}
+.prep b{font-family:"Radio Canada",Inter,sans-serif;font-size:26px;display:block;margin-bottom:4px}
+/* Auftrag */
+.opt{display:grid;grid-template-columns:44px 1fr auto;gap:20px;align-items:start;padding:24px 0;border-bottom:1px solid #e3e8ec}
+.box{width:34px;height:34px;border:3px solid #000;border-radius:6px;margin-top:4px}
+.opt b{font:700 30px "Radio Canada",Inter,sans-serif;display:block}
+.opt span{font-size:20px;color:#6b7176}
+.opt .p{font:700 32px "Radio Canada",Inter,sans-serif;white-space:nowrap}
+.opt .rec{display:inline-block;background:#23afff;color:#000;font:600 16px Inter,sans-serif;padding:3px 10px;border-radius:999px;margin-left:12px;vertical-align:4px}
+.sig{display:grid;grid-template-columns:1fr 1.6fr;gap:60px;margin-top:70px;font-size:18px;color:#6b7176}
+.sig div{border-top:2px solid #000;padding-top:10px}
+/* Schluss */
+.end{background:#0d0f11;color:#cfd8de;padding:150px 160px 0}
+.end h1{color:#fff;font-size:104px;max-width:1000px}
+.end .who{margin-top:44px;font-size:26px;line-height:1.6}
+.end .who b{color:#fff;font-family:"Radio Canada",Inter,sans-serif}
+.end .who .c{color:#23afff;font-weight:600}
+.end .fine{margin-top:40px;font-size:19px;color:#8c969e;max-width:1350px}
+.end .foot{left:160px;right:160px}
+</style>
+</head>
+<body>
+
+<!-- 1 Titel -->
+<section class="pg cover">
+  <img class="ph" src="img/viz_voll.jpg" alt="">
+  <div class="shade"></div>
+  <div class="brand"><img src="img/taxiads_logo_weiss.png" alt="TaxiAds"></div>
+  <div class="txt">
+    <div>
+      <div class="bar"></div>
+      <p class="kick">Angebot für Le Cru · Comptoir de Champagne</p>
+      <h1>Champagner, der durch Wien fährt.</h1>
+      <p>Taxiwerbung für Le Cru: auf den Seiten, auf der hinteren Scheibe oder auf dem ganzen Taxi. Rund um die Uhr in der Innenstadt unterwegs.</p>
+    </div>
+  </div>
+  <div class="meta"><b>Angebot TA-2026-1209-01</b>9. Dezember 2026<br>Visualisierung auf unserem Taxi</div>
+</section>
+
+<!-- 2 Auf einen Blick -->
+<section class="pg">
+  <div class="bar"></div>
+  <p class="kick">Ihr Angebot auf einen Blick</p>
+  <h2>Unsere Empfehlung: Seiten und Heckscheibe.</h2>
+  <div class="glance">
+    <div class="panel">
+      <p class="kick">Das bekommen Sie</p>
+      <ol>
+        <li>3 Taxis mit Le Cru auf den Seiten, links und rechts</li>
+        <li>Dieselben 3 Taxis mit Le Cru auf der hinteren Scheibe, mit QR-Code zum Onlineshop</li>
+        <li>6 Monate Laufzeit, rund um die Uhr in ganz Wien unterwegs</li>
+        <li>Design nach Ihrem Logo, Produktion, Montage und Entfernung am Ende inklusive</li>
+      </ol>
+    </div>
+    <div class="price">
+      <p class="kick">Ihr Preis</p>
+      <div class="grow"></div>
+      <div class="sub" style="margin:0 0 10px">für 6 Monate, alles inklusive, netto</div>
+      <div class="amt">10.950,00 €</div>
+      <div class="sub">20 % USt. 2.190,00 € · brutto 13.140,00 €</div>
+      <div class="grow"></div>
+      <div class="note">mit 10 % Kombi-Nachlass auf die Werbemiete</div>
+    </div>
+  </div>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 02 / 10</span></div>
+</section>
+
+<!-- 3 Seiten -->
+<section class="pg">
+  <div class="det">
+    <div class="pics one"><figure><img src="img/viz_seiten.jpg" alt=""><span class="tag">Visualisierung</span></figure></div>
+    <div class="side">
+      <p class="kick">Teil 1</p>
+      <h2>Seiten links und rechts.</h2>
+      <ul class="check">
+        <li>Ihr Logo auf den vorderen und hinteren Türen, beidseitig</li>
+        <li>Gut lesbar im Vorbeifahren, an Ampeln und Taxistandplätzen</li>
+        <li>Hochwertige Fahrzeugfolie, rückstandsfrei entfernbar</li>
+        <li>3 Taxis, 6 Monate Laufzeit</li>
+      </ul>
+      <div class="minip"><div class="s">3 Taxis · 6 Monate · netto</div><div class="a">8.400,00 €</div><div class="s">Produktion 2.100,00 € · Miete 6.300,00 €</div></div>
+    </div>
+  </div>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 03 / 10</span></div>
+</section>
+
+<!-- 4 Heckscheibe -->
+<section class="pg">
+  <div class="det">
+    <div class="pics one"><figure><img src="img/viz_heck.jpg" alt=""><span class="tag">Visualisierung</span></figure></div>
+    <div class="side">
+      <p class="kick">Teil 2</p>
+      <h2>Die hintere Scheibe.</h2>
+      <ul class="check">
+        <li>Lochfolie über die ganze Heckscheibe, von innen durchsichtig</li>
+        <li>Direkt im Blickfeld der Autofahrer dahinter, im Stau und an jeder Ampel</li>
+        <li>Mit QR-Code direkt zu Ihrem Onlineshop</li>
+        <li>Auf denselben 3 Taxis, 6 Monate</li>
+      </ul>
+      <div class="minip"><div class="s">3 Taxis · 6 Monate · netto</div><div class="a">3.450,00 €</div><div class="s">Produktion 750,00 € · Miete 2.700,00 €</div></div>
+    </div>
+  </div>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 04 / 10</span></div>
+</section>
+
+<!-- 5 Vollfolierung -->
+<section class="pg">
+  <div class="det">
+    <div class="pics two">
+      <figure><img src="img/viz_voll.jpg" alt=""><span class="tag">Visualisierung</span></figure>
+      <figure><img src="img/viz_voll2.jpg" alt=""><span class="tag">Visualisierung</span></figure>
+    </div>
+    <div class="side">
+      <p class="kick">Option für den großen Auftritt</p>
+      <h2>Das ganze Taxi in Le Cru.</h2>
+      <ul class="check">
+        <li>Vollfolierung in Ihren Farben, vom Kotflügel bis zum Heck</li>
+        <li>Über 300.000 Sichtkontakte pro Taxi und Monat</li>
+        <li>Für Markenaufbau und große Anlässe wie Silvester</li>
+        <li>2 Taxis, 12 Monate Laufzeit</li>
+      </ul>
+      <div class="minip alt"><div class="s">2 Taxis · 12 Monate · netto</div><div class="a">17.000,00 €</div><div class="s">Produktion 5.000,00 € · Miete 12.000,00 €</div></div>
+    </div>
+  </div>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 05 / 10</span></div>
+</section>
+
+<!-- 6 Warum -->
+<section class="pg">
+  <div class="bar"></div>
+  <p class="kick">Warum Taxi für Le Cru</p>
+  <h2>Ihre Kundschaft sitzt schon im Taxi.</h2>
+  <div class="cards">
+    <div class="card"><div class="n">1010 Wien</div><h3>Rund um den Petersplatz</h3>Taxis fahren täglich zwischen Hotels, Oper, Graben und Restaurants. Genau dort, wo Gäste Champagner kaufen und verschenken.</div>
+    <div class="card"><div class="n">10.000 km</div><h3>Pro Taxi und Monat</h3>Rund um die Uhr unterwegs, mit über 36.000 Stopps an Ampeln und Haltestellen. Auch am Abend, wenn gefeiert wird.</div>
+    <div class="card hi"><div class="n">QR-Code</div><h3>Unser Tipp: direkt in den Shop</h3>Ein QR-Code auf der hinteren Scheibe führt zu Ihren über 500 Champagnern im Onlineshop. Ohne Aufpreis.</div>
+  </div>
+  <div class="strip"><img src="img/lecru_glaeser.jpg" alt=""><img src="img/lecru_bar.jpg" alt=""><img src="img/lecru_flaschen.jpg" alt=""></div>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 06 / 10</span></div>
+</section>
+
+<!-- 7 Positionen -->
+<section class="pg">
+  <div class="hd"><div><div class="bar"></div><p class="kick">Alle Positionen</p><h2>Transparent gerechnet.</h2></div><p class="small">Empfehlung Seiten und Heckscheibe · alle Preise netto zzgl. 20 % USt.</p></div>
+  <table>
+    <thead><tr><th style="width:70px">Pos.</th><th>Leistung</th><th class="n">Menge</th><th class="n">Laufzeit</th><th class="n">Einzelpreis</th><th class="n">Gesamt</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Fahrzeugfolierung Seiten links und rechts: Design, Produktion, Montage, Entfernung</td><td class="n">3 Taxis</td><td class="n">einmalig</td><td class="n">700,00 €</td><td class="n">2.100,00 €</td></tr>
+      <tr><td>2</td><td>Werbeflächenmiete außen, Seiten links und rechts</td><td class="n">3 Taxis</td><td class="n">6 Monate</td><td class="n">350,00 €</td><td class="n">6.300,00 €</td></tr>
+      <tr><td>3</td><td>Lochfolie hintere Scheibe mit QR-Code: Produktion, Montage, Entfernung</td><td class="n">3 Taxis</td><td class="n">einmalig</td><td class="n">250,00 €</td><td class="n">750,00 €</td></tr>
+      <tr><td>4</td><td>Werbeflächenmiete hintere Scheibe</td><td class="n">3 Taxis</td><td class="n">6 Monate</td><td class="n">150,00 €</td><td class="n">2.700,00 €</td></tr>
+      <tr class="sum"><td></td><td>Summe der Positionen</td><td></td><td></td><td></td><td class="n">11.850,00 €</td></tr>
+      <tr class="sum"><td></td><td>Kombi-Nachlass 10 % auf die Werbemiete (Pos. 2 und 4)</td><td></td><td></td><td></td><td class="n">−900,00 €</td></tr>
+      <tr class="tot"><td></td><td>Gesamt netto · 20 % USt. 2.190,00 € · brutto 13.140,00 €</td><td></td><td></td><td></td><td class="n">10.950,00 €</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Die Werbemiete pro Taxi und Monat: Seiten 350,00 €, hintere Scheibe 150,00 €, Vollfolierung 500,00 €. Produktion Vollfolierung 2.500,00 € pro Taxi.</p>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 07 / 10</span></div>
+</section>
+
+<!-- 8 Ablauf -->
+<section class="pg">
+  <div class="bar"></div>
+  <p class="kick">Ablauf und Termine</p>
+  <h2>In vier Schritten auf der Straße.</h2>
+  <div class="steps">
+    <div><span class="no">01</span><b>Freigabe</b><p>Wir gestalten die Folie nach Ihrem Logo und schicken Ihnen die Ansicht zur Freigabe. Zwei Korrekturen inklusive.</p></div>
+    <div><span class="no">02</span><b>Produktion</b><p>Druck auf Fahrzeugfolie und Lochfolie, laminiert. Ca. 1 Woche ab Freigabe.</p></div>
+    <div><span class="no">03</span><b>Montage</b><p>Alle 3 Taxis werden an einem Tag foliert. Sie bekommen Fotos der fertigen Fahrzeuge.</p></div>
+    <div><span class="no">04</span><b>Unterwegs</b><p>6 Monate rund um die Uhr in Wien. Am Ende entfernen wir die Folie rückstandsfrei.</p></div>
+  </div>
+  <div class="prep"><b>Bitte vorbereiten</b>Ihr Logo als Vektordatei (PDF, AI oder SVG) und die Adresse, auf die der QR-Code führen soll.</div>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 08 / 10</span></div>
+</section>
+
+<!-- 9 Auftrag -->
+<section class="pg">
+  <div class="hd"><div><div class="bar"></div><p class="kick">Auftrag</p><h2>Einfach ankreuzen.</h2></div><p class="small">alle Preise netto zzgl. 20 % USt.</p></div>
+  <div style="margin-top:26px">
+    <div class="opt"><div class="box"></div><div><b>Seiten links und rechts plus hintere Scheibe <span class="rec">Empfehlung</span></b><span>3 Taxis · 6 Monate · mit 10 % Kombi-Nachlass</span></div><div class="p">10.950,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Nur Seiten links und rechts</b><span>3 Taxis · 6 Monate</span></div><div class="p">8.400,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Nur hintere Scheibe</b><span>3 Taxis · 6 Monate</span></div><div class="p">3.450,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Vollfolierung</b><span>2 Taxis · 12 Monate</span></div><div class="p">17.000,00 €</div></div>
+  </div>
+  <div class="sig"><div>Datum</div><div>Unterschrift, Stempel</div></div>
+  <p class="small">Zahlung: Produktion bei Auftrag, Werbemiete monatlich im Voraus, jeweils 14 Tage netto. Die Laufzeit beginnt mit dem Tag der Montage. Bitte unterschrieben an office@taxiads.at.</p>
+  <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 09 / 10</span></div>
+</section>
+
+<!-- 10 Schluss -->
+<section class="pg end">
+  <img src="img/pin.png" alt="" style="height:96px;margin-bottom:36px">
+  <h1>Wir freuen uns auf Ihre Kampagne.</h1>
+  <div class="who"><b>Boris Pavlovic · TaxiAds</b><br>PavloCars KG · Rueppgasse 7/2/7, 1020 Wien<br><span class="c">+43 676 921 79 60 · office@taxiads.at · www.taxiads.at</span></div>
+  <p class="fine">Angebot für Le Cru – Comptoir de Champagne, Petersplatz 8, 1010 Wien. Gültig 30 Tage. Über 300 Taxis in Wien, 35 Jahre Erfahrung im Taxigewerbe. Preise netto zzgl. 20 % USt. Design, Produktion, Montage und Entfernung der Folie inklusive. Werbeinhalte müssen den Vorgaben für Taxis in Wien entsprechen; wir prüfen sie vor der Produktion. Die Visualisierungen zeigen einen Entwurf; das endgültige Design stimmen wir mit Ihnen ab.</p>
+  <div class="foot dark"><span>FN 498792 v · UID ATU74108618</span><span>Angebot TA-2026-1209-01 · 10 / 10</span></div>
+</section>
+
+</body>
+</html>
