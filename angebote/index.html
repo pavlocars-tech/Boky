@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TaxiAds Angebotsgenerator</title>
-<meta name="claude:search" content="Ein Angebotsgenerator für Taxiwerbung in Wien: Pakete für Teilfolierung, Vollfolierung und In-Car Screens wählen, Kundendaten eintragen und ein fertiges A4-Angebot mit Positionen, Rabatten, Umsatzsteuer und Reichweite erhalten. Links stehen die Eingaben, rechts das Angebot als Papierseite in Gelb und Schwarz. Auch bekannt als Kostenvoranschlag, Offert oder Preisangebot für Fahrzeugwerbung.">
+<meta name="claude:search" content="Ein Angebotsgenerator für Taxiwerbung in Wien: Pakete für Teilfolierung der Seiten, Heckscheibe und Vollfolierung wählen, Kundendaten eintragen und ein fertiges A4-Angebot mit Positionen, Rabatten, Umsatzsteuer und Reichweite erhalten. Links stehen die Eingaben, rechts das Angebot als Papierseite in Gelb und Schwarz. Auch bekannt als Kostenvoranschlag, Offert oder Preisangebot für Fahrzeugwerbung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -89,7 +89,7 @@ tr.dis td{color:#0b6fb0}
 <header class="top">
   <div>
     <h1>TaxiAds Angebotsgenerator</h1>
-    <p>Paket wählen, Kunde eintragen, Angebot als PDF speichern. Leistungen und Reichweiten laut taxiads.at.</p>
+    <p>Paket wählen, Kunde eintragen, Angebot als PDF speichern. Seiten links & rechts, hintere Scheibe, Vollfolierung.</p>
   </div>
   <nav class="presets" id="presets" aria-label="Pakete"></nav>
 </header>
@@ -138,15 +138,13 @@ const UST = 0.20;
 
 // Produkte: monatlich je Einheit, einmalig je Einheit, Mindestlaufzeit
 const PRODUKTE = {
-  teil:  {name:"Teilfolierung Seitentüren", desc:"Werbefläche auf beiden Seiten des Taxis (vordere und hintere Türen)", unit:"Taxi", min:3, one:"Produktion, Montage & Demontage"},
-  heck:  {name:"Teilfolierung Heckscheibe", desc:"Durchsichtige Lochfolie über die ganze Heckscheibe", unit:"Taxi", min:3, one:"Produktion, Montage & Demontage"},
+  teil:  {name:"Teilfolierung Seiten links & rechts", desc:"Werbefläche auf beiden Fahrzeugseiten, links und rechts", unit:"Taxi", min:3, one:"Produktion, Montage & Demontage"},
+  heck:  {name:"Hintere Scheibe", desc:"Lochfolie über die ganze Heckscheibe, von innen weiterhin durchsichtig", unit:"Taxi", min:3, one:"Produktion, Montage & Demontage"},
   voll:  {name:"Vollfolierung", desc:"Ganzes Fahrzeug im Kampagnendesign, höchste Aufmerksamkeit", unit:"Taxi", min:6, one:"Produktion, Montage & Demontage"},
-  screen:{name:"In-Car Screen", desc:"Spot auf dem Kopfstützen-Screen im Fahrgastraum, im Loop bei jeder Fahrt", unit:"Screen", min:1, one:"Einrichtung & Ausspielung"},
-  design:{name:"Grafikdesign Folierung", desc:"Layout nach Ihrem CI inkl. 2 Korrekturschleifen und Druckdatenaufbereitung", unit:"Pauschale", min:0, single:true},
-  spot:  {name:"Spot-Produktion Screen", desc:"Animierter 15-Sekunden-Spot aus Ihrem Logo, Bildern und Text", unit:"Pauschale", min:0, single:true}
+  design:{name:"Grafikdesign Folierung", desc:"Layout nach Ihrem CI inkl. 2 Korrekturschleifen und Druckdatenaufbereitung", unit:"Pauschale", min:0, single:true}
 };
-const PREISE0 = {teil_m:149, teil_e:390, heck_m:69, heck_e:150, voll_m:390, voll_e:1890, screen_m:79, screen_e:0, design_e:290, spot_e:290};
-const PREIS_LABEL = {teil_m:"Teilfolierung Seiten / Monat", teil_e:"Teilfolierung Seiten einmalig", heck_m:"Heckscheibe / Monat", heck_e:"Heckscheibe einmalig", voll_m:"Vollfolierung / Monat", voll_e:"Vollfolierung einmalig", screen_m:"Screen / Monat", screen_e:"Screen einmalig", design_e:"Grafikdesign pauschal", spot_e:"Spot-Produktion pauschal"};
+const PREISE0 = {teil_m:149, teil_e:390, heck_m:69, heck_e:150, voll_m:390, voll_e:1890, design_e:290};
+const PREIS_LABEL = {teil_m:"Seiten links & rechts / Monat", teil_e:"Seiten links & rechts einmalig", heck_m:"Hintere Scheibe / Monat", heck_e:"Hintere Scheibe einmalig", voll_m:"Vollfolierung / Monat", voll_e:"Vollfolierung einmalig", design_e:"Grafikdesign pauschal"};
 
 // Rabatte auf die Monatsmiete
 const mengenRabatt = n => n>=25?0.15:n>=10?0.10:n>=5?0.05:0;
@@ -154,9 +152,9 @@ const laufzeitRabatt = m => m>=12?0.10:m>=6?0.05:0;
 
 const PAKETE = {
   starter:{label:"Stadtstart", titel:"Stadtstart: 3 Taxis mit Seitenwerbung", text:"Der günstige Einstieg in die Taxiwerbung: Ihre Botschaft fährt auf drei Taxis rund um die Uhr durch ganz Wien.", pos:[["teil",3,3],["design",1,1]]},
-  business:{label:"Wien-Präsenz", titel:"Wien-Präsenz: 5 vollfolierte Taxis plus Screens", text:"Maximale Aufmerksamkeit auf der Straße und im Fahrgastraum: fünf Taxis komplett in Ihrem Design, dazu Ihr Spot auf den Screens derselben Fahrzeuge.", pos:[["voll",5,6],["screen",5,6],["design",1,1],["spot",1,1]]},
-  premium:{label:"Flottenkampagne", titel:"Flottenkampagne: 20 Taxis, ein Jahr", text:"Flächendeckende Präsenz für Markenaufbau und Filialeröffnungen: 20 Taxis mit Seiten- und Heckwerbung und Screens, zwölf Monate lang.", pos:[["teil",20,12],["heck",20,12],["screen",20,12],["design",1,1],["spot",1,1]]},
-  screens:{label:"Screen-Kampagne", titel:"Screen-Kampagne: 15 Taxis, ein Monat", text:"Ideal für Events, Aktionen und Neueröffnungen: Ihr Spot läuft einen Monat lang direkt vor den Fahrgästen, ohne Folierung.", pos:[["screen",15,1],["spot",1,1]]}
+  heck:{label:"Hintere Scheibe", titel:"Heckscheiben-Kampagne: 10 Taxis", text:"Ihre Werbung genau im Blickfeld der nachfolgenden Autofahrerinnen und Autofahrer: auf der hinteren Scheibe von zehn Taxis, im Stau und an jeder Ampel.", pos:[["heck",10,3],["design",1,1]]},
+  business:{label:"Wien-Präsenz", titel:"Wien-Präsenz: 5 vollfolierte Taxis", text:"Maximale Aufmerksamkeit auf der Straße: fünf Taxis komplett in Ihrem Design, ein halbes Jahr lang.", pos:[["voll",5,6],["design",1,1]]},
+  premium:{label:"Flottenkampagne", titel:"Flottenkampagne: 20 Taxis, ein Jahr", text:"Flächendeckende Präsenz für Markenaufbau und Filialeröffnungen: 20 Taxis mit Werbung auf beiden Seiten und der hinteren Scheibe, zwölf Monate lang.", pos:[["teil",20,12],["heck",20,12],["design",1,1]]}
 };
 const BEISPIEL = {kFirma:"Beispiel Gastro GmbH", kName:"Frau Mag. Anna Muster", kStr:"Mariahilfer Straße 1", kOrt:"1060 Wien"};
 
@@ -198,7 +196,7 @@ function renderPrices(){
 
 function berechne(){
   const rows=[]; let monat=0, einmal=0, rabatt=0;
-  const kenn = {fz:0, voll:0, screens:0, maxM:0, vollMonate:0, screenMonate:0};
+  const kenn = {fz:0, voll:0, maxM:0, vollMonate:0};
   pos.forEach(x=>{
     const P = PRODUKTE[x.p]; const q=Math.max(1,+x.q||1);
     if(P.single){ const e=preise[x.p+"_e"]*q; einmal+=e; rows.push({sec:"e",name:P.name,desc:P.desc,menge:`${q} ${P.unit}`,lz:"einmalig",ep:preise[x.p+"_e"],sum:e}); return; }
@@ -210,8 +208,7 @@ function berechne(){
     const e=preise[x.p+"_e"]*q;
     if(e>0){ einmal+=e; rows.push({sec:"e",name:`${P.one}: ${P.name}`,desc:"Hochwertige Fahrzeugfolie, Montage und rückstandsfreie Entfernung am Ende",menge:`${q} ${P.unit}${q>1?"s":""}`,lz:"einmalig",ep:preise[x.p+"_e"],sum:e}); }
     if(x.p==="voll"){kenn.voll+=q;kenn.vollMonate=Math.max(kenn.vollMonate,m)}
-    if(x.p==="screen"){kenn.screens+=q;kenn.screenMonate=Math.max(kenn.screenMonate,m)}
-    if(x.p!=="screen"){kenn.fz=Math.max(kenn.fz,q)}
+    kenn.fz=Math.max(kenn.fz,q);
     kenn.maxM=Math.max(kenn.maxM,m);
   });
   const netto = monat-rabatt+einmal;
@@ -229,7 +226,6 @@ function render(){
   if(k.fz) reach.push([`${num(k.fz*10000)} km`,`pro Monat mit Ihrer Werbung unterwegs (über 10.000 km je Taxi)`]);
   if(k.voll) reach.push([`${num(k.voll*300000)}+`,`Sichtkontakte pro Monat mit ${k.voll} vollfolierten Taxis`]);
   if(k.fz) reach.push([`${num(k.fz*36000)}+`,`Ampel- und Haltestellenstopps pro Monat`]);
-  if(k.screens) reach.push([`${num(k.screens*2800)}–${num(k.screens*3500)}`,`Fahrgäste pro Monat vor Ihrem Screen, Ø 12–25 Min. Fahrt`]);
   if(k.voll){ const tkp = (preise.voll_m)/(300); reach.push([eur(tkp),`Tausender-Kontakt-Preis Vollfolierung (Miete je 1.000 Sichtkontakte)`]); }
   reach.push(["24/7","rund um die Uhr in ganz Wien sichtbar"]);
   const note = $("aNote").value.trim();
@@ -256,7 +252,7 @@ function render(){
   </div>
   <div class="reach">${reach.map(([v,t])=>`<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("")}</div>
   <ul class="cond">
-    <li>Laufzeit beginnt mit dem Tag der Montage. Mindestlaufzeit: Teilfolierung 3 Monate, Vollfolierung 6 Monate, Screens 1 Monat.</li>
+    <li>Laufzeit beginnt mit dem Tag der Montage. Mindestlaufzeit: Seiten und hintere Scheibe 3 Monate, Vollfolierung 6 Monate.</li>
     <li>Einmalige Leistungen werden bei Auftragserteilung verrechnet, die Werbemiete monatlich im Voraus. Zahlbar 14 Tage netto.</li>
     <li>Druckdaten liefern Sie als Vektor-PDF oder wir gestalten nach Ihrem CI. Produktion erst nach schriftlicher Freigabe des Layouts.</li>
     <li>Montage innerhalb von ca. 10 Werktagen nach Freigabe. Sie erhalten eine Fotodokumentation der beklebten Fahrzeuge.</li>
@@ -281,7 +277,7 @@ function textVersion(){
 // Events
 $("posList").addEventListener("input",e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.f)return;pos[i][t.dataset.f]=t.dataset.f==="p"?t.value:+t.value;if(t.dataset.f==="p"){if(PRODUKTE[t.value].single)pos[i].m=1;renderPos();}render()});
 $("posList").addEventListener("click",e=>{const d=e.target.dataset.del;if(d==null)return;pos.splice(+d,1);renderPos();render()});
-$("addPos").addEventListener("click",()=>{pos.push({p:"screen",q:5,m:3});renderPos();render()});
+$("addPos").addEventListener("click",()=>{pos.push({p:"teil",q:5,m:3});renderPos();render()});
 $("priceList").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;preise[k]=Math.max(0,+e.target.value||0);store.set("taxiads.preise",preise);render()});
 $("resetPrices").addEventListener("click",()=>{preise=Object.assign({},PREISE0);store.set("taxiads.preise",null);renderPrices();render()});
 ["kFirma","kName","kStr","kOrt","aNr","aGueltig","aNote"].forEach(id=>$(id).addEventListener("input",render));
