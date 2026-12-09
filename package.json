@@ -1,0 +1,9 @@
+{
+  "name": "taxiads-kunden-finder",
+  "private": true,
+  "description": "Findet passende Werbekunden für Taxiwerbung in Wien (Taxiads)",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 .",
+    "test": "node --test test/core.test.js"
+  }
+}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taxiads Kunden-Finder</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">TAXI<b>ADS</b></span> Kunden-Finder</div>
+    <div class="claim">Passende Werbekunden für Taxiwerbung in Wien finden</div>
+  </header>
+
+  <main class="layout">
+    <aside class="filter" aria-label="Suche">
+      <section>
+        <h2>1. Branchen</h2>
+        <div class="row-actions">
+          <button type="button" class="link" data-select="branchen:all">alle</button>
+          <button type="button" class="link" data-select="branchen:top">Top-Branchen</button>
+          <button type="button" class="link" data-select="branchen:none">keine</button>
+        </div>
+        <div id="branchen" class="checks"></div>
+      </section>
+
+      <section>
+        <h2>2. Bezirke</h2>
+        <div class="row-actions">
+          <button type="button" class="link" data-select="bezirke:all">ganz Wien</button>
+          <button type="button" class="link" data-select="bezirke:none">keine</button>
+        </div>
+        <div id="bezirke" class="checks cols2"></div>
+      </section>
+
+      <button id="suchen" class="primary" type="button">Firmen suchen</button>
+      <p id="status" class="status" role="status"></p>
+
+      <details class="settings">
+        <summary>Absender fürs Anschreiben</summary>
+        <label>Name <input id="abs-name"></label>
+        <label>Firma <input id="abs-firma"></label>
+        <label>Telefon <input id="abs-telefon"></label>
+        <label>E-Mail <input id="abs-email"></label>
+        <label>Web <input id="abs-web"></label>
+      </details>
+      <p class="quelle">Daten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, abgefragt über die Overpass API. Status und Notizen bleiben nur in diesem Browser gespeichert.</p>
+    </aside>
+
+    <section class="results">
+      <div class="toolbar">
+        <input id="filter-text" type="search" placeholder="In Ergebnissen suchen (Name, Adresse…)">
+        <select id="filter-status">
+          <option value="">Alle Status</option>
+          <option>Neu</option>
+          <option>Kontaktiert</option>
+          <option>Interessiert</option>
+          <option>Kunde</option>
+          <option>Kein Interesse</option>
+        </select>
+        <label class="inline"><input id="filter-kontakt" type="checkbox"> nur mit Telefon/E-Mail</label>
+        <label class="inline"><input id="filter-ketten" type="checkbox"> Ketten ausblenden</label>
+        <button id="export" type="button" disabled>CSV für Excel</button>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div id="map" class="map" hidden></div>
+      <div class="table-wrap">
+        <table id="tabelle" hidden>
+          <thead>
+            <tr>
+              <th data-sort="score">Score</th>
+              <th data-sort="name">Firma</th>
+              <th data-sort="branche">Branche</th>
+              <th data-sort="bezirk">Bezirk</th>
+              <th>Kontakt</th>
+              <th>Empfehlung</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="leer" class="empty">
+          <p>Wähle links Branchen und Bezirke und klicke auf <b>Firmen suchen</b>.</p>
+          <p>Das Tool sucht Wiener Betriebe, bewertet, wie gut sie zu Taxiwerbung passen (Score 0 bis 100), empfiehlt die passende Werbeform und schreibt dir ein fertiges Erstanschreiben.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <form method="dialog" class="dlg">
+      <h3 id="dlg-titel"></h3>
+      <div id="dlg-gruende" class="gruende"></div>
+      <label>Betreff <input id="dlg-betreff"></label>
+      <label>Anschreiben <textarea id="dlg-text" rows="16"></textarea></label>
+      <label>Notiz <textarea id="dlg-notiz" rows="2" placeholder="z. B. Chef heißt Herr Maier, ab Jänner wieder anrufen"></textarea></label>
+      <div class="dlg-actions">
+        <button type="button" id="dlg-copy">Text kopieren</button>
+        <a id="dlg-mail" class="button" href="#">Per E-Mail öffnen</a>
+        <button value="close" class="primary">Schließen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

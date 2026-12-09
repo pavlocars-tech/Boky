@@ -1,0 +1,98 @@
+{
+ "elements": [
+  {
+   "type": "relation",
+   "id": 1990594,
+   "tags": {
+    "name": "Leopoldstadt",
+    "admin_level": "9",
+    "boundary": "administrative"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1,
+   "lat": 48.215,
+   "lon": 16.385,
+   "tags": {
+    "name": "Prater Immobilien",
+    "office": "estate_agent",
+    "addr:street": "Praterstraße",
+    "addr:housenumber": "12",
+    "addr:postcode": "1020",
+    "phone": "+43 1 234567",
+    "email": "office@prater-immo.at",
+    "website": "prater-immo.at"
+   }
+  },
+  {
+   "type": "way",
+   "id": 2,
+   "center": {
+    "lat": 48.21,
+    "lon": 16.39
+   },
+   "tags": {
+    "name": "Burger King",
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "addr:postcode": "1020",
+    "addr:street": "Taborstraße",
+    "addr:housenumber": "1"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4,
+   "lat": 48.22,
+   "lon": 16.38,
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5,
+   "lat": 48.215,
+   "lon": 16.385,
+   "tags": {
+    "name": "Prater Immobilien",
+    "office": "estate_agent",
+    "addr:street": "Praterstraße",
+    "addr:housenumber": "12",
+    "addr:postcode": "1020"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6,
+   "lat": 48.2,
+   "lon": 16.3,
+   "tags": {
+    "name": "Bäckerei X",
+    "shop": "bakery"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 1990595,
+   "tags": {
+    "name": "Landstraße",
+    "admin_level": "9",
+    "boundary": "administrative"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3,
+   "lat": 48.22,
+   "lon": 16.38,
+   "tags": {
+    "name": "Club Nacht",
+    "amenity": "nightclub",
+    "opening_hours": "Fr-Sa 22:00-05:00",
+    "contact:phone": "+43 660 111"
+   }
+  }
+ ]
+}

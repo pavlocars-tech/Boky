@@ -1,2 +1,50 @@
-# Boky
-Chef
+# Taxiads Kunden-Finder
+
+Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.at) passen
+(Teilfolierung, Vollfolierung, In-Car-Screens), und hilft beim ersten Anschreiben.
+
+## Was das Tool macht
+
+1. **Branchen und Bezirke wählen**, z. B. Immobilienmakler, Autohäuser, Fahrschulen, Nachtleben,
+   Restaurants, Handwerk … in einem oder allen 23 Bezirken.
+2. **Firmen suchen**: Das Tool holt die Betriebe live aus OpenStreetMap (Name, Adresse,
+   Telefon, E-Mail, Website, Öffnungszeiten).
+3. **Score 0 bis 100** pro Firma: wie gut passt die Branche zu Taxiwerbung, sind Kontaktdaten da,
+   ist es ein lokaler Betrieb (Chef entscheidet selbst) oder eine Kette, ist abends offen
+   (24h-Sichtbarkeit) usw. Mit der Maus über den Score fahren zeigt die Gründe.
+4. **Empfohlene Werbeform** je Branche (z. B. Immobilien → Vollfolierung, Restaurants → In-Car-Screens).
+5. **Fertiges Anschreiben**: Klick auf den Firmennamen öffnet einen persönlichen Text mit den
+   Taxiads-Zahlen (10.000+ km/Monat, 300.000+ Sichtkontakte, 2.800–3.500 Fahrgäste pro Screen).
+   Kopieren oder direkt als E-Mail öffnen. Absender lässt sich links einstellen.
+6. **Status und Notizen** pro Firma (Neu, Kontaktiert, Interessiert, Kunde, Kein Interesse),
+   gespeichert im Browser.
+7. **Karte** aller Treffer und **CSV-Export für Excel**.
+
+## Starten
+
+Kein Server, keine Anmeldung, kein API-Schlüssel nötig.
+
+- Einfach: Repository als ZIP herunterladen, entpacken, `index.html` doppelklicken.
+- Oder lokal mit Node: `npm start` und dann http://localhost:8080 öffnen.
+- Online: Die Dateien lassen sich auf jedem Webspace hochladen (z. B. unter `taxiads.at/kunden`)
+  oder über GitHub Pages veröffentlichen.
+
+Hinweis: Eine Suche über ganz Wien mit vielen Branchen dauert 1 bis 3 Minuten,
+einzelne Bezirke gehen in Sekunden.
+
+## Branchen anpassen
+
+Alle Branchen, ihre Bewertung, Werbeform-Empfehlung und das Verkaufsargument stehen oben in
+[`js/core.js`](js/core.js) in der Liste `BRANCHEN`. Neue Branche = neuer Eintrag mit
+OpenStreetMap-Tags (siehe https://wiki.openstreetmap.org/wiki/Map_features).
+
+## Tests
+
+```
+npm test
+```
+
+## Datenquelle
+
+© OpenStreetMap-Mitwirkende (ODbL), abgefragt über die Overpass API. Nicht jede Firma hat in
+OpenStreetMap Telefon oder E-Mail eingetragen; für diese gibt es den Google-Maps-Link in der Tabelle.
