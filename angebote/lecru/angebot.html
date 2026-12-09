@@ -111,9 +111,23 @@ tr.tot td{background:#23afff;color:#000;font-weight:700;border:0}
 .end .who .c{color:#23afff;font-weight:600}
 .end .fine{margin-top:40px;font-size:19px;color:#8c969e;max-width:1350px}
 .end .foot{left:160px;right:160px}
+.ctl{position:fixed;top:16px;right:16px;z-index:9;background:#fff;border:2px solid #000;border-radius:14px;padding:16px 18px;font:16px Inter,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25);width:300px}
+.ctl b{display:block;font:700 18px "Radio Canada",Inter,sans-serif;margin-bottom:8px}
+.ctl label{display:block;font-size:14px;margin:8px 0 3px;color:#515151}
+.ctl input{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid #bbb;border-radius:8px}
+.ctl button{margin-top:12px;width:100%;font:600 16px Inter,sans-serif;padding:10px;border:0;border-radius:8px;background:#23afff;color:#000;cursor:pointer}
+.ctl p{font-size:13px;color:#6b7176;margin:8px 0 0}
+@media print{.ctl{display:none}}
 </style>
 </head>
 <body>
+<div class="ctl" id="ctl">
+  <b>Rabatt einstellen</b>
+  <label for="rabWert">Rabatt in % oder € (z. B. 10 % oder 500)</label><input id="rabWert" value="0">
+  <label for="rabText">Bezeichnung</label><input id="rabText" value="Rabatt">
+  <button type="button" id="drucken">Als PDF speichern</button>
+  <p>0 = kein Rabatt, die Zeile verschwindet. Gilt für jede Variante. Dieses Feld wird nicht gedruckt.</p>
+</div>
 
 <!-- 1 Titel -->
 <section class="pg cover">
@@ -150,10 +164,10 @@ tr.tot td{background:#23afff;color:#000;font-weight:700;border:0}
       <p class="kick">Ihr Preis</p>
       <div class="grow"></div>
       <div class="sub" style="margin:0 0 10px">für 6 Monate, alles inklusive, netto</div>
-      <div class="amt">10.950,00 €</div>
-      <div class="sub">20 % USt. 2.190,00 € · brutto 13.140,00 €</div>
+      <div class="amt" data-v="empf">11.850,00 €</div>
+      <div class="sub">20 % USt. <span data-v="empf-ust">2.370,00 €</span> · brutto <span data-v="empf-brutto">14.220,00 €</span></div>
       <div class="grow"></div>
-      <div class="note">mit 10 % Kombi-Nachlass auf die Werbemiete</div>
+      <div class="note" data-v="rab-note"></div>
     </div>
   </div>
   <div class="foot"><img src="img/taxiads_logo.png" alt=""><span>Angebot TA-2026-1209-01 · 02 / 10</span></div>
@@ -243,9 +257,9 @@ tr.tot td{background:#23afff;color:#000;font-weight:700;border:0}
       <tr><td>2</td><td>Werbeflächenmiete außen, Seiten links und rechts</td><td class="n">3 Taxis</td><td class="n">6 Monate</td><td class="n">350,00 €</td><td class="n">6.300,00 €</td></tr>
       <tr><td>3</td><td>Lochfolie hintere Scheibe mit QR-Code: Produktion, Montage, Entfernung</td><td class="n">3 Taxis</td><td class="n">einmalig</td><td class="n">250,00 €</td><td class="n">750,00 €</td></tr>
       <tr><td>4</td><td>Werbeflächenmiete hintere Scheibe</td><td class="n">3 Taxis</td><td class="n">6 Monate</td><td class="n">150,00 €</td><td class="n">2.700,00 €</td></tr>
-      <tr class="sum"><td></td><td>Summe der Positionen</td><td></td><td></td><td></td><td class="n">11.850,00 €</td></tr>
-      <tr class="sum"><td></td><td>Kombi-Nachlass 10 % auf die Werbemiete (Pos. 2 und 4)</td><td></td><td></td><td></td><td class="n">−900,00 €</td></tr>
-      <tr class="tot"><td></td><td>Gesamt netto · 20 % USt. 2.190,00 € · brutto 13.140,00 €</td><td></td><td></td><td></td><td class="n">10.950,00 €</td></tr>
+      <tr class="sum rabrow"><td></td><td>Summe der Positionen</td><td></td><td></td><td></td><td class="n">11.850,00 €</td></tr>
+      <tr class="rabrow"><td>5</td><td data-v="rab-label">Rabatt</td><td></td><td></td><td></td><td class="n" data-v="rab-betrag"></td></tr>
+      <tr class="tot"><td></td><td>Gesamt netto · 20 % USt. <span data-v="empf-ust">2.370,00 €</span> · brutto <span data-v="empf-brutto">14.220,00 €</span></td><td></td><td></td><td></td><td class="n" data-v="empf">11.850,00 €</td></tr>
     </tbody>
   </table>
   <p class="small">Die Werbemiete pro Taxi und Monat: Seiten 350,00 €, hintere Scheibe 150,00 €, Vollfolierung 500,00 €. Produktion Vollfolierung 2.500,00 € pro Taxi.</p>
@@ -271,10 +285,10 @@ tr.tot td{background:#23afff;color:#000;font-weight:700;border:0}
 <section class="pg">
   <div class="hd"><div><div class="bar"></div><p class="kick">Auftrag</p><h2>Einfach ankreuzen.</h2></div><p class="small">alle Preise netto zzgl. 20 % USt.</p></div>
   <div style="margin-top:26px">
-    <div class="opt"><div class="box"></div><div><b>Seiten links und rechts plus hintere Scheibe <span class="rec">Empfehlung</span></b><span>3 Taxis · 6 Monate · mit 10 % Kombi-Nachlass</span></div><div class="p">10.950,00 €</div></div>
-    <div class="opt"><div class="box"></div><div><b>Nur Seiten links und rechts</b><span>3 Taxis · 6 Monate</span></div><div class="p">8.400,00 €</div></div>
-    <div class="opt"><div class="box"></div><div><b>Nur hintere Scheibe</b><span>3 Taxis · 6 Monate</span></div><div class="p">3.450,00 €</div></div>
-    <div class="opt"><div class="box"></div><div><b>Vollfolierung</b><span>2 Taxis · 12 Monate</span></div><div class="p">17.000,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Seiten links und rechts plus hintere Scheibe <span class="rec">Empfehlung</span></b><span>3 Taxis · 6 Monate<span data-v="rab-opt"></span></span></div><div class="p" data-v="empf">11.850,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Nur Seiten links und rechts</b><span>3 Taxis · 6 Monate<span data-v="rab-opt"></span></span></div><div class="p" data-v="opt-seiten">8.400,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Nur hintere Scheibe</b><span>3 Taxis · 6 Monate<span data-v="rab-opt"></span></span></div><div class="p" data-v="opt-heck">3.450,00 €</div></div>
+    <div class="opt"><div class="box"></div><div><b>Vollfolierung</b><span>2 Taxis · 12 Monate<span data-v="rab-opt"></span></span></div><div class="p" data-v="opt-voll">17.000,00 €</div></div>
   </div>
   <div class="sig"><div>Datum</div><div>Unterschrift, Stempel</div></div>
   <p class="small">Zahlung: Produktion bei Auftrag, Werbemiete monatlich im Voraus, jeweils 14 Tage netto. Die Laufzeit beginnt mit dem Tag der Montage. Bitte unterschrieben an office@taxiads.at.</p>
@@ -290,5 +304,40 @@ tr.tot td{background:#23afff;color:#000;font-weight:700;border:0}
   <div class="foot dark"><span>FN 498792 v · UID ATU74108618</span><span>Angebot TA-2026-1209-01 · 10 / 10</span></div>
 </section>
 
+<script>
+{
+// Preise netto: Produktion je Taxi, Miete je Taxi und Monat
+const P={seiten:{prod:700,miete:350,n:3,m:6},heck:{prod:250,miete:150,n:3,m:6},voll:{prod:2500,miete:500,n:2,m:12}};
+const sum=k=>P[k].prod*P[k].n+P[k].miete*P[k].n*P[k].m;
+const eur=v=>v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const q=new URLSearchParams(location.search);
+const wert=document.getElementById("rabWert"), text=document.getElementById("rabText");
+let gespeichert={};try{gespeichert=JSON.parse(localStorage.getItem("lecru.rabatt")||"{}")}catch(e){}
+wert.value=q.get("rabatt")??gespeichert.wert??"0"; text.value=q.get("text")??gespeichert.text??"Rabatt";
+function rabatt(){
+  const r=String(wert.value).trim().replace(/\s/g,"").replace(",",".");
+  const n=parseFloat(r.replace(/[%€]/g,""))||0;
+  return {pct:/%/.test(r), n:Math.max(0,n)};
+}
+function abzug(total){const r=rabatt();return Math.min(total, r.pct? total*r.n/100 : r.n)}
+function set(k,v){document.querySelectorAll('[data-v="'+k+'"]').forEach(e=>e.textContent=v)}
+function render(){
+  const r=rabatt(), aktiv=r.n>0, label=(text.value.trim()||"Rabatt")+(r.pct&&aktiv?" "+String(r.n).replace(".",",")+" %":"");
+  const empf=sum("seiten")+sum("heck"), e=empf-abzug(empf);
+  set("empf",eur(e)); set("empf-ust",eur(e*.2)); set("empf-brutto",eur(e*1.2));
+  set("opt-seiten",eur(sum("seiten")-abzug(sum("seiten"))));
+  set("opt-heck",eur(sum("heck")-abzug(sum("heck"))));
+  set("opt-voll",eur(sum("voll")-abzug(sum("voll"))));
+  set("rab-label",label); set("rab-betrag","−"+eur(abzug(empf)));
+  set("rab-note",aktiv?"inkl. "+label+(r.pct?"":" von "+eur(abzug(empf))):"");
+  set("rab-opt",aktiv?" · inkl. "+label:"");
+  document.querySelectorAll(".rabrow").forEach(x=>x.style.display=aktiv?"":"none");
+  try{localStorage.setItem("lecru.rabatt",JSON.stringify({wert:wert.value,text:text.value}))}catch(e){}
+}
+wert.addEventListener("input",render); text.addEventListener("input",render);
+document.getElementById("drucken").addEventListener("click",()=>{try{window.print()}catch(e){}});
+render();
+}
+</script>
 </body>
 </html>
