@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaxiAds Angebotsgenerator</title>
+<meta name="claude:search" content="Ein Angebotsgenerator für Taxiwerbung in Wien: Pakete für Teilfolierung, Vollfolierung und In-Car Screens wählen, Kundendaten eintragen und ein fertiges A4-Angebot mit Positionen, Rabatten, Umsatzsteuer und Reichweite erhalten. Links stehen die Eingaben, rechts das Angebot als Papierseite in Gelb und Schwarz. Auch bekannt als Kostenvoranschlag, Offert oder Preisangebot für Fahrzeugwerbung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sales tool that has to produce a sendable, formal offer
+   IDEA the printed A4 offer itself, on a taxi-yellow desk
+   PICTURE the live A4 Angebot, updating as positions change
+   COLOUR taxi yellow #FFC20E ground band, ink #111, brand blue #1E9BEA accent, white paper
+   TYPE Inter 800 for headings, Inter for text
+   LAYOUT laptop: controls left 380px, paper right; phone: title, paper, controls */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#16150f);--desk:light-dark(#ffc20e,#3a2f05);--ink:light-dark(#111,#f3f1ea);--muted:light-dark(#5b5852,#b3ada0);--panel:light-dark(#fff,#211f18);--line:light-dark(#d9d4c6,#3b382e);--blue:#1e9bea;--yel:#ffc20e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.top{background:var(--desk);padding:22px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+.top p{margin:6px 0 0;max-width:60ch;color:light-dark(#2b2508,#e9dfb8)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-weight:600;font-size:15px;border:2px solid #111}
+.presets a.on{background:#fff;color:#111}
+.presets a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;padding:24px max(4vw,16px) 48px;align-items:start}
+.ctl{display:grid;gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#15140f);color:var(--ink);min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px 44px;gap:6px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.pos:first-of-type{border-top:0}
+.pos label{margin-top:0;font-size:13px;font-weight:500;color:var(--muted)}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+button.primary{background:#111;color:#fff;border-color:#111}
+button.x{padding:0;width:44px;font-size:20px;border-color:var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:4px 10px;align-items:center;font-size:14px}
+.pl input{min-height:38px;padding:6px 8px;text-align:right}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+#msg{font-size:14px;color:var(--blue);min-height:1.2em;margin:6px 0 0}
+/* Paper */
+.desk{overflow-x:auto}
+.paper{background:#fff;color:#111;width:210mm;max-width:100%;min-height:297mm;margin:0 auto;padding:16mm 16mm 14mm;box-shadow:0 1px 2px rgba(0,0,0,.15),0 10px 30px rgba(0,0,0,.12);font-size:10pt;line-height:1.45;position:relative}
+.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:5mm;background:repeating-linear-gradient(90deg,#111 0 5mm,#ffc20e 5mm 10mm)}
+.ph{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-top:4mm}
+.ph img{width:42mm;height:auto}
+.firm{text-align:right;font-size:8.5pt;color:#444;line-height:1.4}
+.firm b{color:#111;font-size:10pt}
+.addr{display:flex;justify-content:space-between;gap:16px;margin:10mm 0 8mm;flex-wrap:wrap}
+.addr .sm{font-size:7.5pt;color:#666;text-decoration:underline;margin-bottom:2mm}
+.meta{display:grid;grid-template-columns:auto auto;gap:1mm 6mm;font-size:9pt;align-content:start}
+.meta span:nth-child(odd){color:#666}
+.meta span{white-space:nowrap}
+.paper h3{font-size:16pt;line-height:1.1;margin:0 0 3mm;letter-spacing:-.01em;font-weight:800}
+.paper p{margin:0 0 3mm}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:9pt}
+th{background:#111;color:#fff;text-align:left;font-weight:600;padding:2mm;white-space:nowrap}
+td{padding:2mm;border-bottom:1px solid #e3e0d6;vertical-align:top}
+td small{display:block;color:#666;font-size:8pt}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sec td{background:#fff6d6;font-weight:700;border-bottom:0}
+tr.dis td{color:#0b6fb0}
+.sum{margin:3mm 0 0 auto;width:min(80mm,100%);font-size:9.5pt}
+.sum div{display:flex;justify-content:space-between;padding:1mm 0}
+.sum .tot{border-top:2px solid #111;margin-top:1mm;padding-top:2mm;font-weight:800;font-size:12pt}
+.reach{display:grid;grid-template-columns:repeat(auto-fit,minmax(34mm,1fr));gap:3mm;margin:6mm 0 5mm}
+.reach div{border-left:3px solid #ffc20e;padding:1mm 0 1mm 3mm}
+.reach b{display:block;font-size:14pt;line-height:1.1;font-weight:800;white-space:nowrap}
+.reach span{font-size:8pt;color:#555}
+.cond{columns:2 70mm;column-gap:8mm;font-size:8.3pt;color:#333;margin:0;padding-left:4mm}
+.cond li{break-inside:avoid;margin-bottom:1.5mm}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:12mm;font-size:8.5pt;color:#555}
+.sig div{border-top:1px solid #111;padding-top:1.5mm}
+.foot{margin-top:8mm;padding-top:2mm;border-top:1px solid #e3e0d6;font-size:7.5pt;color:#777;display:flex;flex-wrap:wrap;gap:2mm 6mm;justify-content:center}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}.desk{order:-1}}
+@media(max-width:600px){.paper{padding:8mm 5mm;min-height:0;font-size:9.5pt}.ph img{width:32mm}.pos{grid-template-columns:minmax(0,1fr) 58px 58px 44px}.cond{columns:1}th,td{padding:1.5mm 1mm}}
+@media print{@page{size:A4;margin:12mm 0}body{background:#fff}.sum,.reach div,tr,.sig,.cond li{break-inside:avoid}.reach{break-before:auto}.top,.ctl{display:none}.wrap{display:block;padding:0}.paper{box-shadow:none;width:210mm;min-height:0;margin:0;max-width:none;padding:6mm 16mm 0}.desk{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>TaxiAds Angebotsgenerator</h1>
+    <p>Paket wählen, Kunde eintragen, Angebot als PDF speichern. Leistungen und Reichweiten laut taxiads.at.</p>
+  </div>
+  <nav class="presets" id="presets" aria-label="Pakete"></nav>
+</header>
+<main class="wrap">
+  <section class="ctl" aria-label="Eingaben">
+    <div class="box">
+      <h2>Kunde</h2>
+      <label for="kFirma">Firma</label><input id="kFirma">
+      <label for="kName">Ansprechperson</label><input id="kName">
+      <label for="kStr">Straße</label><input id="kStr">
+      <label for="kOrt">PLZ und Ort</label><input id="kOrt">
+      <div class="row2">
+        <div><label for="aNr">Angebot Nr.</label><input id="aNr"></div>
+        <div><label for="aGueltig">Gültig (Tage)</label><input id="aGueltig" type="number" min="1" value="30"></div>
+      </div>
+      <p class="note">Beispielkunde zum Ausprobieren, einfach überschreiben.</p>
+    </div>
+    <div class="box">
+      <h2>Positionen</h2>
+      <div id="posList"></div>
+      <div class="btns"><button type="button" id="addPos">+ Position</button></div>
+      <label for="aNote">Anmerkung im Angebot</label><textarea id="aNote"></textarea>
+    </div>
+    <div class="box">
+      <h2>Preisliste (netto, €)</h2>
+      <div class="pl" id="priceList"></div>
+      <p class="note">Auf der Website stehen keine Preise. Das sind Vorschlagswerte für den Wiener Markt: bitte prüfen und anpassen. Änderungen bleiben in diesem Browser gespeichert.</p>
+      <div class="btns"><button type="button" id="resetPrices">Preise zurücksetzen</button></div>
+    </div>
+    <div class="box">
+      <h2>Fertig</h2>
+      <div class="btns">
+        <button type="button" class="primary" id="printBtn">Drucken / als PDF</button>
+        <button type="button" id="copyBtn">Text kopieren</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </div>
+  </section>
+  <div class="desk"><article class="paper" id="paper" aria-label="Angebot"></article></div>
+</main>
+<script>
+{
+const LOGO = "data:image/png;base64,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";
+const FIRMA = {name:"TaxiAds", inhaber:"PavloCars KG", str:"Rueppgasse 7/2/7", ort:"1020 Wien", tel:"+43 676 921 79 60", mail:"office@taxiads.at", web:"www.taxiads.at", fn:"FN 498792 v, Handelsgericht Wien", uid:"UID-Nr. 74108618"};
+const UST = 0.20;
+
+// Produkte: monatlich je Einheit, einmalig je Einheit, Mindestlaufzeit
+const PRODUKTE = {
+  teil:  {name:"Teilfolierung Seitentüren", desc:"Werbefläche auf beiden Seiten des Taxis (vordere und hintere Türen)", unit:"Taxi", min:3, one:"Produktion, Montage & Demontage"},
+  heck:  {name:"Teilfolierung Heckscheibe", desc:"Durchsichtige Lochfolie über die ganze Heckscheibe", unit:"Taxi", min:3, one:"Produktion, Montage & Demontage"},
+  voll:  {name:"Vollfolierung", desc:"Ganzes Fahrzeug im Kampagnendesign, höchste Aufmerksamkeit", unit:"Taxi", min:6, one:"Produktion, Montage & Demontage"},
+  screen:{name:"In-Car Screen", desc:"Spot auf dem Kopfstützen-Screen im Fahrgastraum, im Loop bei jeder Fahrt", unit:"Screen", min:1, one:"Einrichtung & Ausspielung"},
+  design:{name:"Grafikdesign Folierung", desc:"Layout nach Ihrem CI inkl. 2 Korrekturschleifen und Druckdatenaufbereitung", unit:"Pauschale", min:0, single:true},
+  spot:  {name:"Spot-Produktion Screen", desc:"Animierter 15-Sekunden-Spot aus Ihrem Logo, Bildern und Text", unit:"Pauschale", min:0, single:true}
+};
+const PREISE0 = {teil_m:149, teil_e:390, heck_m:69, heck_e:150, voll_m:390, voll_e:1890, screen_m:79, screen_e:0, design_e:290, spot_e:290};
+const PREIS_LABEL = {teil_m:"Teilfolierung Seiten / Monat", teil_e:"Teilfolierung Seiten einmalig", heck_m:"Heckscheibe / Monat", heck_e:"Heckscheibe einmalig", voll_m:"Vollfolierung / Monat", voll_e:"Vollfolierung einmalig", screen_m:"Screen / Monat", screen_e:"Screen einmalig", design_e:"Grafikdesign pauschal", spot_e:"Spot-Produktion pauschal"};
+
+// Rabatte auf die Monatsmiete
+const mengenRabatt = n => n>=25?0.15:n>=10?0.10:n>=5?0.05:0;
+const laufzeitRabatt = m => m>=12?0.10:m>=6?0.05:0;
+
+const PAKETE = {
+  starter:{label:"Stadtstart", titel:"Stadtstart: 3 Taxis mit Seitenwerbung", text:"Der günstige Einstieg in die Taxiwerbung: Ihre Botschaft fährt auf drei Taxis rund um die Uhr durch ganz Wien.", pos:[["teil",3,3],["design",1,1]]},
+  business:{label:"Wien-Präsenz", titel:"Wien-Präsenz: 5 vollfolierte Taxis plus Screens", text:"Maximale Aufmerksamkeit auf der Straße und im Fahrgastraum: fünf Taxis komplett in Ihrem Design, dazu Ihr Spot auf den Screens derselben Fahrzeuge.", pos:[["voll",5,6],["screen",5,6],["design",1,1],["spot",1,1]]},
+  premium:{label:"Flottenkampagne", titel:"Flottenkampagne: 20 Taxis, ein Jahr", text:"Flächendeckende Präsenz für Markenaufbau und Filialeröffnungen: 20 Taxis mit Seiten- und Heckwerbung und Screens, zwölf Monate lang.", pos:[["teil",20,12],["heck",20,12],["screen",20,12],["design",1,1],["spot",1,1]]},
+  screens:{label:"Screen-Kampagne", titel:"Screen-Kampagne: 15 Taxis, ein Monat", text:"Ideal für Events, Aktionen und Neueröffnungen: Ihr Spot läuft einen Monat lang direkt vor den Fahrgästen, ohne Folierung.", pos:[["screen",15,1],["spot",1,1]]}
+};
+const BEISPIEL = {kFirma:"Beispiel Gastro GmbH", kName:"Frau Mag. Anna Muster", kStr:"Mariahilfer Straße 1", kOrt:"1060 Wien"};
+
+const $ = id => document.getElementById(id);
+const eur = v => v.toLocaleString("de-AT",{style:"currency",currency:"EUR"});
+const num = v => v.toLocaleString("de-DE");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let preise = Object.assign({}, PREISE0, store.get("taxiads.preise")||{});
+let paket = "business";
+let pos = [];
+
+const heute = new Date();
+const dstr = d => d.toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit",year:"numeric"});
+const pad = n => String(n).padStart(2,"0");
+
+function loadPaket(key){
+  paket = PAKETE[key]?key:"business";
+  pos = PAKETE[paket].pos.map(([p,q,m])=>({p,q,m}));
+  $("aNote").value = "";
+  renderPresets(); renderPos(); render();
+}
+function renderPresets(){
+  $("presets").innerHTML = Object.entries(PAKETE).map(([k,v])=>`<a href="#${k}" class="${k===paket?"on":""}">${esc(v.label)}</a>`).join("");
+}
+function renderPos(){
+  const opts = Object.entries(PRODUKTE).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join("");
+  $("posList").innerHTML = pos.map((x,i)=>`<div class="pos">
+    <div><label for="pp${i}">Leistung</label><select id="pp${i}" data-i="${i}" data-f="p">${opts}</select></div>
+    <div><label for="pq${i}">Anzahl</label><input id="pq${i}" data-i="${i}" data-f="q" type="number" min="1" value="${x.q}"></div>
+    <div><label for="pm${i}">Monate</label><input id="pm${i}" data-i="${i}" data-f="m" type="number" min="1" value="${x.m}" ${PRODUKTE[x.p].single?"disabled":""}></div>
+    <button type="button" class="x" data-del="${i}" aria-label="Position entfernen">×</button></div>`).join("");
+  pos.forEach((x,i)=>{$("pp"+i).value=x.p});
+}
+function renderPrices(){
+  $("priceList").innerHTML = Object.keys(PREISE0).map(k=>`<label for="pr_${k}" style="margin:0;font-weight:500">${PREIS_LABEL[k]}</label><input id="pr_${k}" data-k="${k}" type="number" min="0" step="1" value="${preise[k]}">`).join("");
+}
+
+function berechne(){
+  const rows=[]; let monat=0, einmal=0, rabatt=0;
+  const kenn = {fz:0, voll:0, screens:0, maxM:0, vollMonate:0, screenMonate:0};
+  pos.forEach(x=>{
+    const P = PRODUKTE[x.p]; const q=Math.max(1,+x.q||1);
+    if(P.single){ const e=preise[x.p+"_e"]*q; einmal+=e; rows.push({sec:"e",name:P.name,desc:P.desc,menge:`${q} ${P.unit}`,lz:"einmalig",ep:preise[x.p+"_e"],sum:e}); return; }
+    const m=Math.max(P.min,+x.m||1);
+    const mp=preise[x.p+"_m"], m_sum=mp*q*m; monat+=m_sum;
+    const r = Math.min(0.20, mengenRabatt(q)+laufzeitRabatt(m));
+    rows.push({sec:"m",name:P.name,desc:P.desc+(m>(+x.m||1)?` (Mindestlaufzeit ${P.min} Monate)`:""),menge:`${q} ${P.unit}${q>1&&P.unit==="Taxi"?"s":q>1?"s":""}`,lz:`${m} Mon.`,ep:mp,sum:m_sum,epHint:"je Monat"});
+    if(r>0){ const rb=m_sum*r; rabatt+=rb; rows.push({sec:"r",name:`Rabatt ${Math.round(r*100)} %`,desc:[mengenRabatt(q)?`Menge ab ${q>=25?25:q>=10?10:5}`:"",laufzeitRabatt(m)?`Laufzeit ab ${m>=12?12:6} Monate`:""].filter(Boolean).join(", "),menge:"",lz:"",ep:null,sum:-rb}); }
+    const e=preise[x.p+"_e"]*q;
+    if(e>0){ einmal+=e; rows.push({sec:"e",name:`${P.one}: ${P.name}`,desc:"Hochwertige Fahrzeugfolie, Montage und rückstandsfreie Entfernung am Ende",menge:`${q} ${P.unit}${q>1?"s":""}`,lz:"einmalig",ep:preise[x.p+"_e"],sum:e}); }
+    if(x.p==="voll"){kenn.voll+=q;kenn.vollMonate=Math.max(kenn.vollMonate,m)}
+    if(x.p==="screen"){kenn.screens+=q;kenn.screenMonate=Math.max(kenn.screenMonate,m)}
+    if(x.p!=="screen"){kenn.fz=Math.max(kenn.fz,q)}
+    kenn.maxM=Math.max(kenn.maxM,m);
+  });
+  const netto = monat-rabatt+einmal;
+  return {rows,monat,einmal,rabatt,netto,ust:netto*UST,brutto:netto*(1+UST),kenn};
+}
+
+function render(){
+  const b = berechne(), P = PAKETE[paket];
+  const gueltig = new Date(heute); gueltig.setDate(gueltig.getDate()+Math.max(1,+$("aGueltig").value||30));
+  const order = ["m","r","e"];
+  const mRows = b.rows.filter(r=>r.sec!=="e"), eRows = b.rows.filter(r=>r.sec==="e");
+  let n=0;
+  const tr = r => `<tr class="${r.sec==="r"?"dis":""}"><td>${r.sec==="r"?"":++n}</td><td><b>${esc(r.name)}</b>${r.desc?`<small>${esc(r.desc)}</small>`:""}</td><td class="n">${esc(r.menge)}</td><td class="n">${esc(r.lz)}</td><td class="n">${r.ep==null?"":eur(r.ep)}${r.epHint?`<small>${r.epHint}</small>`:""}</td><td class="n">${eur(r.sum)}</td></tr>`;
+  const k = b.kenn, reach=[];
+  if(k.fz) reach.push([`${num(k.fz*10000)} km`,`pro Monat mit Ihrer Werbung unterwegs (über 10.000 km je Taxi)`]);
+  if(k.voll) reach.push([`${num(k.voll*300000)}+`,`Sichtkontakte pro Monat mit ${k.voll} vollfolierten Taxis`]);
+  if(k.fz) reach.push([`${num(k.fz*36000)}+`,`Ampel- und Haltestellenstopps pro Monat`]);
+  if(k.screens) reach.push([`${num(k.screens*2800)}–${num(k.screens*3500)}`,`Fahrgäste pro Monat vor Ihrem Screen, Ø 12–25 Min. Fahrt`]);
+  if(k.voll){ const tkp = (preise.voll_m)/(300); reach.push([eur(tkp),`Tausender-Kontakt-Preis Vollfolierung (Miete je 1.000 Sichtkontakte)`]); }
+  reach.push(["24/7","rund um die Uhr in ganz Wien sichtbar"]);
+  const note = $("aNote").value.trim();
+  $("paper").innerHTML = `
+  <div class="ph"><img src="${LOGO}" alt="TaxiAds"><div class="firm"><b>${FIRMA.name}</b><br>${FIRMA.inhaber}<br>${FIRMA.str}, ${FIRMA.ort}<br>Tel. ${FIRMA.tel}<br>${FIRMA.mail} · ${FIRMA.web}</div></div>
+  <div class="addr">
+    <div><div class="sm">${FIRMA.inhaber} · ${FIRMA.str} · ${FIRMA.ort}</div>${esc($("kFirma").value)}<br>${esc($("kName").value)}<br>${esc($("kStr").value)}<br>${esc($("kOrt").value)}</div>
+    <div class="meta"><span>Angebot Nr.</span><span>${esc($("aNr").value)}</span><span>Datum</span><span>${dstr(heute)}</span><span>Gültig bis</span><span>${dstr(gueltig)}</span><span>Kontakt</span><span>${FIRMA.tel}</span></div>
+  </div>
+  <h3>Angebot Taxiwerbung Wien<br>${esc(P.titel)}</h3>
+  <p>${$("kName").value.trim()?`Sehr geehrte${/^Herr/.test($("kName").value.trim())?"r":""} ${esc($("kName").value.trim())},`:"Sehr geehrte Damen und Herren,"}</p>
+  <p>vielen Dank für Ihr Interesse an Werbung auf unseren Taxis. ${esc(P.text)} Mit über 300 Taxis und 35 Jahren Erfahrung im Wiener Taxigewerbe bringen wir Ihre Marke dorthin, wo Ihre Kundinnen und Kunden unterwegs sind.</p>
+  ${note?`<p>${esc(note)}</p>`:""}
+  <div class="tw"><table><thead><tr><th>Pos.</th><th>Leistung</th><th class="n">Menge</th><th class="n">Laufzeit</th><th class="n">Einzelpreis</th><th class="n">Gesamt</th></tr></thead><tbody>
+  ${mRows.length?`<tr class="sec"><td></td><td colspan="5">Werbemiete</td></tr>${mRows.map(tr).join("")}`:""}
+  ${eRows.length?`<tr class="sec"><td></td><td colspan="5">Einmalige Leistungen</td></tr>${eRows.map(tr).join("")}`:""}
+  </tbody></table></div>
+  <div class="sum">
+    ${b.monat?`<div><span>Werbemiete gesamt</span><span class="n">${eur(b.monat-b.rabatt)}</span></div>`:""}
+    ${b.einmal?`<div><span>Einmalige Leistungen</span><span class="n">${eur(b.einmal)}</span></div>`:""}
+    <div><span>Summe netto</span><span class="n">${eur(b.netto)}</span></div>
+    <div><span>zzgl. 20 % USt.</span><span class="n">${eur(b.ust)}</span></div>
+    <div class="tot"><span>Gesamt brutto</span><span class="n">${eur(b.brutto)}</span></div>
+  </div>
+  <div class="reach">${reach.map(([v,t])=>`<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("")}</div>
+  <ul class="cond">
+    <li>Laufzeit beginnt mit dem Tag der Montage. Mindestlaufzeit: Teilfolierung 3 Monate, Vollfolierung 6 Monate, Screens 1 Monat.</li>
+    <li>Einmalige Leistungen werden bei Auftragserteilung verrechnet, die Werbemiete monatlich im Voraus. Zahlbar 14 Tage netto.</li>
+    <li>Druckdaten liefern Sie als Vektor-PDF oder wir gestalten nach Ihrem CI. Produktion erst nach schriftlicher Freigabe des Layouts.</li>
+    <li>Montage innerhalb von ca. 10 Werktagen nach Freigabe. Sie erhalten eine Fotodokumentation der beklebten Fahrzeuge.</li>
+    <li>Werbeinhalte müssen den gesetzlichen und behördlichen Vorgaben für Taxis in Wien entsprechen; wir prüfen sie vor der Produktion.</li>
+    <li>Rabatte gelten auf die Werbemiete: ab 5 Einheiten 5 %, ab 10 10 %, ab 25 15 %; ab 6 Monaten +5 %, ab 12 Monaten +10 %; höchstens 20 %.</li>
+    <li>Verlängerung jederzeit zu gleichen Konditionen möglich. Alle Preise in Euro, netto zuzüglich 20 % Umsatzsteuer.</li>
+  </ul>
+  <p style="margin-top:5mm">Wir freuen uns auf Ihren Auftrag. Bei Fragen erreichen Sie uns unter ${FIRMA.tel} oder ${FIRMA.mail}.</p>
+  <p>Mit freundlichen Grüßen<br><b>Ihr TaxiAds Team</b></p>
+  <div class="sig"><div>Ort, Datum</div><div>Auftrag erteilt: Stempel und Unterschrift</div></div>
+  <div class="foot"><span>${FIRMA.inhaber}</span><span>${FIRMA.str}, ${FIRMA.ort}</span><span>${FIRMA.fn}</span><span>${FIRMA.uid}</span><span>${FIRMA.web}</span></div>`;
+}
+
+function textVersion(){
+  const b=berechne(), P=PAKETE[paket];
+  const lines=[`Angebot ${$("aNr").value} – ${P.titel}`,`für ${$("kFirma").value}`,""];
+  b.rows.forEach(r=>lines.push(`${r.name}${r.menge?` · ${r.menge}`:""}${r.lz?` · ${r.lz}`:""}: ${eur(r.sum)}`));
+  lines.push("",`Summe netto: ${eur(b.netto)}`,`zzgl. 20 % USt.: ${eur(b.ust)}`,`Gesamt brutto: ${eur(b.brutto)}`,"",`${FIRMA.name} · ${FIRMA.tel} · ${FIRMA.mail}`);
+  return lines.join("\n");
+}
+
+// Events
+$("posList").addEventListener("input",e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.f)return;pos[i][t.dataset.f]=t.dataset.f==="p"?t.value:+t.value;if(t.dataset.f==="p"){if(PRODUKTE[t.value].single)pos[i].m=1;renderPos();}render()});
+$("posList").addEventListener("click",e=>{const d=e.target.dataset.del;if(d==null)return;pos.splice(+d,1);renderPos();render()});
+$("addPos").addEventListener("click",()=>{pos.push({p:"screen",q:5,m:3});renderPos();render()});
+$("priceList").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;preise[k]=Math.max(0,+e.target.value||0);store.set("taxiads.preise",preise);render()});
+$("resetPrices").addEventListener("click",()=>{preise=Object.assign({},PREISE0);store.set("taxiads.preise",null);renderPrices();render()});
+["kFirma","kName","kStr","kOrt","aNr","aGueltig","aNote"].forEach(id=>$(id).addEventListener("input",render));
+$("printBtn").addEventListener("click",()=>{try{window.print();$("msg").textContent="Im Druckdialog „Als PDF speichern“ wählen."}catch(e){$("msg").textContent="Drucken ist hier gesperrt. Datei angebote/index.html im Browser öffnen oder die fertigen PDFs nutzen."}});
+$("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(textVersion());$("msg").textContent="Angebotstext kopiert."}catch(e){$("msg").textContent="Kopieren nicht erlaubt."}});
+window.addEventListener("hashchange",()=>loadPaket(location.hash.slice(1)));
+
+// Start
+Object.entries(BEISPIEL).forEach(([k,v])=>$(k).value=v);
+$("aNr").value = `TA-${heute.getFullYear()}${pad(heute.getMonth()+1)}${pad(heute.getDate())}-01`;
+renderPrices();
+loadPaket(location.hash.slice(1)||"business");
+}
+</script>
+</body>
+</html>
