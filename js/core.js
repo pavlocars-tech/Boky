@@ -129,14 +129,17 @@
     lines.push("  .b out tags;");
     lines.push("  .b map_to_area->.a;");
     lines.push("  (");
-    const seen = new Set();
+    // Pro Schlüssel eine Zeile mit allen Werten: viel schneller als eine
+    // Zeile pro Tag-Kombination.
+    const proKey = new Map();
     for (const b of branchen) {
       for (const [k, v] of b.tags) {
-        const key = k + "=" + v;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        lines.push(`    nwr["${k}"="${v}"]["name"](area.a);`);
+        if (!proKey.has(k)) proKey.set(k, new Set());
+        proKey.get(k).add(v);
       }
+    }
+    for (const [k, werte] of proKey) {
+      lines.push(`    nwr["${k}"~"^(${[...werte].join("|")})$"]["name"](area.a);`);
     }
     lines.push("  );");
     lines.push("  out center tags;");
@@ -243,7 +246,7 @@
     firma: "Taxiads (PavloCars KG)",
     telefon: "+43 676 921 79 60",
     email: "office@taxiads.at",
-    web: "www.taxiads.at",
+    web: "https://www.taxiads.at/",
   };
 
   /* Erzeugt einen persönlichen Erstkontakt-Text für einen Lead. */

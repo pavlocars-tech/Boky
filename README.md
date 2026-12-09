@@ -29,8 +29,10 @@ Kein Server, keine Anmeldung, kein API-Schlüssel nötig.
 - Online: Die Dateien lassen sich auf jedem Webspace hochladen (z. B. unter `taxiads.at/kunden`)
   oder über GitHub Pages veröffentlichen.
 
-Hinweis: Eine Suche über ganz Wien mit vielen Branchen dauert 1 bis 3 Minuten,
-einzelne Bezirke gehen in Sekunden.
+Hinweis: Das Tool fragt Bezirk für Bezirk ab und zeigt die Treffer sofort an. Ein Bezirk dauert
+je nach Auslastung des kostenlosen Overpass-Servers 10 bis 60 Sekunden, ganz Wien mit allen
+Branchen also bis zu 15 Minuten. Ist der Server überlastet, versucht es das Tool automatisch
+nochmal und meldet am Ende, welche Bezirke fehlen.
 
 ## Branchen anpassen
 
