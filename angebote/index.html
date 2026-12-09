@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TaxiAds Angebotsgenerator</title>
-<meta name="claude:search" content="Ein Angebotsgenerator für Taxiwerbung in Wien: Pakete für Teilfolierung der Seiten, Heckscheibe und Vollfolierung wählen, Kundendaten eintragen und ein fertiges A4-Angebot mit Positionen, Rabatten, Umsatzsteuer und Reichweite erhalten. Links stehen die Eingaben, rechts das Angebot als Papierseite in Gelb und Schwarz. Auch bekannt als Kostenvoranschlag, Offert oder Preisangebot für Fahrzeugwerbung.">
+<meta name="claude:search" content="Ein Angebotsgenerator für Taxiwerbung in Wien: Pakete für Teilfolierung der Seiten, Heckscheibe und Vollfolierung wählen, Kundendaten eintragen und ein fertiges A4-Angebot mit Positionen, Umsatzsteuer und Reichweite erhalten. Links stehen die Eingaben, rechts das Angebot als Papierseite in Gelb und Schwarz. Auch bekannt als Kostenvoranschlag, Offert oder Preisangebot für Fahrzeugwerbung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -155,9 +155,6 @@ const PRODUKTE = {
 const PREISE0 = {teil_m:149, teil_e:390, heck_m:69, heck_e:150, voll_m:390, voll_e:1890, design_e:290};
 const PREIS_LABEL = {teil_m:"Seiten links & rechts / Monat", teil_e:"Seiten links & rechts einmalig", heck_m:"Hintere Scheibe / Monat", heck_e:"Hintere Scheibe einmalig", voll_m:"Vollfolierung / Monat", voll_e:"Vollfolierung einmalig", design_e:"Grafikdesign pauschal"};
 
-// Rabatte auf die Monatsmiete
-const mengenRabatt = n => n>=25?0.15:n>=10?0.10:n>=5?0.05:0;
-const laufzeitRabatt = m => m>=12?0.10:m>=6?0.05:0;
 
 const PAKETE = {
   starter:{label:"Stadtstart", titel:"Stadtstart: 3 Taxis mit Seitenwerbung", text:"Der günstige Einstieg in die Taxiwerbung: Ihre Botschaft fährt auf drei Taxis rund um die Uhr durch ganz Wien.", pos:[["teil",3,3],["design",1,1]]},
@@ -211,9 +208,7 @@ function berechne(){
     if(P.single){ const e=preise[x.p+"_e"]*q; einmal+=e; rows.push({sec:"e",name:P.name,desc:P.desc,menge:`${q} ${P.unit}`,lz:"einmalig",ep:preise[x.p+"_e"],sum:e}); return; }
     const m=Math.max(P.min,+x.m||1);
     const mp=preise[x.p+"_m"], m_sum=mp*q*m; monat+=m_sum;
-    const r = Math.min(0.20, mengenRabatt(q)+laufzeitRabatt(m));
     rows.push({sec:"m",name:P.name,desc:P.desc+(m>(+x.m||1)?` (Mindestlaufzeit ${P.min} Monate)`:""),menge:`${q} ${P.unit}${q>1&&P.unit==="Taxi"?"s":q>1?"s":""}`,lz:`${m} Mon.`,ep:mp,sum:m_sum,epHint:"je Monat"});
-    if(r>0){ const rb=m_sum*r; rabatt+=rb; rows.push({sec:"r",name:`Rabatt ${Math.round(r*100)} %`,desc:[mengenRabatt(q)?`Menge ab ${q>=25?25:q>=10?10:5}`:"",laufzeitRabatt(m)?`Laufzeit ab ${m>=12?12:6} Monate`:""].filter(Boolean).join(", "),menge:"",lz:"",ep:null,sum:-rb}); }
     const e=preise[x.p+"_e"]*q;
     if(e>0){ einmal+=e; rows.push({sec:"e",name:`${P.one}: ${P.name}`,desc:"Hochwertige Fahrzeugfolie, Montage und rückstandsfreie Entfernung am Ende",menge:`${q} ${P.unit}${q>1?"s":""}`,lz:"einmalig",ep:preise[x.p+"_e"],sum:e}); }
     if(x.p==="voll"){kenn.voll+=q;kenn.vollMonate=Math.max(kenn.vollMonate,m)}
@@ -266,7 +261,6 @@ function render(){
     <li>Druckdaten liefern Sie als Vektor-PDF oder wir gestalten nach Ihrem CI. Produktion erst nach schriftlicher Freigabe des Layouts.</li>
     <li>Montage innerhalb von ca. 10 Werktagen nach Freigabe. Sie erhalten eine Fotodokumentation der beklebten Fahrzeuge.</li>
     <li>Werbeinhalte müssen den gesetzlichen und behördlichen Vorgaben für Taxis in Wien entsprechen; wir prüfen sie vor der Produktion.</li>
-    <li>Rabatte gelten auf die Werbemiete: ab 5 Einheiten 5 %, ab 10 10 %, ab 25 15 %; ab 6 Monaten +5 %, ab 12 Monaten +10 %; höchstens 20 %.</li>
     <li>Verlängerung jederzeit zu gleichen Konditionen möglich. Alle Preise in Euro, netto zuzüglich 20 % Umsatzsteuer.</li>
   </ul>
   <p style="margin-top:5mm">Wir freuen uns auf Ihren Auftrag. Bei Fragen erreichen Sie uns unter ${FIRMA.tel} oder ${FIRMA.mail}.</p>
