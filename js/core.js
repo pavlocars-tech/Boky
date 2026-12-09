@@ -246,7 +246,7 @@
     firma: "Taxiads (PavloCars KG)",
     telefon: "+43 676 921 79 60",
     email: "office@taxiads.at",
-    web: "www.taxiads.at",
+    web: "https://www.taxiads.at/",
   };
 
   /* Erzeugt einen persönlichen Erstkontakt-Text für einen Lead. */
