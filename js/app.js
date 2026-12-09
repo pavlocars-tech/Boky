@@ -81,16 +81,36 @@
     if (!bezirke.length) { st.textContent = "Bitte mindestens einen Bezirk wählen."; st.classList.add("err"); return; }
     store.set("taxiads.auswahl", { branchen, bezirke });
     $("#suchen").disabled = true;
-    st.textContent = bezirke.length > 5 ? "Suche läuft… Bei vielen Bezirken dauert das 1 bis 3 Minuten." : "Suche läuft…";
+    // Ein Bezirk pro Abfrage: kleine Abfragen laufen nie ins Zeitlimit des
+    // Servers, und man sieht den Fortschritt.
+    const elemente = [];
+    const fehler = [];
     try {
-      const json = await overpass(C.buildQuery(branchen, bezirke));
-      leads = C.parseErgebnisse(json, bezirke);
+      for (let i = 0; i < bezirke.length; i++) {
+        st.textContent = `Suche läuft… Bezirk ${i + 1} von ${bezirke.length}: ${bezirke[i]}`;
+        let ok = false;
+        for (let versuch = 0; versuch < 3 && !ok; versuch++) {
+          if (versuch) {
+            st.textContent = `Server ausgelastet, neuer Versuch in 15 Sekunden… (${bezirke[i]})`;
+            await new Promise((r) => setTimeout(r, 15000));
+          }
+          try {
+            const json = await overpass(C.buildQuery(branchen, [bezirke[i]]));
+            if (json.remark && /error|timed out/i.test(json.remark)) continue;
+            elemente.push(...(json.elements || []));
+            ok = true;
+          } catch (e) { /* nächster Versuch */ }
+        }
+        if (!ok) fehler.push(bezirke[i]);
+        leads = C.parseErgebnisse({ elements: elemente }, bezirke);
+        $("#export").disabled = !leads.length;
+        render();
+      }
       st.textContent = `${leads.length} Firmen gefunden.`;
-      $("#export").disabled = !leads.length;
-      render();
-    } catch (e) {
-      st.textContent = "Suche fehlgeschlagen: " + e.message + ". Bitte gleich nochmal versuchen.";
-      st.classList.add("err");
+      if (fehler.length) {
+        st.textContent += ` Nicht vollständig: ${fehler.join(", ")} (Server ausgelastet). Diese Bezirke bitte gleich nochmal suchen.`;
+        st.classList.add("err");
+      }
     } finally {
       $("#suchen").disabled = false;
     }
