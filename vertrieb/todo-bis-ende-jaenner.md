@@ -56,7 +56,6 @@ Punkte mit **(Claude)** bereitet Claude vor.
 
 ## KW 2: Mo 11. bis Sa 16. Jänner
 
-- [ ] Bild „Taxi mit Logo des Kunden“ für die besten Kontakte erstellen **(Claude: Ablauf einrichten)**
 - [ ] 10 Werbeagenturen und Grafiker anschreiben: 10–15 % Provision für vermittelte Kunden
 - [ ] Folierer fragen, ob er Kunden weiterempfiehlt
 - [ ] Persönliche Besuche im Eigenwerbe-Taxi bei den 5 besten Kontakten (Autohäuser, Makler, Fahrschulen)
