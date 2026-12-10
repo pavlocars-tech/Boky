@@ -24,16 +24,24 @@ und längere Laufzeit**, nie einfach so.
 | **Grätzl** | Einzelbetrieb, erster Test | 3–9 | 6 Monate | – | 499 € | 749 € |
 | **Wien-Präsenz** | Mittelstand, mehrere Standorte | 10–24 | 12 Monate | 10 % | 449 € | 674 € |
 | **Flotte** | Marken, Ketten, Agenturen | ab 25 | 12 Monate | 20 % | 399 € | 599 € |
-| **Event** | Bälle, Konzerte, Eröffnungen, Messen | ab 5 | 1–2 Monate | – | 499 € | 749 € |
+| **Event** | Bälle, Konzerte, Eröffnungen, Messen | ab 5 | 1 Monat | +20 % | 599 € | 899 € |
 | **Screen** | Gastro, Nachtleben, Handel, Dienstleister | 20 Screens | 3 Monate | – | [Preis pro Screen] | |
 
 **Screens vorerst nicht verkaufen:** ca. 20 Taxis haben einen Screen, die Software funktioniert aber nicht.
 Erst wieder anbieten, wenn die Screens laufen und Abspielberichte liefern.
 
+**Regeln für Event-Buchungen:**
+- Folierung, Montage und Abnahme immer extra verrechnen, nie in die Miete einrechnen.
+- Mindestens 5 Taxis und 1 Monat.
+- Mindestens 3 Wochen Vorlauf vor dem Start.
+- In der Hochsaison (Ballsaison, Advent) keinen Rabatt.
+- Verlängert der Kunde auf 6 oder 12 Monate, gilt ab dann der normale Paketpreis.
+
 Beispiele (Monatsbetrag):
 - Grätzl, 3 Taxis Teilfolierung: 1.497 €
 - Wien-Präsenz, 10 Taxis Teilfolierung: 4.490 €
 - Flotte, 25 Taxis Vollfolierung: 14.975 €
+- Event, 5 Taxis Teilfolierung, 1 Monat: 2.995 € (zzgl. Folierung)
 
 Hinweis: Maxim (5 Taxis) und Pangea (10 Taxis) liegen mit 400 € pro Taxi bereits
 unter Listenpreis. Bei Verlängerungen Richtung Paketpreis (449 € bzw. 399 €) bewegen.
