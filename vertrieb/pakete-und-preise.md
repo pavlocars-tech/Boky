@@ -25,7 +25,10 @@ und längere Laufzeit**, nie einfach so.
 | **Wien-Präsenz** | Mittelstand, mehrere Standorte | 10–24 | 12 Monate | 10 % | 449 € | 674 € |
 | **Flotte** | Marken, Ketten, Agenturen | ab 25 | 12 Monate | 20 % | 399 € | 599 € |
 | **Event** | Bälle, Konzerte, Eröffnungen, Messen | ab 5 | 1–2 Monate | – | 499 € | 749 € |
-| **Screen** | Gastro, Nachtleben, Handel, Dienstleister | [X] Screens | 3 Monate | – | [Preis pro Screen] | |
+| **Screen** | Gastro, Nachtleben, Handel, Dienstleister | 20 Screens | 3 Monate | – | [Preis pro Screen] | |
+
+**Screens vorerst nicht verkaufen:** ca. 20 Taxis haben einen Screen, die Software funktioniert aber nicht.
+Erst wieder anbieten, wenn die Screens laufen und Abspielberichte liefern.
 
 Beispiele (Monatsbetrag):
 - Grätzl, 3 Taxis Teilfolierung: 1.497 €
@@ -64,5 +67,5 @@ Zusätzlich: **ein Musterauto** mit Taxiads-Eigenwerbung folieren
 ## Offene Punkte
 
 - Produktion im Standardpreis enthalten oder extra?
-- Wie viele der 400 Taxis haben einen Screen? Preis pro Screen und Monat?
+- Screen-Software reparieren oder ersetzen (ca. 20 Geräte), danach Preis pro Screen festlegen.
 - Dürfen alle 400 Fahrzeuge voll foliert werden, oder nur Teilfolierung?
