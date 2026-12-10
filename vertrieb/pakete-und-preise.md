@@ -6,31 +6,41 @@ Werte in [eckigen Klammern] bitte selbst eintragen bzw. bestätigen.
 ## Grundlage
 
 - **400 Taxis** unter Vertrag, aktuell 15 im Einsatz → **385 frei**.
-- Flächenmiete: **400 € pro Taxi und Monat** (nur Miete).
-- Produktion, Folierung, Montage und Demontage werden **einmalig extra** verrechnet.
+- **Standardpreise (Listenpreis) pro Taxi und Monat:**
+  - Teilfolierung: **499 €**
+  - Vollfolierung: **749 €**
+- [Bestätigen: Sind Produktion, Folierung, Montage im Standardpreis enthalten oder extra?]
 
-Zur Einordnung: 385 freie Taxis × 400 € = rund 154.000 € Monatsumsatz bei Vollauslastung.
-Schon 60 Taxis im Einsatz wären 24.000 € pro Monat.
+Zur Einordnung: 385 freie Taxis × 499 € = rund 192.000 € Monatsumsatz bei Vollauslastung.
+Schon 60 Taxis (Teilfolierung, Listenpreis) wären rund 30.000 € pro Monat.
 
 ## Pakete
 
-| Paket | Für wen | Taxis | Mindestlaufzeit | Miete pro Taxi/Monat | Monatlich ab |
-|---|---|---|---|---|---|
-| **Grätzl** | Einzelbetrieb, erster Test | 3 | 6 Monate | 400 € | 1.200 € |
-| **Wien-Präsenz** | Mittelstand, mehrere Standorte | 10 | 12 Monate | 380 € | 3.800 € |
-| **Flotte** | Marken, Ketten, Agenturen | ab 25 | 12 Monate | ab 350 € (individuell) | ab 8.750 € |
-| **Event** | Bälle, Konzerte, Eröffnungen, Messen | ab 5 | 1–2 Monate | 490 € | 2.450 € |
-| **Screen** | Gastro, Nachtleben, Handel, Dienstleister | [X] Screens | 3 Monate | [Preis pro Screen] | [ ] |
+Rabatt-Logik: Listenpreis ist der Normalfall. Rabatt gibt es nur gegen **mehr Taxis
+und längere Laufzeit**, nie einfach so.
 
-Rabatt-Logik: mehr Taxis und längere Laufzeit ergeben einen günstigeren Preis.
-Kurzlaufzeit (Event) kostet mehr, weil Folierung und Abnahme sich öfter wiederholen.
+| Paket | Für wen | Taxis | Mindestlaufzeit | Rabatt | Teilfolierung/Taxi | Vollfolierung/Taxi |
+|---|---|---|---|---|---|---|
+| **Grätzl** | Einzelbetrieb, erster Test | 3–9 | 6 Monate | – | 499 € | 749 € |
+| **Wien-Präsenz** | Mittelstand, mehrere Standorte | 10–24 | 12 Monate | 10 % | 449 € | 674 € |
+| **Flotte** | Marken, Ketten, Agenturen | ab 25 | 12 Monate | 20 % | 399 € | 599 € |
+| **Event** | Bälle, Konzerte, Eröffnungen, Messen | ab 5 | 1–2 Monate | – | 499 € | 749 € |
+| **Screen** | Gastro, Nachtleben, Handel, Dienstleister | [X] Screens | 3 Monate | – | [Preis pro Screen] | |
 
-### Einmalige Produktionskosten (Richtwerte, bitte mit Folierer abstimmen)
+Beispiele (Monatsbetrag):
+- Grätzl, 3 Taxis Teilfolierung: 1.497 €
+- Wien-Präsenz, 10 Taxis Teilfolierung: 4.490 €
+- Flotte, 25 Taxis Vollfolierung: 14.975 €
+
+Hinweis: Maxim (5 Taxis) und Pangea (10 Taxis) liegen mit 400 € pro Taxi bereits
+unter Listenpreis. Bei Verlängerungen Richtung Paketpreis (449 € bzw. 399 €) bewegen.
+
+### Einmalige Produktionskosten (falls nicht im Standardpreis enthalten)
 
 | Leistung | Preis pro Taxi |
 |---|---|
-| Teilfolierung (Türen, Heck) inkl. Druck und Montage | [ca. 600–1.200 €] |
-| Vollfolierung inkl. Druck und Montage | [ca. 2.000–3.500 €] |
+| Teilfolierung inkl. Druck und Montage | [ ] |
+| Vollfolierung inkl. Druck und Montage | [ ] |
 | Demontage | [ ] |
 | Gestaltung des Sujets (falls der Kunde keins hat) | [ ] pauschal |
 
@@ -43,7 +53,7 @@ Maxim und Pangea zeigen wir nicht als Referenz. Damit schnell vorzeigbare
 Referenzen aus „normalen“ Branchen entstehen:
 
 - Die **ersten 5 Kunden** aus Handel, Handwerk, Immobilien, Auto, Gastro oder Gesundheit bekommen
-  **20 % Rabatt auf die Miete im ersten Jahr**.
+  **20 % Rabatt im ersten Jahr** (Teilfolierung 399 €, Vollfolierung 599 € pro Taxi).
 - Gegenleistung: Wir dürfen Name, Logo und Fotos der Taxis auf Website und Social Media
   zeigen, plus ein kurzes Zitat nach 3 Monaten.
 - Befristet bis [31. März 2027], damit Druck zur Entscheidung da ist.
@@ -53,6 +63,6 @@ Zusätzlich: **ein Musterauto** mit Taxiads-Eigenwerbung folieren
 
 ## Offene Punkte
 
+- Produktion im Standardpreis enthalten oder extra?
 - Wie viele der 400 Taxis haben einen Screen? Preis pro Screen und Monat?
-- Wer foliert? Fixpreise mit dem Folierer vereinbaren, damit wir Pakete inkl. Produktion anbieten können.
-- Dürfen alle 400 Fahrzeuge voll foliert werden, oder nur Teilfolierung (Vorgaben der Funkzentralen/Unternehmer)?
+- Dürfen alle 400 Fahrzeuge voll foliert werden, oder nur Teilfolierung?
