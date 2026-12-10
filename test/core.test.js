@@ -45,7 +45,31 @@ test("Anschreiben und CSV", () => {
   assert.match(a.text, /Vollfolierung/);
   assert.match(a.text, /office@taxiads\.at/);
   assert.doesNotMatch(a.text, /\n\n\n/);
+  assert.match(a.text, /ab 499 € pro Taxi und Monat/);
+  assert.match(a.text, /ab 749 €/);
+  assert.match(a.text, /ersten 5 Wiener Betriebe/);
+  assert.doesNotMatch(a.text, /Screen/);
   const csv = C.toCsv([immo], { [immo.id]: { status: "Kontaktiert", notiz: 'sagt "später"; Jänner' } });
   assert.ok(csv.startsWith("﻿Score;Name"));
   assert.match(csv, /Kontaktiert;"sagt ""später""; Jänner"/);
+});
+
+test("Keine Branche empfiehlt Screens (pausiert)", () => {
+  for (const b of C.BRANCHEN) {
+    assert.ok(b.werbeform.length > 0, b.id);
+    for (const w of b.werbeform) assert.ok(C.WERBEFORMEN[w], `${b.id}: ${w}`);
+    assert.doesNotMatch(b.argument, /Screen/i, b.id);
+  }
+});
+
+test("Anschreiben ohne Pilotangebot", () => {
+  const [immo] = C.parseErgebnisse(fixture, []);
+  C.ANGEBOT.pilotAktiv = false;
+  try {
+    const a = C.anschreiben(immo);
+    assert.doesNotMatch(a.text, /Rabatt/);
+    assert.match(a.text, /ab 499 €/);
+  } finally {
+    C.ANGEBOT.pilotAktiv = true;
+  }
 });
