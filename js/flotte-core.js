@@ -237,6 +237,14 @@
     return l;
   }
 
+  /* Verrechnete Rechnungen einer Kampagne (oder aller, wenn kampagneId leer) in einem Kalenderjahr, nach Rechnungsdatum. */
+  function rechnungenSumme(rechnungen, kampagneId, jahr) {
+    const liste = (rechnungen || []).filter((r) => !r.storniert && (!kampagneId || r.kampagne === kampagneId) && String(r.datum || "").slice(0, 4) === String(jahr));
+    const netto = liste.reduce((s, r) => s + (Number(r.netto) || 0), 0);
+    const offen = liste.filter((r) => r.status === "offen").reduce((s, r) => s + (Number(r.netto) || 0) * (1 + UST), 0);
+    return { anzahl: liste.length, netto: runde2(netto), brutto: runde2(netto * (1 + UST)), offenBrutto: runde2(offen) };
+  }
+
   function csvZelle(v) {
     const s = v == null ? "" : String(v);
     return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -251,6 +259,6 @@
 
   return {
     ANZAHL_TAXIS, parseTaxis, formatTaxis, status, ueberschneidet, belegung, konflikte, freieTaxis,
-    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
+    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, rechnungenSumme, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
   };
 });

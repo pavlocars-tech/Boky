@@ -234,3 +234,8 @@ button.gefahr { border-color: var(--rot); color: var(--rot); }
 .gewinn { color: #1b7a3d; }
 .verlust { color: var(--rot); }
 #kampagnen tfoot td { border-top: 2px solid var(--blau-dunkel); }
+.tag.re-offen { background: #fdecea; color: var(--rot); border: 0; cursor: pointer; }
+.tag.re-bezahlt { background: #e3f4e8; color: #1b7a3d; border: 0; cursor: pointer; }
+.tag.re-unbekannt { background: #eef0f4; color: #5b6275; border: 0; cursor: pointer; }
+#rechnungen tfoot td { border-top: 2px solid var(--blau-dunkel); }
+#rechnungen td.r, #rechnungen td:first-child { white-space: nowrap; }

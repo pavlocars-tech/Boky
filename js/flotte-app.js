@@ -13,6 +13,7 @@
   const heute = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const datum = (s) => (s ? new Date(s + "T12:00:00").toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit", year: "numeric" }) : "–");
   const euro = (n) => Math.round(n).toLocaleString("de-AT") + " €";
+  const euro2 = (n) => (Number(n) || 0).toLocaleString("de-AT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   const monatName = (ym) => new Date(ym + "-15T12:00:00").toLocaleDateString("de-AT", { month: "short", year: "2-digit" });
   const neueId = () => "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -33,13 +34,47 @@
     { id: "mozart", kunde: "Mozart Orchester (WMN)", werbeform: "teil", taxis: [28], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
       notiz: "Wiener MOZART Orchester Konzertveranstaltungs GmbH, 9 Monate, Rechnungen 2025-WMN. Am 02.11.2026 gekündigt." },
   ];
+  // Maxim alter Vertrag: 12 Monate 05.10.2025–05.10.2026, 5 Autos à 500 € netto, vom neuen Vertrag ab 05.09.2026 abgelöst.
+  const MAXIM_ALT = { id: "maxim-alt", kunde: "Maxim (alter Vertrag)", werbeform: "teil", taxis: [1, 2, 3, 4, 5], preis: 500, start: "2025-10-05", ende: "2026-09-04",
+    notiz: "ETOILE Digitale Marketing GmbH, 12 Monate ab 05.10.2025, Rechnungen 2025-MX. Ab 05.09.2026 neuer Vertrag." };
+  // Verschickte Rechnungen 2026 laut Postfach (netto). Status: offen, bezahlt oder unbekannt.
+  const RECHNUNGEN = [
+      { nr: "2025-MX0011", datum: "2026-05-27", kampagne: "maxim-alt", netto: 2500, leistung: "Monat 11/12, 5 Autos à 500 €", status: "unbekannt" },
+      { nr: "2025-MX0012", datum: "2026-07-07", kampagne: "maxim-alt", netto: 2500, leistung: "Monat 12/12, 5 Autos à 500 €", status: "unbekannt", notiz: "Am 29.07.2026 mit neuer Bankverbindung nochmals geschickt (gleiche Nummer)." },
+      { nr: "2026-MXM001", datum: "2026-09-17", kampagne: "maxim", netto: 1000, leistung: "5 Autos à 200 €", status: "unbekannt" },
+      { nr: "2026-MXM002", datum: "2026-10-26", kampagne: "maxim", netto: 1000, leistung: "5 Autos à 400 €, 50 % Rabatt", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX. Am 09.11. erinnert, in der Erinnerung vom 13.12. nicht mehr genannt." },
+      { nr: "RE2026-MXM-3", datum: "2026-11-09", kampagne: "maxim", netto: 1000, leistung: "5 Autos à 400 €, 50 % Rabatt", status: "offen", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX. Fällig 09.11.2026, am 13.12. erinnert." },
+      { nr: "RE2026-MXM 6", datum: "2026-12-09", kampagne: "maxim", netto: 1000, leistung: "5 Autos à 400 €, 50 % Rabatt", status: "offen", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX. Fällig 15.12.2026. MXM 4 und 5 storniert." },
+      { nr: "RE2026-PA-1", datum: "2026-11-19", kampagne: "pangea", netto: 2000, leistung: "18.11.–28.11.2026, 5 Autos à 400 €", status: "bezahlt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX. Laut Pangea am 20.11. überwiesen." },
+      { nr: "RE2026-PA-2", datum: "2026-12-09", kampagne: "pangea", netto: 2000, leistung: "29.11.–28.12.2026, 5 Autos à 400 €", status: "offen", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX. Fällig 19.12.2026." },
+      { nr: "2025-TTNN004", datum: "2026-05-27", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 4/9, 10 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-TTN004", datum: "2026-05-27", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 4/9, 2 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-WMN004", datum: "2026-05-27", kampagne: "mozart", netto: 300, leistung: "Monat 4/9, 1 Auto à 300 €", status: "unbekannt" },
+      { nr: "2025-TTNN005", datum: "2026-06-24", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 5/9, 10 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-TTN005", datum: "2026-06-24", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 5/9, 2 Autos à 300 €", status: "unbekannt", notiz: "Nummer doppelt vergeben." },
+      { nr: "2025-WMN005", datum: "2026-06-24", kampagne: "mozart", netto: 300, leistung: "Monat 5/9, 1 Auto à 300 €", status: "unbekannt", notiz: "Nummer doppelt vergeben." },
+      { nr: "2025-TTNN006", datum: "2026-07-21", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 6/9, 10 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-TTN005", datum: "2026-07-21", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 6/9, 2 Autos à 300 €", status: "unbekannt", notiz: "Nummer doppelt vergeben." },
+      { nr: "2025-WMN005", datum: "2026-07-21", kampagne: "mozart", netto: 300, leistung: "Monat 6/9, 1 Auto à 300 €", status: "unbekannt", notiz: "Nummer doppelt vergeben." },
+      { nr: "2025-TTNN007", datum: "2026-08-26", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 7/9, 10 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-TTN007", datum: "2026-08-26", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 7/9, 2 Autos à 300 €", status: "unbekannt", notiz: "Am 02.09.2026 ausgebessert nochmals geschickt." },
+      { nr: "2025-WMN005", datum: "2026-08-26", kampagne: "mozart", netto: 300, leistung: "Monat 7/9, 1 Auto à 300 €", status: "unbekannt", notiz: "Nummer doppelt vergeben." },
+      { nr: "2025-TTNN008", datum: "2026-09-28", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 8/9, 10 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-TTN008", datum: "2026-09-28", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 8/9, 2 Autos à 300 €", status: "unbekannt" },
+      { nr: "2025-WMN008", datum: "2026-09-28", kampagne: "mozart", netto: 300, leistung: "Monat 8/9, 1 Auto à 300 €", status: "unbekannt" },
+      { nr: "2025-TTNN009", datum: "2026-10-26", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 9/9, 10 Autos à 300 €", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX." },
+      { nr: "2025-TTN009", datum: "2026-10-26", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 9/9, 2 Autos à 300 €", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX." },
+      { nr: "2025-WMN009", datum: "2026-10-26", kampagne: "mozart", netto: 300, leistung: "Monat 9/9, 1 Auto à 300 €", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX." },
+  ];
   const START = {
-    stand: 2,
+    stand: 3,
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
       Object.assign({ id: "pangea", kunde: "Pangea", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200 }, VERTRAEGE.pangea),
       ...MOZART,
+      MAXIM_ALT,
     ],
+    rechnungen: RECHNUNGEN,
   };
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
@@ -57,6 +92,15 @@
     daten.stand = 2;
     store.set(KEY, daten);
   }
+  // Stand 3: alter Maxim-Vertrag und Rechnungen 2026 einmalig ergänzen
+  if ((daten.stand || 0) < 3) {
+    if (!daten.kampagnen.some((k) => k.id === MAXIM_ALT.id)) daten.kampagnen.push(JSON.parse(JSON.stringify(MAXIM_ALT)));
+    daten.rechnungen = daten.rechnungen || [];
+    RECHNUNGEN.forEach((x) => { if (!daten.rechnungen.some((y) => y.nr === x.nr && y.datum === x.datum)) daten.rechnungen.push(Object.assign({}, x)); });
+    daten.stand = 3;
+    store.set(KEY, daten);
+  }
+  if (!Array.isArray(daten.rechnungen)) daten.rechnungen = [];
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
 
   let bearbeitet = null; // id der Kampagne im Formular oder null
@@ -212,7 +256,33 @@
   });
 
   // --- Anzeige --------------------------------------------------------
+  const STATUS = ["unbekannt", "offen", "bezahlt"];
+  function renderRechnungen() {
+    const jahr = stichtag.slice(0, 4);
+    const namen = new Map(daten.kampagnen.map((k) => [k.id, k.kunde]));
+    const liste = daten.rechnungen.filter((r) => String(r.datum).slice(0, 4) === jahr).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : String(a.nr).localeCompare(String(b.nr))));
+    $("#re-titel").textContent = `Rechnungen ${jahr}`;
+    $("#rechnungen tbody").innerHTML = liste.length ? liste.map((r) => `<tr>
+        <td>${datum(r.datum)}</td><td><b>${esc(r.nr)}</b></td><td>${esc(namen.get(r.kampagne) || r.kampagne)}<div class="sub">${esc(r.leistung || "")}</div></td>
+        <td class="r">${euro2(r.netto)}</td><td class="r">${euro2(r.netto * (1 + F.UST))}</td>
+        <td><button type="button" class="tag re-${esc(r.status || "unbekannt")}" data-re="${esc(daten.rechnungen.indexOf(r))}" title="Klicken zum Ändern">${esc(r.status || "unbekannt")}</button>${r.notiz ? `<div class="sub">${esc(r.notiz)}</div>` : ""}</td>
+      </tr>`).join("") : `<tr><td colspan="6" class="sub">Keine Rechnungen in ${jahr}.</td></tr>`;
+    const proKunde = new Map();
+    liste.forEach((r) => { const n = namen.get(r.kampagne) || r.kampagne; proKunde.set(n, (proKunde.get(n) || 0) + Number(r.netto || 0)); });
+    const sum = F.rechnungenSumme(daten.rechnungen, "", jahr);
+    $("#rechnungen tfoot").innerHTML = liste.length ? `<tr><td colspan="3"><b>Summe ${jahr}</b> · ${sum.anzahl} Rechnungen<div class="sub">${[...proKunde].map(([n, b]) => `${esc(n)}: ${euro(b)}`).join(" · ")}</div></td><td class="r"><b>${euro2(sum.netto)}</b></td><td class="r"><b>${euro2(sum.brutto)}</b></td><td>${sum.offenBrutto ? `<span class="verlust">offen ${euro2(sum.offenBrutto)}</span>` : ""}</td></tr>` : "";
+  }
+  $("#rechnungen").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-re]");
+    if (!b) return;
+    const r = daten.rechnungen[Number(b.dataset.re)];
+    r.status = STATUS[(STATUS.indexOf(r.status || "unbekannt") + 1) % STATUS.length];
+    speichern();
+    render();
+  });
+
   function render() {
+    renderRechnungen();
     const ks = daten.kampagnen;
     const z = F.kennzahlen(ks, stichtag);
     const konf = F.konflikte(ks);
@@ -264,7 +334,7 @@
         <td class="r">${euro(F.monatsBetrag(k, stichtag))}<div class="sub">${esc(F.preisAm(k, stichtag))} € / Taxi${F.hatStufe(k) ? (stichtag < k.preis2Ab ? `<br>ab ${datum(k.preis2Ab)}: ${esc(k.preis2)} €` : `<br>bis ${datum(F.plusTage(k.preis2Ab, -1))}: ${esc(k.preis)} €`) : ""}</div></td>
         <td class="r">${F.monatsAusgabe(k) ? euro(F.monatsAusgabe(k)) + `<div class="sub">${esc(k.ausgabe)} € brutto / Taxi</div>` : '<span class="sub">–</span>'}</td>
         <td class="r"><b>${euro(F.monatsBetrag(k, stichtag) - F.netto(F.monatsAusgabe(k)))}</b></td>
-        <td class="r"><b>${gvZahl(gv.get(k.id).ergebnis)}</b><div class="sub">Miete ${euro(gv.get(k.id).miete)}${gv.get(k.id).ausgaben ? `<br>Ausgaben ${euro(gv.get(k.id).ausgabenNetto)} netto` : ""}</div></td>
+        <td class="r"><b>${gvZahl(gv.get(k.id).ergebnis)}</b><div class="sub">Miete ${euro(gv.get(k.id).miete)}${(() => { const rs = F.rechnungenSumme(daten.rechnungen, k.id, jahr); return rs.anzahl ? `<br>verrechnet ${euro(rs.netto)} (${rs.anzahl} Rg.)` : ""; })()}${gv.get(k.id).ausgaben ? `<br>Ausgaben ${euro(gv.get(k.id).ausgabenNetto)} netto` : ""}</div></td>
         <td><button type="button" class="link" data-edit="${esc(k.id)}">bearbeiten</button></td>
       </tr>`;
     }).join("") : `<tr><td colspan="9" class="sub">Noch keine Kampagnen.</td></tr>`;
@@ -292,7 +362,7 @@
   });
 
   // --- Sichern und laden ----------------------------------------------
-  const sicherung = () => JSON.stringify({ version: 1, gespeichert: new Date().toISOString(), kampagnen: daten.kampagnen }, null, 2);
+  const sicherung = () => JSON.stringify({ version: 1, gespeichert: new Date().toISOString(), kampagnen: daten.kampagnen, rechnungen: daten.rechnungen }, null, 2);
   function herunterladen(name, inhalt, typ) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([inhalt], { type: typ }));
@@ -310,7 +380,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 2, kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 3, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);

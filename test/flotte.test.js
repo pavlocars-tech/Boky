@@ -110,3 +110,15 @@ test("Gewinn und Verlust im Kalenderjahr", () => {
   assert.equal(v.ergebnis, 1200 - 2400);
   assert.equal(F.jahresErgebnis({ taxis: [1], preis: 100, storniert: true }, "2026").ergebnis, 0);
 });
+
+test("Rechnungen pro Kampagne und Jahr", () => {
+  const rs = [
+    { nr: "A1", datum: "2026-05-27", kampagne: "m", netto: 2500, status: "bezahlt" },
+    { nr: "A2", datum: "2026-11-09", kampagne: "m", netto: 1000, status: "offen" },
+    { nr: "A3", datum: "2025-12-01", kampagne: "m", netto: 999 },
+    { nr: "A4", datum: "2026-06-01", kampagne: "x", netto: 300 },
+    { nr: "A5", datum: "2026-06-01", kampagne: "m", netto: 777, storniert: true },
+  ];
+  assert.deepEqual(F.rechnungenSumme(rs, "m", 2026), { anzahl: 2, netto: 3500, brutto: 4200, offenBrutto: 1200 });
+  assert.equal(F.rechnungenSumme(rs, "", "2026").netto, 3800);
+});
