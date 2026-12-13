@@ -3,10 +3,14 @@
   "use strict";
   const C = window.TaxiadsCore;
   const $ = (s) => document.querySelector(s);
+  // Mehrere öffentliche Overpass-Server: ist einer ausgelastet, kommt der nächste dran.
   const ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
   ];
+  let letzterServerFehler = "";
   const STATUS = ["Neu", "Kontaktiert", "Interessiert", "Kunde", "Kein Interesse"];
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
@@ -72,11 +76,20 @@
   async function overpass(query) {
     let letzterFehler;
     for (const url of ENDPOINTS) {
+      const host = new URL(url).host;
+      const abbruch = new AbortController();
+      const timer = setTimeout(() => abbruch.abort(), 100000);
       try {
-        const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-        if (!res.ok) throw new Error(`Server antwortet ${res.status}${res.status === 429 ? " (zu viele Anfragen, kurz warten)" : ""}`);
-        return await res.json();
-      } catch (e) { letzterFehler = e; }
+        const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: abbruch.signal });
+        if (!res.ok) throw new Error(`${host} antwortet ${res.status}${res.status === 429 ? " (zu viele Anfragen)" : res.status === 504 ? " (überlastet)" : ""}`);
+        const json = await res.json();
+        if (json.remark && /error|timed out|out of memory/i.test(json.remark)) throw new Error(`${host}: ${json.remark.slice(0, 120)}`);
+        return json;
+      } catch (e) {
+        letzterFehler = e.name === "AbortError" ? new Error(`${host} antwortet nicht`) : (e instanceof TypeError ? new Error(`${host} nicht erreichbar (Internet, Firewall oder Werbeblocker?)`) : e);
+      } finally {
+        clearTimeout(timer);
+      }
     }
     throw letzterFehler;
   }
@@ -100,15 +113,14 @@
         let ok = false;
         for (let versuch = 0; versuch < 3 && !ok; versuch++) {
           if (versuch) {
-            st.textContent = `Server ausgelastet, neuer Versuch in 15 Sekunden… (${bezirke[i]})`;
+            st.textContent = `Server ausgelastet, neuer Versuch in 15 Sekunden… (${bezirke[i]}). Letzter Fehler: ${letzterServerFehler}`;
             await new Promise((r) => setTimeout(r, 15000));
           }
           try {
             const json = await overpass(C.buildQuery(branchen, [bezirke[i]]));
-            if (json.remark && /error|timed out/i.test(json.remark)) continue;
             elemente.push(...(json.elements || []));
             ok = true;
-          } catch (e) { /* nächster Versuch */ }
+          } catch (e) { letzterServerFehler = e.message; }
         }
         if (!ok) fehler.push(bezirke[i]);
         leads = C.parseErgebnisse({ elements: elemente }, bezirke);
@@ -116,7 +128,7 @@
       }
       st.textContent = `${leads.length} Firmen gefunden.`;
       if (fehler.length) {
-        st.textContent += ` Nicht vollständig: ${fehler.join(", ")} (Server ausgelastet). Diese Bezirke bitte gleich nochmal suchen.`;
+        st.textContent += ` Nicht vollständig: ${fehler.join(", ")}. Grund: ${letzterServerFehler}. Diese Bezirke bitte in ein paar Minuten nochmal suchen.`;
         st.classList.add("err");
       }
     } finally {

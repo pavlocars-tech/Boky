@@ -125,7 +125,8 @@
     if (!branchen.length) throw new Error("Bitte mindestens eine Branche wählen.");
     const alleBezirke = !bezirke || !bezirke.length || bezirke.length === BEZIRKE.length;
 
-    const lines = ["[out:json][timeout:180];"];
+    // Kleines Zeit- und Speicherlimit: ausgelastete Server nehmen solche Abfragen eher an.
+    const lines = ["[out:json][timeout:90][maxsize:134217728];"];
     lines.push('area["name"="Wien"]["admin_level"="4"]["boundary"="administrative"]->.wien;');
     let filter = "";
     if (!alleBezirke) {

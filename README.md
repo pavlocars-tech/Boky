@@ -44,8 +44,9 @@ Kein Server, keine Anmeldung, kein API-Schlüssel nötig.
 
 Hinweis: Das Tool fragt Bezirk für Bezirk ab und zeigt die Treffer sofort an. Ein Bezirk dauert
 je nach Auslastung des kostenlosen Overpass-Servers 10 bis 60 Sekunden, ganz Wien mit allen
-Branchen also bis zu 15 Minuten. Ist der Server überlastet, versucht es das Tool automatisch
-nochmal und meldet am Ende, welche Bezirke fehlen.
+Branchen also bis zu 15 Minuten. Ist ein Server überlastet, nimmt das Tool automatisch den nächsten
+(overpass-api.de, overpass.private.coffee, maps.mail.ru, overpass.kumi.systems), versucht es sonst nochmal
+und meldet am Ende, welche Bezirke fehlen und warum.
 
 ## Branchen anpassen
 
