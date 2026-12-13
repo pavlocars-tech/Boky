@@ -70,7 +70,7 @@ test("Lücken und CSV", () => {
   assert.deepStrictEqual(F.luecken({ kunde: "X", taxis: [1] }), ["Start", "Ende", "Preis"]);
   const csv = F.toCsv(K, "2026-12-13");
   assert.ok(csv.startsWith("﻿Kunde;"));
-  assert.match(csv, /Kunde A;Teilfolierung;aktiv;5;1-5;2026-01-01;2026-12-31;400;2000;0;0;2000/);
+  assert.match(csv, /Kunde A;Teilfolierung;aktiv;5;1-5;2026-01-01;2026-12-31;400;;;2000;0;0;2000/);
 });
 
 test("Ausgaben brutto pro Taxi, Ertrag netto", () => {
@@ -83,5 +83,16 @@ test("Ausgaben brutto pro Taxi, Ertrag netto", () => {
   assert.strictEqual(z.ertragMonat, 2333.33);
   const u = F.umsatzVorschau(ks, "2026-12-13", 1)[0];
   assert.deepStrictEqual([u.umsatz, u.ausgaben, u.ertrag], [4000, 2000, 2333]);
-  assert.match(F.toCsv(ks, "2026-12-13"), /;400;4000;200;2000;2333\.33;/);
+  assert.match(F.toCsv(ks, "2026-12-13"), /;400;;;4000;200;2000;2333\.33;/);
+});
+
+test("Preisstufe: Maxim 200 € bis 05.03.2027, danach 400 €", () => {
+  const k = { id: "m", kunde: "Maxim", taxis: [1, 2, 3, 4, 5], preis: 200, preis2: 400, preis2Ab: "2027-03-06", start: "2026-09-05", ende: "2028-03-05" };
+  assert.equal(F.kennzahlen([k], "2026-12-13").umsatzMonat, 1000);
+  assert.equal(F.kennzahlen([k], "2027-03-06").umsatzMonat, 2000);
+  const v = F.umsatzVorschau([k], "2027-02-01", 3);
+  assert.equal(v[0].umsatz, 1000); // Februar
+  assert.equal(v[1].umsatz, Math.round((5 * 200 * 5 + 5 * 400 * 26) / 31)); // März: 5 Tage alt, 26 Tage neu
+  assert.equal(v[2].umsatz, 2000); // April
+  assert.equal(F.monatsBetrag({ taxis: [1], preis: 300 }, "2027-01-01"), 300); // ohne Stufe
 });

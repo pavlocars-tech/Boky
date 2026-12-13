@@ -17,11 +17,17 @@
   const neueId = () => "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // --- Daten ----------------------------------------------------------
-  // Erster Start: die zwei bestehenden Kunden laut Preisliste (15 Taxis, 400 €). Daten bitte ergänzen.
+  // Erster Start: die zwei bestehenden Kunden laut Vertrag bzw. Rechnungen. Taxi-Nummern bitte prüfen.
+  const VERTRAEGE = {
+    maxim: { werbeform: "teil", preis: 200, preis2: 400, preis2Ab: "2027-03-06", start: "2026-09-05", ende: "2028-03-05",
+      notiz: "Vertrag ETOILE Digitale Marketing GmbH, 18 Monate. 200 € bis 05.03.2027, danach 400 € (Vertrag nennt ab 05.04.2027, bitte klären)." },
+    pangea: { werbeform: "voll", start: "2026-11-18", ende: "",
+      notiz: "TNA Club GmbH. Start laut Rechnung RE2026-PA-1 (ab 18.11.2026), Ende noch offen. Rechnungen über 5 Taxis, hier 10 erfasst." },
+  };
   const START = {
     kampagnen: [
-      { id: "maxim", kunde: "Maxim", werbeform: "teil", taxis: [1, 2, 3, 4, 5], preis: 400, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
-      { id: "pangea", kunde: "Pangea", werbeform: "teil", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
+      Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
+      Object.assign({ id: "pangea", kunde: "Pangea", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200 }, VERTRAEGE.pangea),
     ],
   };
   let daten = store.get(KEY, null);
@@ -29,6 +35,11 @@
   // Pangea: 200 € brutto Ausgaben pro Fahrzeug und Monat nachtragen, falls noch nicht erfasst
   const pangea = daten.kampagnen.find((k) => k.id === "pangea" || /^pangea$/i.test(k.kunde || ""));
   if (pangea && pangea.ausgabe == null) { pangea.ausgabe = 200; store.set(KEY, daten); }
+  // Vertragsdaten nachtragen, solange Start und Ende noch leer sind (eigene Eingaben bleiben unangetastet)
+  ["maxim", "pangea"].forEach((id) => {
+    const k = daten.kampagnen.find((x) => x.id === id || new RegExp("^" + id + "$", "i").test(x.kunde || ""));
+    if (k && !k.start && !k.ende) { Object.assign(k, VERTRAEGE[id]); store.set(KEY, daten); }
+  });
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
 
   let bearbeitet = null; // id der Kampagne im Formular oder null
@@ -50,7 +61,7 @@
   function formLeeren() {
     bearbeitet = null;
     auswahl = new Set();
-    ["f-kunde", "f-start", "f-ende", "f-taxis", "f-folierung", "f-demontage", "f-notiz"].forEach((id) => { $("#" + id).value = ""; });
+    ["f-kunde", "f-start", "f-ende", "f-taxis", "f-folierung", "f-demontage", "f-notiz", "f-preis2", "f-preis2-ab"].forEach((id) => { $("#" + id).value = ""; });
     document.querySelector("input[name=f-werbeform][value=teil]").checked = true;
     $("#f-preis").value = C.ANGEBOT.preise.teil;
     $("#f-ausgabe").value = 0;
@@ -71,6 +82,8 @@
     $("#f-taxis").value = F.formatTaxis(k.taxis);
     $("#f-preis").value = k.preis ?? "";
     $("#f-ausgabe").value = k.ausgabe ?? 0;
+    $("#f-preis2").value = k.preis2 ?? "";
+    $("#f-preis2-ab").value = k.preis2Ab || "";
     $("#f-folierung").value = k.folierung || "";
     $("#f-demontage").value = k.demontage || "";
     $("#f-notiz").value = k.notiz || "";
@@ -129,6 +142,8 @@
       taxis: r.taxis,
       preis: Number($("#f-preis").value) || 0,
       ausgabe: Number($("#f-ausgabe").value) || 0,
+      preis2: $("#f-preis2").value === "" ? null : Number($("#f-preis2").value) || 0,
+      preis2Ab: $("#f-preis2-ab").value,
       start: $("#f-start").value,
       ende: $("#f-ende").value,
       folierung: $("#f-folierung").value,
@@ -138,6 +153,7 @@
     };
     if (!k.kunde) { meldung("Bitte einen Kunden eintragen.", true); return; }
     if (k.start && k.ende && k.ende < k.start) { meldung("Das Ende liegt vor dem Start.", true); return; }
+    if (!!k.preis2Ab !== (k.preis2 != null)) { meldung("Für den neuen Preis bitte Datum und Betrag eintragen (oder beides leer lassen).", true); return; }
     const i = daten.kampagnen.findIndex((x) => x.id === k.id);
     if (i >= 0) daten.kampagnen[i] = k; else daten.kampagnen.push(k);
     speichern();
@@ -221,9 +237,9 @@
         <td><span class="tag st-${st}">${esc(st)}</span></td>
         <td>${k.taxis.length}<div class="sub">${esc(F.formatTaxis(k.taxis))}</div></td>
         <td>${datum(k.start)} – ${datum(k.ende)}</td>
-        <td class="r">${euro(F.monatsBetrag(k))}<div class="sub">${esc(k.preis)} € / Taxi</div></td>
+        <td class="r">${euro(F.monatsBetrag(k, stichtag))}<div class="sub">${esc(F.preisAm(k, stichtag))} € / Taxi${F.hatStufe(k) ? (stichtag < k.preis2Ab ? `<br>ab ${datum(k.preis2Ab)}: ${esc(k.preis2)} €` : `<br>bis ${datum(F.plusTage(k.preis2Ab, -1))}: ${esc(k.preis)} €`) : ""}</div></td>
         <td class="r">${F.monatsAusgabe(k) ? euro(F.monatsAusgabe(k)) + `<div class="sub">${esc(k.ausgabe)} € brutto / Taxi</div>` : '<span class="sub">–</span>'}</td>
-        <td class="r"><b>${euro(F.monatsBetrag(k) - F.netto(F.monatsAusgabe(k)))}</b></td>
+        <td class="r"><b>${euro(F.monatsBetrag(k, stichtag) - F.netto(F.monatsAusgabe(k)))}</b></td>
         <td><button type="button" class="link" data-edit="${esc(k.id)}">bearbeiten</button></td>
       </tr>`;
     }).join("") : `<tr><td colspan="8" class="sub">Noch keine Kampagnen.</td></tr>`;

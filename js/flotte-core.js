@@ -122,7 +122,10 @@
   }
 
   const UST = 0.2;
-  const monatsBetrag = (k) => (k.taxis || []).length * (Number(k.preis) || 0);
+  // Preisstufe: ab `preis2Ab` gilt `preis2` (z. B. 200 € im ersten halben Jahr, danach 400 €).
+  const hatStufe = (k) => !!(k.preis2Ab && k.preis2 != null && k.preis2 !== "");
+  const preisAm = (k, datum) => (hatStufe(k) && datum && datum >= k.preis2Ab ? Number(k.preis2) || 0 : Number(k.preis) || 0);
+  const monatsBetrag = (k, datum) => (k.taxis || []).length * preisAm(k, datum);
   // Ausgaben pro Taxi und Monat werden brutto erfasst (z. B. Zahlung an den Fahrzeughalter).
   const monatsAusgabe = (k) => (k.taxis || []).length * (Number(k.ausgabe) || 0);
   const netto = (brutto) => brutto / (1 + UST);
@@ -135,7 +138,7 @@
     const aktiv = p.filter((x) => x.status === "aktiv").length;
     const reserviert = p.filter((x) => x.status === "reserviert").length;
     const laufend = (kampagnen || []).filter((k) => status(k, stichtag) === "aktiv");
-    const umsatz = laufend.reduce((s, k) => s + monatsBetrag(k), 0);
+    const umsatz = laufend.reduce((s, k) => s + monatsBetrag(k, stichtag), 0);
     const ausgaben = laufend.reduce((s, k) => s + monatsAusgabe(k), 0);
     return {
       gesamt: n, aktiv, reserviert, frei: n - aktiv - reserviert,
@@ -163,7 +166,10 @@
         const a = k.start && k.start > von ? k.start : von;
         const e = k.ende && k.ende < bis ? k.ende : bis;
         const anteil = (tage(a, e) + 1) / tageImMonat;
-        summe += monatsBetrag(k) * anteil;
+        if (hatStufe(k) && k.preis2Ab > a && k.preis2Ab <= e) {
+          // Preiswechsel mitten im Monat: Tage vor und ab dem Wechsel getrennt rechnen
+          summe += monatsBetrag(k, a) * (tage(a, k.preis2Ab)) / tageImMonat + monatsBetrag(k, k.preis2Ab) * (tage(k.preis2Ab, e) + 1) / tageImMonat;
+        } else summe += monatsBetrag(k, a) * anteil;
         kosten += monatsAusgabe(k) * anteil;
         taxis += (k.taxis || []).length * anteil;
       });
@@ -216,13 +222,13 @@
 
   /* CSV für Excel: eine Zeile pro Kampagne. */
   function toCsv(kampagnen, stichtag) {
-    const kopf = ["Kunde", "Werbeform", "Status", "Anzahl Taxis", "Taxi-Nummern", "Start", "Ende", "Preis/Taxi/Monat netto", "Monatsbetrag netto", "Ausgaben/Taxi/Monat brutto", "Ausgaben/Monat brutto", "Ertrag/Monat netto", "Folierung", "Demontage", "Notiz"];
-    const rows = (kampagnen || []).map((k) => [k.kunde, k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung", status(k, stichtag), (k.taxis || []).length, formatTaxis(k.taxis), k.start, k.ende, k.preis, monatsBetrag(k), Number(k.ausgabe) || 0, monatsAusgabe(k), runde2(monatsBetrag(k) - netto(monatsAusgabe(k))), k.folierung, k.demontage, k.notiz]);
+    const kopf = ["Kunde", "Werbeform", "Status", "Anzahl Taxis", "Taxi-Nummern", "Start", "Ende", "Preis/Taxi/Monat netto", "Preis ab Stufe netto", "Preisstufe ab", "Monatsbetrag netto (Stichtag)", "Ausgaben/Taxi/Monat brutto", "Ausgaben/Monat brutto", "Ertrag/Monat netto", "Folierung", "Demontage", "Notiz"];
+    const rows = (kampagnen || []).map((k) => [k.kunde, k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung", status(k, stichtag), (k.taxis || []).length, formatTaxis(k.taxis), k.start, k.ende, k.preis, hatStufe(k) ? k.preis2 : "", hatStufe(k) ? k.preis2Ab : "", monatsBetrag(k, stichtag), Number(k.ausgabe) || 0, monatsAusgabe(k), runde2(monatsBetrag(k, stichtag) - netto(monatsAusgabe(k))), k.folierung, k.demontage, k.notiz]);
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
   }
 
   return {
     ANZAHL_TAXIS, parseTaxis, formatTaxis, status, ueberschneidet, belegung, konflikte, freieTaxis,
-    kennzahlen, umsatzVorschau, auslaufend, termine, luecken, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
+    kennzahlen, umsatzVorschau, auslaufend, termine, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
   };
 });
