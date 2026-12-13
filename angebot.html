@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taxiads Angebotsrechner</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">TAXI<b>ADS</b></span> Angebotsrechner</div>
+    <nav class="tabs" aria-label="Bereiche">
+      <a href="index.html">Kunden-Finder</a>
+      <a href="angebot.html" aria-current="page">Angebotsrechner</a>
+    </nav>
+  </header>
+
+  <main class="layout angebot">
+    <aside class="filter" aria-label="Eingaben">
+      <section>
+        <h2>1. Kunde</h2>
+        <label class="feld">Firma <input id="k-firma" placeholder="z. B. Prater Immobilien"></label>
+        <label class="feld">Ansprechpartner <input id="k-ansprechpartner" placeholder="z. B. Frau Maier"></label>
+        <label class="feld">Adresse <input id="k-adresse" placeholder="Straße, PLZ Wien"></label>
+      </section>
+
+      <section>
+        <h2>2. Kampagne</h2>
+        <div class="seg" role="radiogroup" aria-label="Werbeform">
+          <label><input type="radio" name="werbeform" value="teil" checked> Teilfolierung</label>
+          <label><input type="radio" name="werbeform" value="voll"> Vollfolierung</label>
+        </div>
+        <div class="zwei">
+          <label class="feld">Taxis <input id="taxis" type="number" min="1" max="400" value="3"></label>
+          <label class="feld">Monate <input id="monate" type="number" min="1" max="36" value="6"></label>
+        </div>
+        <label class="feld">Start <input id="start" type="date"></label>
+        <label class="inline"><input id="event" type="checkbox"> Event-Kampagne (Ball, Konzert, Eröffnung …)</label>
+        <label class="inline"><input id="pilot" type="checkbox"> Pilotkunde (20 % im 1. Jahr)</label>
+      </section>
+
+      <section>
+        <h2>3. Produktion (Folienprofis)</h2>
+        <label class="feld">Ausführung <select id="ausfuehrung"></select></label>
+        <div class="zwei">
+          <label class="feld">Folierung / Taxi <input id="folierung" type="number" min="0" step="10"></label>
+          <label class="feld">Demontage / Taxi <input id="demontage-preis" type="number" min="0" step="10"></label>
+        </div>
+        <p class="sub" id="produktion-spanne"></p>
+        <label class="inline"><input id="demontage" type="checkbox" checked> Demontage mit anbieten</label>
+        <label class="feld">Gestaltung Sujet, pauschal € <input id="gestaltung" type="number" min="0" step="50" value="0"></label>
+        <label class="inline"><input id="aufteilen" type="checkbox"> „Alles inklusive pro Monat“ zeigen</label>
+      </section>
+
+      <section>
+        <h2>4. Angebot</h2>
+        <div class="zwei">
+          <label class="feld">Nummer <input id="nummer"></label>
+          <label class="feld">Gültig (Tage) <input id="gueltig" type="number" min="1" value="14"></label>
+        </div>
+      </section>
+
+      <button id="neu" type="button" class="link">Neues Angebot (Felder leeren)</button>
+
+      <details class="settings">
+        <summary>Absender</summary>
+        <label>Name <input id="abs-name"></label>
+        <label>Firma <input id="abs-firma"></label>
+        <label>Telefon <input id="abs-telefon"></label>
+        <label>E-Mail <input id="abs-email"></label>
+        <label>Web <input id="abs-web"></label>
+      </details>
+      <p class="quelle">Preise und Regeln laut vertrieb/pakete-und-preise.md, alle Beträge netto zzgl. 20 % USt. Eingaben bleiben nur in diesem Browser gespeichert.</p>
+    </aside>
+
+    <section class="results">
+      <div id="meldungen"></div>
+      <div class="kacheln" id="kacheln"></div>
+
+      <div class="toolbar">
+        <button id="drucken" type="button" class="primary">Drucken / als PDF speichern</button>
+        <button id="kopieren" type="button">E-Mail-Text kopieren</button>
+        <a id="mail" class="button" href="#">Per E-Mail öffnen</a>
+      </div>
+
+      <article class="papier" id="papier"></article>
+    </section>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/angebot-core.js"></script>
+  <script src="js/angebot-app.js"></script>
+</body>
+</html>

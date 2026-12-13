@@ -23,6 +23,25 @@ Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.
    gespeichert im Browser.
 7. **Karte** aller Treffer und **CSV-Export für Excel**.
 
+## Angebotsrechner (`angebot.html`)
+
+Zweiter Bereich, oben über die Navigation erreichbar. Nach dem Erstgespräch ein fertiges Angebot:
+
+1. **Kunde, Werbeform, Anzahl Taxis, Laufzeit, Start** eingeben, optional Event-Kampagne oder Pilotkunde.
+2. Das **Paket** wird automatisch gewählt (Grätzl, Wien-Präsenz, Flotte, Event) und die Regeln aus
+   [`vertrieb/pakete-und-preise.md`](vertrieb/pakete-und-preise.md) geprüft: Mindestmengen, Mindestlaufzeit,
+   3 Wochen Vorlauf, Pilotrabatt nur im ersten Jahr und nie bei Events. Verkaufstipps zeigen,
+   ab wann der Kunde ins nächste Paket rutscht.
+3. **Produktion** von Folienprofis (Folierung, Demontage, Gestaltung) mit Richtwerten, überschreibbar
+   mit dem echten Angebot.
+4. **Ergebnis**: Miete, Produktion, netto, USt, brutto, Reichweite (km, Sichtkontakte) und Preis pro
+   1.000 Kontakte, optional „alles inklusive pro Monat“.
+5. **Angebot drucken bzw. als PDF speichern**, E-Mail-Text kopieren oder direkt als Mail öffnen.
+   Angebotsnummern (TA-Jahr-Nummer) zählen automatisch hoch.
+
+Preise und Regeln stehen in [`js/angebot-core.js`](js/angebot-core.js) (`PAKETE`, `PRODUKTION`, `REICHWEITE`),
+die Listenpreise und das Pilotangebot kommen aus `ANGEBOT` in `js/core.js`.
+
 ## Starten
 
 Kein Server, keine Anmeldung, kein API-Schlüssel nötig.
