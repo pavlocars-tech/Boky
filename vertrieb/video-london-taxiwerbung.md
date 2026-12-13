@@ -28,7 +28,7 @@ und erklärt dabei, wie das Geschäft funktioniert.
 
 ## Was Taxiads daraus mitnehmen kann
 
-### 1. Event-Problem lösen: Standardformat und schnelle Montage
+### 1. Event-Problem lösen: Standardformat und schnelle Montage (vorerst nicht umgesetzt)
 Unser größtes Problem beim **Event-Paket**: Bei einem Monat kostet die Folierung mehr als die Miete
 (siehe `pakete-und-preise.md`). Die Londoner Lösung:
 - **Ein festes Türformat** (wie die „Superside“): immer gleiche Maße, vorgedruckt, in Minuten montiert.
@@ -76,9 +76,10 @@ Falls nennenswert: als eigenes Argument („grüne Flotte“) oder Aufpreis anbi
 
 ## Konkrete To-dos
 
-- [ ] Folienprofis: Fixpreis für Standard-Türsujet (Event-Folie) inkl. Montage und Demontage anfragen
-- [ ] Ball-Shuttle und Showcasing als Zusatzoptionen ins Event-Angebot aufnehmen, Preise festlegen
-- [ ] Fahrervergütung und Ausschluss-Regel (Alkohol/Glücksspiel) festhalten
+- [x] Ball-Shuttle und Showcasing als Zusatzoptionen ins Event-Angebot aufnehmen (in `pakete-und-preise.md` und `event-akquise.md`)
+- [ ] Preise für Shuttle, Showcasing und Sampling festlegen
+- [x] Ausschluss-Regel (Alkohol/Glücksspiel) und QR nur innen festgehalten (`pakete-und-preise.md`)
+- [ ] Fahrervergütung festhalten
 - [ ] Wiener Regeln für Taxiwerbung klären (QR außen, Reflexfolie, Alkohol/Glücksspiel)
 - [ ] Anzahl E-Taxis erheben
 - [ ] Eigenwerbe-Taxis folieren und den Vorgang filmen

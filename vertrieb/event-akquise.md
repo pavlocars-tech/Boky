@@ -42,6 +42,9 @@ Vienna City Marathon (April), Eröffnungen von Lokalen und Geschäften.
 > - 599 € pro Taxi und Monat (netto), zzgl. einmalig Folierung und Montage durch unseren Partner Folienprofis
 >   (Teilfolierung der Türen ab ca. 500 € pro Taxi)
 >
+> Auf Wunsch fahren dieselben Taxis am Ballabend auch Ihre Ehrengäste, Künstler oder die Presse
+> zum Ball, und ein Taxi steht als Fotomotiv vor dem Eingang. So wird Ihr Ball-Taxi selbst Teil des Abends.
+>
 > Damit die Taxis rechtzeitig fahren, bräuchten wir Ihre Zusage bis [Datum, ca. 3 Wochen vor Start].
 >
 > Darf ich Sie in den nächsten Tagen kurz anrufen? 5 Minuten reichen.
@@ -61,6 +64,10 @@ Haben Sie kurz 2 Minuten?“
 „Wir bringen Ihren Ball 4 Wochen lang auf 5 Taxis durch ganz Wien, vor allem abends rund um Ring,
 Oper und Hotels. Das sehen genau die Leute, die noch Karten kaufen. Darf ich Ihnen ein Angebot schicken?“
 
+**Zusatz anbieten (wenn Interesse da ist):**
+„Und am Ballabend selbst können dieselben Taxis Ihre Ehrengäste oder Künstler zum Ball bringen,
+und eines steht als Fotomotiv vor dem Eingang. Soll ich das gleich mit ins Angebot nehmen?“
+
 **Einwände:**
 
 | Einwand | Antwort |
@@ -69,6 +76,7 @@ Oper und Hotels. Das sehen genau die Leute, die noch Karten kaufen. Darf ich Ihn
 | „Budget ist schon verteilt.“ | „Verstehe. Darf ich Ihnen das Angebot trotzdem schicken, für nächstes Jahr? Wer früh bucht, bekommt die besten Taxis.“ |
 | „Keine Zeit, Ball ist bald.“ | „Genau deshalb jetzt: Sujet haben Sie schon, wir kümmern uns um Druck und Montage. Sie müssen nur zusagen.“ |
 | „Wir sind ausverkauft.“ | „Gratuliere! Dann vielleicht für den Sponsor oder für 2028. Darf ich mich im Herbst melden?“ |
+| „Bringt Taxiwerbung überhaupt was?“ | „In London werben Marken wie Disney+, Samsung und Netflix seit Jahren auf Taxis. Ein Taxi fährt über 10.000 km im Monat, genau dort, wo Ihre Gäste unterwegs sind.“ |
 | „Schicken Sie mal was.“ | „Mache ich heute noch. Wann darf ich nachfragen, Donnerstag?“ |
 
 **Abschluss:** Immer einen konkreten nächsten Schritt vereinbaren (Angebot heute, Rückruf an Tag X).
