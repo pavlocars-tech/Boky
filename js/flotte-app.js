@@ -24,10 +24,21 @@
     pangea: { werbeform: "voll", start: "2026-11-18", ende: "",
       notiz: "TNA Club GmbH. Start laut Rechnung RE2026-PA-1 (ab 18.11.2026), Ende noch offen. Rechnungen über 5 Taxis, hier 10 erfasst." },
   };
+  // Mozart Event Group: 9-Monatsvertrag 09.03.–05.11.2026, 300 € netto pro Auto, am 02.11.2026 gekündigt (Rechnungen 4–9 im Postfach).
+  const MOZART = [
+    { id: "tritschtratsch-10", kunde: "Tritschtratsch (TTNN)", werbeform: "teil", taxis: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25], preis: 300, ausgabe: 300, start: "2026-03-09", ende: "2026-11-05",
+      notiz: "Tritsch-Tratsch Veranstaltungs GmbH, 9 Monate, Rechnungen 2025-TTNN. Von Mozart Event Group am 02.11.2026 gekündigt." },
+    { id: "tritschtratsch-2", kunde: "Tritschtratsch (TTN)", werbeform: "teil", taxis: [26, 27], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
+      notiz: "Tritsch-Tratsch Veranstaltungs GmbH, 9 Monate, Rechnungen 2025-TTN. Von Mozart Event Group am 02.11.2026 gekündigt." },
+    { id: "mozart", kunde: "Mozart Orchester (WMN)", werbeform: "teil", taxis: [28], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
+      notiz: "Wiener MOZART Orchester Konzertveranstaltungs GmbH, 9 Monate, Rechnungen 2025-WMN. Am 02.11.2026 gekündigt." },
+  ];
   const START = {
+    stand: 2,
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
       Object.assign({ id: "pangea", kunde: "Pangea", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200 }, VERTRAEGE.pangea),
+      ...MOZART,
     ],
   };
   let daten = store.get(KEY, null);
@@ -40,6 +51,12 @@
     const k = daten.kampagnen.find((x) => x.id === id || new RegExp("^" + id + "$", "i").test(x.kunde || ""));
     if (k && !k.start && !k.ende) { Object.assign(k, VERTRAEGE[id]); store.set(KEY, daten); }
   });
+  // Stand 2: Verträge der Mozart Event Group einmalig ergänzen (gelöschte kommen nicht wieder)
+  if ((daten.stand || 0) < 2) {
+    MOZART.forEach((m) => { if (!daten.kampagnen.some((k) => k.id === m.id)) daten.kampagnen.push(JSON.parse(JSON.stringify(m))); });
+    daten.stand = 2;
+    store.set(KEY, daten);
+  }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
 
   let bearbeitet = null; // id der Kampagne im Formular oder null
@@ -293,7 +310,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 2, kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
