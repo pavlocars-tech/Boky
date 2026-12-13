@@ -229,3 +229,8 @@ button.gefahr { border-color: var(--rot); color: var(--rot); }
 .b-zahl small { display: block; font-size: 11px; color: var(--grau); }
 .legende .zelle.ausgabe { background: #f2b8b5; border-color: #f2b8b5; }
 .block .legende { margin: -4px 0 10px; }
+
+/* Gewinn und Verlust */
+.gewinn { color: #1b7a3d; }
+.verlust { color: var(--rot); }
+#kampagnen tfoot td { border-top: 2px solid var(--blau-dunkel); }

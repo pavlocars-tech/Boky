@@ -201,6 +201,12 @@
     const konf = F.konflikte(ks);
     const doppelt = new Set(konf.flatMap((x) => x.taxis));
     const aus = F.auslaufend(ks, stichtag, 60);
+    const jahr = stichtag.slice(0, 4);
+    const gv = new Map(ks.map((k) => [k.id, F.jahresErgebnis(k, jahr)]));
+    const gvSumme = ks.reduce((s, k) => s + gv.get(k.id).ergebnis, 0);
+    const gvMiete = ks.reduce((s, k) => s + gv.get(k.id).miete, 0);
+    const gvAusgaben = ks.reduce((s, k) => s + gv.get(k.id).ausgabenNetto, 0);
+    const gvZahl = (n) => `<span class="${n < 0 ? "verlust" : "gewinn"}">${n < 0 ? "−" : "+"}${euro(Math.abs(n))}</span>`;
 
     $("#kacheln").innerHTML = [
       ["Fahren mit Werbung", `${z.aktiv}`, `von ${z.gesamt} Taxis · ${z.auslastung.toLocaleString("de-AT")} % Auslastung`],
@@ -209,6 +215,7 @@
       ["Miete pro Monat", euro(z.umsatzMonat), "laufende Kampagnen, netto"],
       ["Ausgaben pro Monat", euro(z.ausgabenMonat), `brutto · netto ${euro(z.ausgabenNetto)}`],
       ["Ertrag pro Monat", euro(z.ertragMonat), "Miete minus Ausgaben, netto"],
+      [`Gewinn / Verlust ${jahr}`, (gvSumme < 0 ? "−" : "") + euro(Math.abs(gvSumme)), `Jänner bis Dezember: Miete ${euro(gvMiete)} − Ausgaben ${euro(gvAusgaben)} netto`],
     ].map(([t, w, s]) => `<div class="kachel"><div class="k-titel">${esc(t)}</div><div class="k-wert">${esc(w)}</div><div class="sub">${esc(s)}</div></div>`).join("");
 
     const meld = [];
@@ -240,9 +247,12 @@
         <td class="r">${euro(F.monatsBetrag(k, stichtag))}<div class="sub">${esc(F.preisAm(k, stichtag))} € / Taxi${F.hatStufe(k) ? (stichtag < k.preis2Ab ? `<br>ab ${datum(k.preis2Ab)}: ${esc(k.preis2)} €` : `<br>bis ${datum(F.plusTage(k.preis2Ab, -1))}: ${esc(k.preis)} €`) : ""}</div></td>
         <td class="r">${F.monatsAusgabe(k) ? euro(F.monatsAusgabe(k)) + `<div class="sub">${esc(k.ausgabe)} € brutto / Taxi</div>` : '<span class="sub">–</span>'}</td>
         <td class="r"><b>${euro(F.monatsBetrag(k, stichtag) - F.netto(F.monatsAusgabe(k)))}</b></td>
+        <td class="r"><b>${gvZahl(gv.get(k.id).ergebnis)}</b><div class="sub">Miete ${euro(gv.get(k.id).miete)}${gv.get(k.id).ausgaben ? `<br>Ausgaben ${euro(gv.get(k.id).ausgabenNetto)} netto` : ""}</div></td>
         <td><button type="button" class="link" data-edit="${esc(k.id)}">bearbeiten</button></td>
       </tr>`;
-    }).join("") : `<tr><td colspan="8" class="sub">Noch keine Kampagnen.</td></tr>`;
+    }).join("") : `<tr><td colspan="9" class="sub">Noch keine Kampagnen.</td></tr>`;
+    $("#th-jahr").textContent = `Gewinn / Verlust ${jahr}`;
+    $("#kampagnen tfoot").innerHTML = ks.length ? `<tr><td colspan="7"><b>Summe ${jahr}</b> <span class="sub">(Jänner bis Dezember, netto, ohne Folierungskosten)</span></td><td class="r"><b>${gvZahl(gvSumme)}</b></td><td></td></tr>` : "";
 
     const ts = F.termine(ks, stichtag, 90);
     $("#termine").innerHTML = ts.length ? ts.map((t) => `<li><b>${datum(t.datum)}</b> · ${t.art} · ${esc(t.kampagne.kunde)}, ${t.taxis} ${t.taxis === 1 ? "Taxi" : "Taxis"}${t.geplant ? "" : ' <span class="sub">(geschätzt)</span>'}</li>`).join("")

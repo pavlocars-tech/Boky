@@ -96,3 +96,17 @@ test("Preisstufe: Maxim 200 € bis 05.03.2027, danach 400 €", () => {
   assert.equal(v[2].umsatz, 2000); // April
   assert.equal(F.monatsBetrag({ taxis: [1], preis: 300 }, "2027-01-01"), 300); // ohne Stufe
 });
+
+test("Gewinn und Verlust im Kalenderjahr", () => {
+  const maxim = { id: "m", taxis: [1, 2, 3, 4, 5], preis: 200, preis2: 400, preis2Ab: "2027-03-06", start: "2026-09-05", ende: "2028-03-05" };
+  const g26 = F.jahresErgebnis(maxim, "2026");
+  // September anteilig (26 von 30 Tagen), Oktober bis Dezember voll: 1000 € pro Monat
+  assert.equal(g26.miete, Math.round((1000 * 26 / 30 + 3000) * 100) / 100);
+  assert.equal(g26.ergebnis, g26.miete);
+  const g27 = F.jahresErgebnis(maxim, "2027");
+  assert.equal(g27.miete, Math.round((2000 + (1000 * 5 + 2000 * 26) / 31 + 9 * 2000) * 100) / 100);
+  // Verlust, wenn die Ausgaben höher sind als die Miete
+  const v = F.jahresErgebnis({ taxis: [1], preis: 100, ausgabe: 240, start: "2026-01-01", ende: "2026-12-31" }, "2026");
+  assert.equal(v.ergebnis, 1200 - 2400);
+  assert.equal(F.jahresErgebnis({ taxis: [1], preis: 100, storniert: true }, "2026").ergebnis, 0);
+});

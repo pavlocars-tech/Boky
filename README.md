@@ -71,6 +71,8 @@ Vierter Bereich: Belegungsplaner für die 400 Taxis.
   Pro Kampagne lassen sich **Ausgaben pro Taxi und Monat (brutto)** erfassen, z. B. die Zahlung an den
   Fahrzeughalter; daraus rechnet das Tool den **Ertrag** (Miete netto minus Ausgaben netto, brutto ÷ 1,2).
   Beim ersten Start sind Maxim (5 Taxis, Vertrag 05.09.2026–05.03.2028, 200 € und ab 06.03.2027 400 € pro Taxi) und Pangea (10 Taxis, ab 18.11.2026, 400 € pro Taxi, 200 € brutto Ausgaben pro Fahrzeug) angelegt,
+  Die Spalte **Gewinn / Verlust** zeigt pro Kampagne und als Summe das Ergebnis im Kalenderjahr des Stichtags
+  (Miete netto minus Ausgaben netto, anteilig nach Tagen, ohne Folierungskosten).
   Taxi-Nummern bitte prüfen. Ein Preiswechsel während der Laufzeit lässt sich mit **Neuer Preis ab** erfassen.
 
 ## Starten

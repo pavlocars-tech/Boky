@@ -151,31 +151,53 @@
     };
   }
 
+  /* Miete netto, Ausgaben brutto und Taxi-Monate einer Kampagne im Zeitraum von..bis (ein Kalendermonat), anteilig nach Tagen. */
+  function imMonat(k, von, bis) {
+    const leer = { miete: 0, ausgaben: 0, taxis: 0 };
+    if (k.storniert || !ueberschneidet(k, { start: von, ende: bis })) return leer;
+    const tageImMonat = tage(von, bis) + 1;
+    const a = k.start && k.start > von ? k.start : von;
+    const e = k.ende && k.ende < bis ? k.ende : bis;
+    const anteil = (tage(a, e) + 1) / tageImMonat;
+    let miete;
+    if (hatStufe(k) && k.preis2Ab > a && k.preis2Ab <= e) {
+      // Preiswechsel mitten im Monat: Tage vor und ab dem Wechsel getrennt rechnen
+      miete = (monatsBetrag(k, a) * tage(a, k.preis2Ab) + monatsBetrag(k, k.preis2Ab) * (tage(k.preis2Ab, e) + 1)) / tageImMonat;
+    } else miete = monatsBetrag(k, a) * anteil;
+    return { miete, ausgaben: monatsAusgabe(k) * anteil, taxis: (k.taxis || []).length * anteil };
+  }
+
   /* Umsatz je Monat (Miete), ab dem Monat des Stichtags. Ein Vertrag zählt anteilig nach Tagen. */
   function umsatzVorschau(kampagnen, stichtag, monate) {
     const out = [];
     for (let i = 0; i < (monate || 12); i++) {
       const von = monatsErster(stichtag, i);
       const bis = monatsLetzter(von);
-      const tageImMonat = tage(von, bis) + 1;
       let summe = 0;
       let kosten = 0;
       let taxis = 0;
       (kampagnen || []).forEach((k) => {
-        if (k.storniert || !ueberschneidet(k, { start: von, ende: bis })) return;
-        const a = k.start && k.start > von ? k.start : von;
-        const e = k.ende && k.ende < bis ? k.ende : bis;
-        const anteil = (tage(a, e) + 1) / tageImMonat;
-        if (hatStufe(k) && k.preis2Ab > a && k.preis2Ab <= e) {
-          // Preiswechsel mitten im Monat: Tage vor und ab dem Wechsel getrennt rechnen
-          summe += monatsBetrag(k, a) * (tage(a, k.preis2Ab)) / tageImMonat + monatsBetrag(k, k.preis2Ab) * (tage(k.preis2Ab, e) + 1) / tageImMonat;
-        } else summe += monatsBetrag(k, a) * anteil;
-        kosten += monatsAusgabe(k) * anteil;
-        taxis += (k.taxis || []).length * anteil;
+        const w = imMonat(k, von, bis);
+        summe += w.miete;
+        kosten += w.ausgaben;
+        taxis += w.taxis;
       });
       out.push({ monat: von.slice(0, 7), umsatz: Math.round(summe), ausgaben: Math.round(kosten), ertrag: Math.round(summe - netto(kosten)), taxis: Math.round(taxis) });
     }
     return out;
+  }
+
+  /* Gewinn und Verlust einer Kampagne im Kalenderjahr: Miete netto minus Ausgaben netto (Jänner bis Dezember). */
+  function jahresErgebnis(k, jahr) {
+    let miete = 0;
+    let ausgaben = 0;
+    for (let i = 0; i < 12; i++) {
+      const von = monatsErster(jahr + "-01-01", i);
+      const w = imMonat(k, von, monatsLetzter(von));
+      miete += w.miete;
+      ausgaben += w.ausgaben;
+    }
+    return { jahr: Number(jahr), miete: runde2(miete), ausgaben: runde2(ausgaben), ausgabenNetto: runde2(netto(ausgaben)), ergebnis: runde2(miete - netto(ausgaben)) };
   }
 
   /* Verträge, die in den nächsten `tageVoraus` Tagen enden: Kunde wegen Verlängerung anrufen. */
@@ -222,13 +244,13 @@
 
   /* CSV für Excel: eine Zeile pro Kampagne. */
   function toCsv(kampagnen, stichtag) {
-    const kopf = ["Kunde", "Werbeform", "Status", "Anzahl Taxis", "Taxi-Nummern", "Start", "Ende", "Preis/Taxi/Monat netto", "Preis ab Stufe netto", "Preisstufe ab", "Monatsbetrag netto (Stichtag)", "Ausgaben/Taxi/Monat brutto", "Ausgaben/Monat brutto", "Ertrag/Monat netto", "Folierung", "Demontage", "Notiz"];
-    const rows = (kampagnen || []).map((k) => [k.kunde, k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung", status(k, stichtag), (k.taxis || []).length, formatTaxis(k.taxis), k.start, k.ende, k.preis, hatStufe(k) ? k.preis2 : "", hatStufe(k) ? k.preis2Ab : "", monatsBetrag(k, stichtag), Number(k.ausgabe) || 0, monatsAusgabe(k), runde2(monatsBetrag(k, stichtag) - netto(monatsAusgabe(k))), k.folierung, k.demontage, k.notiz]);
+    const kopf = ["Kunde", "Werbeform", "Status", "Anzahl Taxis", "Taxi-Nummern", "Start", "Ende", "Preis/Taxi/Monat netto", "Preis ab Stufe netto", "Preisstufe ab", "Monatsbetrag netto (Stichtag)", "Ausgaben/Taxi/Monat brutto", "Ausgaben/Monat brutto", "Ertrag/Monat netto", "Gewinn/Verlust " + stichtag.slice(0, 4) + " netto", "Folierung", "Demontage", "Notiz"];
+    const rows = (kampagnen || []).map((k) => [k.kunde, k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung", status(k, stichtag), (k.taxis || []).length, formatTaxis(k.taxis), k.start, k.ende, k.preis, hatStufe(k) ? k.preis2 : "", hatStufe(k) ? k.preis2Ab : "", monatsBetrag(k, stichtag), Number(k.ausgabe) || 0, monatsAusgabe(k), runde2(monatsBetrag(k, stichtag) - netto(monatsAusgabe(k))), jahresErgebnis(k, stichtag.slice(0, 4)).ergebnis, k.folierung, k.demontage, k.notiz]);
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
   }
 
   return {
     ANZAHL_TAXIS, parseTaxis, formatTaxis, status, ueberschneidet, belegung, konflikte, freieTaxis,
-    kennzahlen, umsatzVorschau, auslaufend, termine, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
+    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
   };
 });
