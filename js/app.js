@@ -232,13 +232,14 @@
     if (!pts.length) return;
     if (!map) {
       map = L.map("map", { preferCanvas: true }).setView([48.2082, 16.3738], 12);
-      // Die OSM-Kartenserver blocken Seiten ohne Absenderadresse, also auch eine direkt
-      // geöffnete index.html (file://). Dann die CARTO-Karte (ebenfalls OSM-Daten) nehmen.
-      const lokal = location.protocol === "file:";
-      const kacheln = lokal
-        ? ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap-Mitwirkende © CARTO" }]
-        : ["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }];
-      L.tileLayer(...kacheln).addTo(map);
+      // basemap.at: offizielle Grundkarte Österreichs (offene Daten, CC BY 4.0),
+      // ohne Schlüssel und ohne Absenderprüfung, also auch für eine direkt
+      // geöffnete index.html. Graue Variante, damit die Punkte gut sichtbar sind.
+      L.tileLayer("https://mapsneu.wien.gv.at/basemap/bmapgrau/normal/google3857/{z}/{y}/{x}.png", {
+        maxZoom: 19,
+        bounds: [[46.35877, 8.782379], [49.037872, 17.189532]],
+        attribution: 'Karte: <a href="https://www.basemap.at" target="_blank" rel="noopener">basemap.at</a>',
+      }).addTo(map);
       markerLayer = L.layerGroup().addTo(map);
     }
     map.invalidateSize();
