@@ -68,7 +68,9 @@ Vierter Bereich: Belegungsplaner für die 400 Taxis.
 - **Termine bei Folienprofis** für die nächsten 90 Tage und **Umsatz-Vorschau** für 12 Monate
   (anteilig nach Tagen).
 - Daten bleiben im Browser. **Sicherung speichern/kopieren** und wieder laden, **CSV für Excel**.
-  Beim ersten Start sind Maxim (5 Taxis) und Pangea (10 Taxis) zu je 400 € angelegt,
+  Pro Kampagne lassen sich **Ausgaben pro Taxi und Monat (brutto)** erfassen, z. B. die Zahlung an den
+  Fahrzeughalter; daraus rechnet das Tool den **Ertrag** (Miete netto minus Ausgaben netto, brutto ÷ 1,2).
+  Beim ersten Start sind Maxim (5 Taxis) und Pangea (10 Taxis, 200 € brutto Ausgaben pro Fahrzeug) zu je 400 € angelegt,
   Start, Ende und Taxi-Nummern bitte eintragen.
 
 ## Starten

@@ -121,7 +121,12 @@
     return frei;
   }
 
+  const UST = 0.2;
   const monatsBetrag = (k) => (k.taxis || []).length * (Number(k.preis) || 0);
+  // Ausgaben pro Taxi und Monat werden brutto erfasst (z. B. Zahlung an den Fahrzeughalter).
+  const monatsAusgabe = (k) => (k.taxis || []).length * (Number(k.ausgabe) || 0);
+  const netto = (brutto) => brutto / (1 + UST);
+  const runde2 = (n) => Math.round(n * 100) / 100;
 
   /* Kennzahlen am Stichtag. */
   function kennzahlen(kampagnen, stichtag, anzahl) {
@@ -129,11 +134,16 @@
     const p = belegung(kampagnen, stichtag, n);
     const aktiv = p.filter((x) => x.status === "aktiv").length;
     const reserviert = p.filter((x) => x.status === "reserviert").length;
-    const umsatz = (kampagnen || []).filter((k) => status(k, stichtag) === "aktiv").reduce((s, k) => s + monatsBetrag(k), 0);
+    const laufend = (kampagnen || []).filter((k) => status(k, stichtag) === "aktiv");
+    const umsatz = laufend.reduce((s, k) => s + monatsBetrag(k), 0);
+    const ausgaben = laufend.reduce((s, k) => s + monatsAusgabe(k), 0);
     return {
       gesamt: n, aktiv, reserviert, frei: n - aktiv - reserviert,
       auslastung: Math.round((aktiv / n) * 1000) / 10,
       umsatzMonat: umsatz,
+      ausgabenMonat: ausgaben, // brutto
+      ausgabenNetto: runde2(netto(ausgaben)),
+      ertragMonat: runde2(umsatz - netto(ausgaben)), // Miete netto minus Ausgaben netto
       umsatzVoll: n * 499, // Vergleich: alle Taxis zum Listenpreis Teilfolierung
     };
   }
@@ -146,6 +156,7 @@
       const bis = monatsLetzter(von);
       const tageImMonat = tage(von, bis) + 1;
       let summe = 0;
+      let kosten = 0;
       let taxis = 0;
       (kampagnen || []).forEach((k) => {
         if (k.storniert || !ueberschneidet(k, { start: von, ende: bis })) return;
@@ -153,9 +164,10 @@
         const e = k.ende && k.ende < bis ? k.ende : bis;
         const anteil = (tage(a, e) + 1) / tageImMonat;
         summe += monatsBetrag(k) * anteil;
+        kosten += monatsAusgabe(k) * anteil;
         taxis += (k.taxis || []).length * anteil;
       });
-      out.push({ monat: von.slice(0, 7), umsatz: Math.round(summe), taxis: Math.round(taxis) });
+      out.push({ monat: von.slice(0, 7), umsatz: Math.round(summe), ausgaben: Math.round(kosten), ertrag: Math.round(summe - netto(kosten)), taxis: Math.round(taxis) });
     }
     return out;
   }
@@ -204,13 +216,13 @@
 
   /* CSV für Excel: eine Zeile pro Kampagne. */
   function toCsv(kampagnen, stichtag) {
-    const kopf = ["Kunde", "Werbeform", "Status", "Anzahl Taxis", "Taxi-Nummern", "Start", "Ende", "Preis/Taxi/Monat", "Monatsbetrag", "Folierung", "Demontage", "Notiz"];
-    const rows = (kampagnen || []).map((k) => [k.kunde, k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung", status(k, stichtag), (k.taxis || []).length, formatTaxis(k.taxis), k.start, k.ende, k.preis, monatsBetrag(k), k.folierung, k.demontage, k.notiz]);
+    const kopf = ["Kunde", "Werbeform", "Status", "Anzahl Taxis", "Taxi-Nummern", "Start", "Ende", "Preis/Taxi/Monat netto", "Monatsbetrag netto", "Ausgaben/Taxi/Monat brutto", "Ausgaben/Monat brutto", "Ertrag/Monat netto", "Folierung", "Demontage", "Notiz"];
+    const rows = (kampagnen || []).map((k) => [k.kunde, k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung", status(k, stichtag), (k.taxis || []).length, formatTaxis(k.taxis), k.start, k.ende, k.preis, monatsBetrag(k), Number(k.ausgabe) || 0, monatsAusgabe(k), runde2(monatsBetrag(k) - netto(monatsAusgabe(k))), k.folierung, k.demontage, k.notiz]);
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
   }
 
   return {
     ANZAHL_TAXIS, parseTaxis, formatTaxis, status, ueberschneidet, belegung, konflikte, freieTaxis,
-    kennzahlen, umsatzVorschau, auslaufend, termine, luecken, monatsBetrag, toCsv, tage, plusTage,
+    kennzahlen, umsatzVorschau, auslaufend, termine, luecken, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
   };
 });

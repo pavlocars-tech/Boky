@@ -21,11 +21,14 @@
   const START = {
     kampagnen: [
       { id: "maxim", kunde: "Maxim", werbeform: "teil", taxis: [1, 2, 3, 4, 5], preis: 400, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
-      { id: "pangea", kunde: "Pangea", werbeform: "teil", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
+      { id: "pangea", kunde: "Pangea", werbeform: "teil", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
     ],
   };
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
+  // Pangea: 200 € brutto Ausgaben pro Fahrzeug und Monat nachtragen, falls noch nicht erfasst
+  const pangea = daten.kampagnen.find((k) => k.id === "pangea" || /^pangea$/i.test(k.kunde || ""));
+  if (pangea && pangea.ausgabe == null) { pangea.ausgabe = 200; store.set(KEY, daten); }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
 
   let bearbeitet = null; // id der Kampagne im Formular oder null
@@ -50,6 +53,7 @@
     ["f-kunde", "f-start", "f-ende", "f-taxis", "f-folierung", "f-demontage", "f-notiz"].forEach((id) => { $("#" + id).value = ""; });
     document.querySelector("input[name=f-werbeform][value=teil]").checked = true;
     $("#f-preis").value = C.ANGEBOT.preise.teil;
+    $("#f-ausgabe").value = 0;
     $("#f-storniert").checked = false;
     $("#form-titel").textContent = "Neue Kampagne";
     $("#f-loeschen").hidden = true;
@@ -66,6 +70,7 @@
     $("#f-ende").value = k.ende || "";
     $("#f-taxis").value = F.formatTaxis(k.taxis);
     $("#f-preis").value = k.preis ?? "";
+    $("#f-ausgabe").value = k.ausgabe ?? 0;
     $("#f-folierung").value = k.folierung || "";
     $("#f-demontage").value = k.demontage || "";
     $("#f-notiz").value = k.notiz || "";
@@ -80,8 +85,9 @@
   function taxisInfo() {
     const n = auswahl.size;
     const preis = Number($("#f-preis").value) || 0;
+    const ausgabe = Number($("#f-ausgabe").value) || 0;
     $("#f-taxis-info").textContent = n
-      ? `${n} ${n === 1 ? "Taxi" : "Taxis"} gewählt · ${euro(n * preis)} pro Monat. Im Raster anklicken zum Hinzufügen/Entfernen.`
+      ? `${n} ${n === 1 ? "Taxi" : "Taxis"} gewählt · ${euro(n * preis)} Miete${ausgabe ? `, ${euro(n * ausgabe)} Ausgaben brutto` : ""} pro Monat. Im Raster anklicken zum Hinzufügen/Entfernen.`
       : "Oder im Raster Taxis anklicken.";
   }
 
@@ -93,6 +99,7 @@
     render();
   });
   $("#f-preis").addEventListener("input", taxisInfo);
+  $("#f-ausgabe").addEventListener("input", taxisInfo);
   document.querySelectorAll("input[name=f-werbeform]").forEach((r) => r.addEventListener("change", () => {
     // Preis auf Listenpreis setzen, solange er einem Listenpreis entspricht
     const p = Number($("#f-preis").value);
@@ -121,6 +128,7 @@
       werbeform: werbeform(),
       taxis: r.taxis,
       preis: Number($("#f-preis").value) || 0,
+      ausgabe: Number($("#f-ausgabe").value) || 0,
       start: $("#f-start").value,
       ende: $("#f-ende").value,
       folierung: $("#f-folierung").value,
@@ -183,6 +191,8 @@
       ["Reserviert", `${z.reserviert}`, "Start nach dem Stichtag"],
       ["Frei", `${z.frei}`, `${euro(z.frei * C.ANGEBOT.preise.teil)} Potenzial pro Monat`],
       ["Miete pro Monat", euro(z.umsatzMonat), "laufende Kampagnen, netto"],
+      ["Ausgaben pro Monat", euro(z.ausgabenMonat), `brutto · netto ${euro(z.ausgabenNetto)}`],
+      ["Ertrag pro Monat", euro(z.ertragMonat), "Miete minus Ausgaben, netto"],
     ].map(([t, w, s]) => `<div class="kachel"><div class="k-titel">${esc(t)}</div><div class="k-wert">${esc(w)}</div><div class="sub">${esc(s)}</div></div>`).join("");
 
     const meld = [];
@@ -212,9 +222,11 @@
         <td>${k.taxis.length}<div class="sub">${esc(F.formatTaxis(k.taxis))}</div></td>
         <td>${datum(k.start)} – ${datum(k.ende)}</td>
         <td class="r">${euro(F.monatsBetrag(k))}<div class="sub">${esc(k.preis)} € / Taxi</div></td>
+        <td class="r">${F.monatsAusgabe(k) ? euro(F.monatsAusgabe(k)) + `<div class="sub">${esc(k.ausgabe)} € brutto / Taxi</div>` : '<span class="sub">–</span>'}</td>
+        <td class="r"><b>${euro(F.monatsBetrag(k) - F.netto(F.monatsAusgabe(k)))}</b></td>
         <td><button type="button" class="link" data-edit="${esc(k.id)}">bearbeiten</button></td>
       </tr>`;
-    }).join("") : `<tr><td colspan="6" class="sub">Noch keine Kampagnen.</td></tr>`;
+    }).join("") : `<tr><td colspan="8" class="sub">Noch keine Kampagnen.</td></tr>`;
 
     const ts = F.termine(ks, stichtag, 90);
     $("#termine").innerHTML = ts.length ? ts.map((t) => `<li><b>${datum(t.datum)}</b> · ${t.art} · ${esc(t.kampagne.kunde)}, ${t.taxis} ${t.taxis === 1 ? "Taxi" : "Taxis"}${t.geplant ? "" : ' <span class="sub">(geschätzt)</span>'}</li>`).join("")
@@ -222,7 +234,11 @@
 
     const u = F.umsatzVorschau(ks, stichtag, 12);
     const max = Math.max(1, ...u.map((m) => m.umsatz));
-    $("#umsatz").innerHTML = u.map((m) => `<div class="b-zeile"><span class="b-monat">${esc(monatName(m.monat))}</span><span class="b-spur"><span class="b-wert" style="width:${(m.umsatz / max) * 100}%"></span></span><span class="b-zahl">${euro(m.umsatz)}</span></div>`).join("");
+    $("#umsatz").innerHTML = u.map((m) => {
+      const ertrag = Math.max(0, m.ertrag);
+      const kosten = Math.max(0, m.umsatz - ertrag);
+      return `<div class="b-zeile" title="Miete ${euro(m.umsatz)} · Ausgaben ${euro(m.ausgaben)} brutto · Ertrag ${euro(m.ertrag)}"><span class="b-monat">${esc(monatName(m.monat))}</span><span class="b-spur"><span class="b-wert" style="width:${(ertrag / max) * 100}%"></span><span class="b-kosten" style="width:${(kosten / max) * 100}%"></span></span><span class="b-zahl">${euro(m.ertrag)}<small>von ${euro(m.umsatz)}</small></span></div>`;
+    }).join("");
   }
 
   $("#kampagnen").addEventListener("click", (ev) => {

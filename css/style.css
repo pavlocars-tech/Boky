@@ -223,3 +223,9 @@ button.gefahr { border-color: var(--rot); color: var(--rot); }
 @media (max-width: 900px) { .raster { grid-template-columns: repeat(20, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .raster { grid-template-columns: repeat(10, minmax(0, 1fr)); } .zelle { font-size: 11px; height: 28px; } }
 @media (max-width: 900px) { .layout.flotte .results { order: -1; } .layout.flotte .filter { position: static; } }
+.b-spur { display: flex; }
+.b-kosten { display: block; height: 100%; background: #f2b8b5; }
+.b-zeile { grid-template-columns: 58px minmax(0, 1fr) 96px; }
+.b-zahl small { display: block; font-size: 11px; color: var(--grau); }
+.legende .zelle.ausgabe { background: #f2b8b5; border-color: #f2b8b5; }
+.block .legende { margin: -4px 0 10px; }

@@ -39,7 +39,11 @@
           <label class="feld">Anzahl <input id="f-anzahl" type="number" min="1" max="400" value="5"></label>
           <button type="button" id="f-vorschlag">Freie Taxis vorschlagen</button>
         </div>
-        <label class="feld">Preis pro Taxi und Monat (netto) <input id="f-preis" type="number" min="0" step="1" value="499"></label>
+        <div class="zwei">
+          <label class="feld">Preis pro Taxi/Monat (netto) <input id="f-preis" type="number" min="0" step="1" value="499"></label>
+          <label class="feld">Ausgaben pro Taxi/Monat (brutto) <input id="f-ausgabe" type="number" min="0" step="1" value="0"></label>
+        </div>
+        <p class="sub">Ausgaben z. B. Zahlung an den Fahrzeughalter. Für den Ertrag wird die USt herausgerechnet (brutto ÷ 1,2).</p>
         <div class="zwei">
           <label class="feld">Folierung am <input id="f-folierung" type="date"></label>
           <label class="feld">Demontage am <input id="f-demontage" type="date"></label>
@@ -94,7 +98,7 @@
         <h2>Kampagnen</h2>
         <div class="table-wrap">
           <table id="kampagnen">
-            <thead><tr><th>Kunde</th><th>Status</th><th>Taxis</th><th>Laufzeit</th><th class="r">pro Monat</th><th></th></tr></thead>
+            <thead><tr><th>Kunde</th><th>Status</th><th>Taxis</th><th>Laufzeit</th><th class="r">Miete / Monat</th><th class="r">Ausgaben / Monat</th><th class="r">Ertrag / Monat</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -106,7 +110,8 @@
           <ul id="termine" class="liste"></ul>
         </section>
         <section class="block">
-          <h2>Umsatz Miete, nächste 12 Monate</h2>
+          <h2>Miete und Ertrag, nächste 12 Monate</h2>
+          <div class="legende"><span><i class="zelle aktiv"></i> Ertrag (netto)</span><span><i class="zelle ausgabe"></i> Ausgaben (netto)</span></div>
           <div id="umsatz" class="balken"></div>
         </section>
       </div>

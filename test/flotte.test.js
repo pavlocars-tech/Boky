@@ -70,5 +70,18 @@ test("Lücken und CSV", () => {
   assert.deepStrictEqual(F.luecken({ kunde: "X", taxis: [1] }), ["Start", "Ende", "Preis"]);
   const csv = F.toCsv(K, "2026-12-13");
   assert.ok(csv.startsWith("﻿Kunde;"));
-  assert.match(csv, /Kunde A;Teilfolierung;aktiv;5;1-5;2026-01-01;2026-12-31;400;2000/);
+  assert.match(csv, /Kunde A;Teilfolierung;aktiv;5;1-5;2026-01-01;2026-12-31;400;2000;0;0;2000/);
+});
+
+test("Ausgaben brutto pro Taxi, Ertrag netto", () => {
+  const ks = [{ id: "p", kunde: "Pangea", taxis: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], preis: 400, ausgabe: 200 }];
+  assert.strictEqual(F.monatsAusgabe(ks[0]), 2000);
+  const z = F.kennzahlen(ks, "2026-12-13");
+  assert.strictEqual(z.umsatzMonat, 4000);
+  assert.strictEqual(z.ausgabenMonat, 2000);
+  assert.strictEqual(z.ausgabenNetto, 1666.67);
+  assert.strictEqual(z.ertragMonat, 2333.33);
+  const u = F.umsatzVorschau(ks, "2026-12-13", 1)[0];
+  assert.deepStrictEqual([u.umsatz, u.ausgaben, u.ertrag], [4000, 2000, 2333]);
+  assert.match(F.toCsv(ks, "2026-12-13"), /;400;4000;200;2000;2333\.33;/);
 });
