@@ -125,7 +125,8 @@
     if (!branchen.length) throw new Error("Bitte mindestens eine Branche wählen.");
     const alleBezirke = !bezirke || !bezirke.length || bezirke.length === BEZIRKE.length;
 
-    const lines = ["[out:json][timeout:180];"];
+    // Kleines Zeit- und Speicherlimit: ausgelastete Server nehmen solche Abfragen eher an.
+    const lines = ["[out:json][timeout:90][maxsize:134217728];"];
     lines.push('area["name"="Wien"]["admin_level"="4"]["boundary"="administrative"]->.wien;');
     let filter = "";
     if (!alleBezirke) {
@@ -300,14 +301,332 @@
   }
 
   /* CSV für Excel (Semikolon, UTF-8 mit BOM). */
-  function toCsv(leads, status) {
-    const kopf = ["Score", "Name", "Branche", "Bezirk", "Adresse", "Telefon", "E-Mail", "Website", "Empfohlene Werbeform", "Kette", "Status", "Notiz", "OSM"];
+  /* Mit dream (und heute) kommen Spalten für die Dream-100-Liste dazu. */
+  function toCsv(leads, status, dream, heute) {
+    const kopf = ["Score", "Name", "Branche", "Bezirk", "Adresse", "Telefon", "E-Mail", "Website", "Empfohlene Werbeform", "Kette", "Status", "Notiz", "OSM", "Mitarbeiter"];
+    if (dream) kopf.push("Dream 100", "Kontakte", "Nächster Kontakt", "Nächster Schritt");
     const rows = leads.map((l) => {
       const s = (status && status[l.id]) || {};
-      return [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", "https://www.openstreetmap.org/" + l.id];
+      const zeile = [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", (/^(node|way|relation)\//.test(l.id) ? "https://www.openstreetmap.org/" + l.id : ""), s.mitarbeiter || ""];
+      return dream ? zeile.concat(csvZeileDream(l, dream, status, heute)) : zeile;
     });
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
   }
 
-  return { BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv };
+  /*
+   * Dream 100 (nach Chet Holmes): die 100 besten Wunschkunden über rund
+   * 8 Wochen mit 8 Kontakten ansprechen. "tag" = Tage nach dem ersten Kontakt;
+   * der nächste Schritt wird ab dem letzten erledigten Kontakt gerechnet,
+   * damit sich bei Verspätung nichts staut.
+   */
+  const DREAM_MAX = 100;
+  const KONTAKTPLAN = [
+    { tag: 0, art: "E-Mail", was: "Erstes Anschreiben schicken (Klick auf den Firmennamen)." },
+    { tag: 2, art: "Anruf", was: "Nachtelefonieren. Einstieg: „Ist jetzt ein schlechter Moment?“ Dann Fragen stellen: Wie kommen Ihre Kunden heute auf Sie?" },
+    { tag: 9, art: "E-Mail", was: "Foto eines folierten Taxis schicken (Musterauto), ein, zwei Sätze dazu." },
+    { tag: 16, art: "Anruf", was: "Nach dem Bedarf fragen: Wo werben Sie derzeit? Was bringt Ihnen ein neuer Auftrag im Schnitt?" },
+    { tag: 25, art: "E-Mail", was: "Rechenbeispiel schicken: 10.000+ km und 300.000+ Sichtkontakte im Monat, Kosten pro Sichtkontakt." },
+    { tag: 35, art: "Besuch", was: "Einladen, sich ein foliertes Taxi anzuschauen, oder mit dem Taxi vorbeifahren." },
+    { tag: 45, art: "Anruf", was: "Angebot (und Pilotfrist, falls noch aktiv) nennen: „Wäre es eine schlechte Idee, wenn ich Ihnen ein Angebot schicke?“" },
+    { tag: 56, art: "E-Mail", was: "Letzte Mail der Reihe: „Haben Sie das Thema Taxiwerbung aufgegeben?“" },
+  ];
+  const LEBENSZEICHEN_TAGE = 42; // danach alle 6 Wochen ein kurzes Lebenszeichen (Joe Girard)
+  const KUNDE_TAGE = 90; // Kunden nach 3 Monaten anrufen und nach Empfehlungen fragen
+  // Zeiten ohne Akquise: Fälligkeiten rutschen auf den Tag danach.
+  const PAUSEN = [{ von: "2026-12-24", bis: "2027-01-06" }];
+
+  function plusTage(iso, n) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  /* Verschiebt ein Datum aus Pausen und Wochenenden auf den nächsten Arbeitstag. */
+  function arbeitstag(iso) {
+    let d = iso;
+    for (let i = 0; i < 60; i++) {
+      const pause = PAUSEN.find((p) => d >= p.von && d <= p.bis);
+      if (pause) { d = plusTage(pause.bis, 1); continue; }
+      const wt = new Date(d + "T00:00:00Z").getUTCDay();
+      if (wt === 6) { d = plusTage(d, 2); continue; }
+      if (wt === 0) { d = plusTage(d, 1); continue; }
+      break;
+    }
+    return d;
+  }
+
+  /* Legt einen Eintrag für die Dream-100-Liste an (mit Kopie der Firmendaten,
+     damit die Liste auch ohne neue Suche funktioniert). */
+  function dreamEintrag(lead, heute) {
+    const felder = ["id", "name", "brancheId", "branche", "bezirk", "adresse", "telefon", "email", "website", "kette", "lat", "lon", "werbeform", "hinweis", "score", "gruende"];
+    const kopie = {};
+    felder.forEach((f) => { kopie[f] = lead[f]; });
+    return { lead: kopie, hinzugefuegt: heute, kontakte: [], naechsterManuell: "" };
+  }
+
+  /* Nächster fälliger Schritt für einen Eintrag, oder null (kein Interesse). */
+  function naechsterSchritt(eintrag, status, heute) {
+    if (status === "Kein Interesse") return null;
+    const k = eintrag.kontakte || [];
+    const letzter = k.length ? k[k.length - 1].datum : null;
+    let schritt;
+    if (status === "Kunde") {
+      schritt = { nr: null, art: "Anruf", was: "Fragen, wie es läuft, und nach 2–3 Firmen fragen, die das auch interessieren könnte.", faellig: plusTage(letzter || eintrag.hinzugefuegt, KUNDE_TAGE) };
+    } else if (k.length < KONTAKTPLAN.length) {
+      const p = KONTAKTPLAN[k.length];
+      const faellig = letzter ? plusTage(letzter, p.tag - KONTAKTPLAN[k.length - 1].tag) : eintrag.hinzugefuegt;
+      schritt = { nr: k.length + 1, art: p.art, was: p.was, faellig };
+    } else {
+      schritt = { nr: null, art: "E-Mail", was: "Lebenszeichen: kurzes Update (neues Taxi, freie Plätze), ohne Verkaufsdruck.", faellig: plusTage(letzter, LEBENSZEICHEN_TAGE) };
+    }
+    schritt.faellig = eintrag.naechsterManuell || arbeitstag(schritt.faellig);
+    schritt.ueberfaellig = schritt.faellig < heute;
+    schritt.heuteFaellig = schritt.faellig === heute;
+    return schritt;
+  }
+
+  /* Hält einen erledigten Kontakt fest. Ein manuell gesetzter Termin ist damit erledigt. */
+  function kontaktErfassen(eintrag, datum, art, notiz) {
+    const kontakte = (eintrag.kontakte || []).concat([{ datum, art, notiz: notiz || "" }]);
+    return Object.assign({}, eintrag, { kontakte, naechsterManuell: "" });
+  }
+
+  /* Zahlen für die Übersicht. */
+  function dreamUebersicht(dream, status, heute) {
+    const eintraege = Object.values(dream || {});
+    let faellig = 0, ueberfaellig = 0;
+    eintraege.forEach((e) => {
+      const s = naechsterSchritt(e, ((status || {})[e.lead.id] || {}).status, heute);
+      if (s && s.ueberfaellig) ueberfaellig++;
+      else if (s && s.heuteFaellig) faellig++;
+    });
+    return { anzahl: eintraege.length, frei: Math.max(0, DREAM_MAX - eintraege.length), faellig, ueberfaellig };
+  }
+
+  function csvZeileDream(l, dream, status, heute) {
+    const e = dream && dream[l.id];
+    if (!e) return ["nein", "", "", ""];
+    const s = naechsterSchritt(e, ((status || {})[l.id] || {}).status, heute);
+    return ["ja", (e.kontakte || []).length, s ? s.faellig : "", s ? `${s.art}: ${s.was}` : ""];
+  }
+
+  /*
+   * Excel-Liste für Mitarbeiter: Firmendaten plus gelbe Spalten zum Ausfüllen
+   * (Status als Auswahlliste) und ein Blatt mit Anleitung und Gesprächsleitfaden.
+   * Ergebnis ist die Beschreibung für TaxiadsXlsx.build().
+   */
+  const STATUSWERTE = ["Neu", "Kontaktiert", "Interessiert", "Kunde", "Kein Interesse"];
+
+  function mitarbeiterMappe(leads, status, opts) {
+    const o = Object.assign({ mitarbeiter: "", heute: "", bis: "", absender: STANDARD_ABSENDER }, opts || {});
+    const a = Object.assign({}, STANDARD_ABSENDER, o.absender || {});
+    const datum = (iso) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.${iso.slice(0, 4)}` : "";
+    const columns = [
+      { header: "Nr", width: 5 },
+      { header: "Score", width: 7 },
+      { header: "Firma", width: 30, wrap: true },
+      { header: "Branche", width: 20, wrap: true },
+      { header: "Bezirk", width: 16 },
+      { header: "Adresse", width: 28, wrap: true },
+      { header: "Telefon", width: 18 },
+      { header: "E-Mail", width: 28 },
+      { header: "Website", width: 26 },
+      { header: "Empfohlen", width: 24, wrap: true },
+      { header: "Mitarbeiter", width: 14, fill: true },
+      { header: "Status", width: 15, fill: true },
+      { header: "Datum Kontakt", width: 14, fill: true },
+      { header: "Ansprechpartner", width: 20, fill: true },
+      { header: "Ergebnis / Notiz", width: 42, fill: true, wrap: true },
+      { header: "Nächster Termin", width: 15, fill: true },
+      { header: "ID (nicht ändern)", width: 16 },
+    ];
+    const rows = leads.map((l, i) => {
+      const s = (status && status[l.id]) || {};
+      return [i + 1, l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email,
+        (l.website || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), (l.werbeform || []).join(" / "),
+        o.mitarbeiter, s.status || "Neu", "", "", s.notiz || "", "", l.id];
+    });
+    const pilot = ANGEBOT.pilotAktiv
+      ? ` Pilotangebot: Die ersten ${ANGEBOT.pilotPlaetze} Wiener Betriebe, die bis ${ANGEBOT.pilotBis} starten, bekommen im ersten Jahr ${ANGEBOT.pilotRabatt} % Rabatt.` : "";
+    const T = 5; // Titelstil
+    const text = (t, stil) => { const r = [t]; if (stil != null) r.style = [stil]; return r; };
+    const anleitung = [
+      text(`Taxiads – Anrufliste${o.mitarbeiter ? " für " + o.mitarbeiter : ""}`, T),
+      text(`Erstellt am ${datum(o.heute)}, ${leads.length} Firmen.${o.bis ? ` Bitte ausgefüllt bis ${datum(o.bis)} an ${a.email} zurückschicken.` : ` Ausgefüllt bitte an ${a.email} zurückschicken.`}`),
+      text(""),
+      text("So füllst du die Liste aus", T),
+      text("1. Blatt „Leads“: Nur die gelben Spalten ausfüllen – Status (Auswahlliste), Datum Kontakt, Ansprechpartner, Ergebnis / Notiz, Nächster Termin."),
+      text("2. Die Spalte „ID“ nicht ändern, damit wir die Liste wieder einlesen können. Mit dem Filter in der Kopfzeile kannst du nach Bezirk oder Branche sortieren."),
+      text("3. Status: Kontaktiert = gesprochen oder Mail geschickt · Interessiert = will Angebot oder Termin · Kunde = unterschrieben · Kein Interesse = klares Nein."),
+      text("4. Nicht erreicht? Status lassen, in „Ergebnis / Notiz“ „nicht erreicht“ und das Datum schreiben und später nochmal anrufen (am besten 9–11 Uhr)."),
+      text(""),
+      text("Gesprächsleitfaden", T),
+      text("Einstieg: „Grüß Gott, [dein Name] von Taxiads. Ist jetzt ein schlechter Moment für zwei Minuten?“"),
+      text("Erst fragen, dann erzählen: Wie kommen Ihre Kunden heute auf Sie? Wo werben Sie derzeit? Was bringt Ihnen ein neuer Auftrag im Schnitt?"),
+      text("Kern: Ein Taxi mit Ihrer Werbung fährt über 10.000 km im Monat durch Wien, rund um die Uhr, und kommt auf über 300.000 Sichtkontakte im Monat."),
+      text(`Preise (netto, pro Taxi und Monat): Teilfolierung ab ${ANGEBOT.preise.teil} €, Vollfolierung ab ${ANGEBOT.preise.voll} €. Folierung und Montage einmalig extra.${pilot}`),
+      text("Einwand „zu teuer“: „Wie müsste so ein Angebot aussehen, damit es für Sie passt?“ – oder kleiner starten, z. B. mit 3 Taxis."),
+      text("Einwand „Bringt das was?“: „In London werben Marken wie Disney+, Samsung und Netflix seit Jahren auf Taxis – genau dort, wo die Kunden unterwegs sind.“"),
+      text("Einwand „Schicken Sie mal was“: „Mache ich heute noch. Darf ich am Donnerstag kurz nachfragen?“"),
+      text("Ende: Immer einen nächsten Schritt ausmachen (Angebot schicken, Rückruf am …) und unter „Nächster Termin“ eintragen."),
+      text(""),
+      text(`Fragen? ${a.name}, ${a.telefon}, ${a.email}`),
+    ];
+    return {
+      sheets: [
+        { name: "Leads", columns, rows, freeze: true, autofilter: true, lists: [{ col: 11, values: STATUSWERTE, extraRows: 200 }] },
+        { name: "Anleitung", columns: [{ header: "", width: 120, wrap: true }], rows: anleitung, noHeader: true },
+      ],
+    };
+  }
+
+  /* Verteilt Leads reihum auf Mitarbeiter, damit jeder gute und weniger gute bekommt.
+     proKopf (optional) begrenzt die Anzahl je Mitarbeiter. */
+  function aufteilen(leads, namen, proKopf) {
+    const out = {};
+    namen.forEach((n) => { out[n] = []; });
+    if (!namen.length) return out;
+    const max = proKopf > 0 ? proKopf : Infinity;
+    let i = 0;
+    for (const l of leads) {
+      if (namen.every((n) => out[n].length >= max)) break;
+      const n = namen[i % namen.length];
+      out[n].push(l);
+      i++;
+    }
+    return out;
+  }
+
+  /* --- Mail-Abgleich ----------------------------------------------------
+     Eine JSON-Datei (nicht im Repository, sie enthält Kundendaten) sagt,
+     wen das Büro schon angeschrieben hat und wer schon Kunde ist:
+     { stand, postfach, kontakte: [{ email, firma, kategorie, datum,
+       status: "offen"|"auto"|"geantwortet"|"unzustellbar", antwortDatum,
+       ergebnis: "interessiert"|"kein Interesse"|"", notiz }],
+       kunden: [{ name, namen: [], emails: [], domains: [], taxis, seit }] } */
+  const FREEMAIL = ["gmail.com", "googlemail.com", "gmx.at", "gmx.net", "gmx.de", "chello.at", "aon.at", "a1.net",
+    "yahoo.com", "yahoo.de", "hotmail.com", "outlook.com", "live.com", "live.at", "icloud.com", "me.com", "web.de", "t-online.de", "kabsi.at", "utanet.at"];
+  const MAILSTATUS_TEXT = { offen: "Antwort steht aus", auto: "Antwort steht aus (Auto-Antwort)", geantwortet: "hat geantwortet", unzustellbar: "Mail kam zurück" };
+
+  const kleinMail = (e) => String(e || "").trim().toLowerCase();
+  function domainVon(x) {
+    let s = String(x || "").trim().toLowerCase();
+    if (!s) return "";
+    if (s.includes("@") && !s.includes("/")) s = s.split("@").pop();
+    s = s.replace(/^[a-z]+:\/\//, "").split(/[\/?#:]/)[0].replace(/^www\./, "");
+    return s;
+  }
+  function firmenName(n) {
+    return String(n || "").toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/\b(gmbh|gesmbh|gesellschaft m\.?b\.?h\.?|e\.u\.|eu|kg|og|ag|co|wien|vienna)\b/g, " ")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  const wortDrin = (text, wort) => wort && new RegExp(`(^| )${wort.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`).test(text);
+
+  /* Baut aus der JSON-Datei Nachschlagetabellen. */
+  function mailIndex(daten) {
+    const idx = { mail: {}, domain: {}, name: {}, kunden: [], kontakte: [], stand: "", postfach: "" };
+    if (!daten) return idx;
+    idx.stand = daten.stand || "";
+    idx.postfach = daten.postfach || "";
+    (daten.kontakte || []).forEach((k) => {
+      if (!k || !k.email) return;
+      const e = Object.assign({}, k, { email: kleinMail(k.email) });
+      idx.kontakte.push(e);
+      idx.mail[e.email] = e;
+      const d = domainVon(e.email);
+      if (d && !FREEMAIL.includes(d) && !idx.domain[d]) idx.domain[d] = e;
+      (e.domains || []).forEach((x) => { const dd = domainVon(x); if (dd && !FREEMAIL.includes(dd)) idx.domain[dd] = e; });
+      const n = firmenName(e.firma);
+      if (n.length >= 5 && !idx.name[n]) idx.name[n] = e;
+    });
+    (daten.kunden || []).forEach((k) => {
+      if (!k) return;
+      idx.kunden.push({
+        name: k.name || "",
+        taxis: k.taxis || 0,
+        seit: k.seit || "",
+        emails: (k.emails || (k.email ? [k.email] : [])).map(kleinMail),
+        domains: (k.domains || []).map(domainVon).filter((d) => d && !FREEMAIL.includes(d)),
+        namen: (k.namen || (k.name ? [k.name] : [])).map(firmenName).filter(Boolean),
+      });
+    });
+    return idx;
+  }
+
+  /* Was weiß das Postfach über diesen Lead? { kunde, kontakt } (beides oder null). */
+  function mailInfo(lead, idx) {
+    const leer = { kunde: null, kontakt: null };
+    if (!lead || !idx) return leer;
+    const email = kleinMail(lead.email);
+    const domains = [domainVon(lead.email), domainVon(lead.website)].filter((d) => d && !FREEMAIL.includes(d));
+    const name = firmenName(lead.name);
+    const kunde = idx.kunden.find((k) =>
+      (email && k.emails.includes(email)) ||
+      domains.some((d) => k.domains.includes(d)) ||
+      k.namen.some((n) => wortDrin(name, n))) || null;
+    const kontakt = (email && idx.mail[email]) || domains.map((d) => idx.domain[d]).find(Boolean) || (name && idx.name[name]) || null;
+    return { kunde, kontakt };
+  }
+
+  /* Status aus dem Postfach, falls im Kunden-Finder noch keiner gesetzt ist. */
+  function statusAusMail(info) {
+    if (!info) return "";
+    if (info.kunde) return "Kunde";
+    const k = info.kontakt;
+    if (!k) return "";
+    if (k.status === "geantwortet") return /kein/i.test(k.ergebnis || "") ? "Kein Interesse" : "Interessiert";
+    return "Kontaktiert";
+  }
+
+  /* Kurzer Text für die Tabelle, z. B. „angeschrieben 9.12. · Antwort steht aus“. */
+  function mailText(k) {
+    if (!k) return "";
+    const tag = (iso) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.` : "";
+    if (k.status === "geantwortet") return `angeschrieben ${tag(k.datum)} · hat geantwortet ${tag(k.antwortDatum)}`.trim();
+    return `angeschrieben ${tag(k.datum)} · ${MAILSTATUS_TEXT[k.status] || MAILSTATUS_TEXT.offen}`;
+  }
+
+  /* Kontakte aus dem Postfach als Zeilen für die Tabelle (auch Firmen, die die Suche nicht kennt). */
+  function mailLeads(idx) {
+    return (idx ? idx.kontakte : []).map((k) => ({
+      id: "mail:" + k.email,
+      name: k.firma || k.email,
+      brancheId: "",
+      branche: k.kategorie || "",
+      bezirk: "",
+      adresse: "",
+      telefon: k.telefon || "",
+      email: k.email,
+      website: k.website || "",
+      kette: false,
+      werbeform: ["Teilfolierung", "Vollfolierung"],
+      hinweis: "",
+      score: null,
+      gruende: [mailText(k)],
+    })).concat((idx ? idx.kunden : []).map((k) => ({
+      id: "kunde:" + firmenName(k.name).replace(/ /g, "-"),
+      name: k.name,
+      brancheId: "",
+      branche: "Kunde",
+      bezirk: "",
+      adresse: "",
+      telefon: "",
+      email: k.emails[0] || "",
+      website: k.domains[0] ? "https://" + k.domains[0] : "",
+      kette: false,
+      werbeform: [],
+      hinweis: k.taxis ? `${k.taxis} Taxis` : "",
+      score: null,
+      gruende: ["Bestehender Kunde"],
+    })));
+  }
+
+  return {
+    FREEMAIL, MAILSTATUS_TEXT, domainVon, firmenName, mailIndex, mailInfo, statusAusMail, mailText, mailLeads,
+    STATUSWERTE, mitarbeiterMappe, aufteilen,
+    BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv,
+    DREAM_MAX, KONTAKTPLAN, PAUSEN, plusTage, arbeitstag, dreamEintrag, naechsterSchritt, kontaktErfassen, dreamUebersicht,
+  };
 });

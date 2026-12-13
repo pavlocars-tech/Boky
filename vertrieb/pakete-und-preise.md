@@ -73,6 +73,33 @@ möglichst einfach produzieren (nur Plott oder kleiner Druck) oder 2 Monate Lauf
 Tipp: Ab 12 Monaten Laufzeit die Produktion auf die Monate aufteilen
 („alles inklusive, X € pro Monat“). Das senkt die Einstiegshürde stark.
 
+## Zusatzleistungen für Events (nur zusammen mit einer Taxiwerbung)
+
+Idee aus London (siehe `video-london-taxiwerbung.md`): Bei Events nicht nur Werbefläche verkaufen,
+sondern die folierten Taxis am Eventabend selbst einsetzen. Das kann kein Plakatanbieter.
+Preise in [eckigen Klammern] selbst festlegen.
+
+| Leistung | Was der Kunde bekommt | Preis (netto) |
+|---|---|---|
+| **Event-Shuttle** | Die folierten Taxis fahren am Eventabend Gäste, VIPs, Künstler oder Presse (z. B. Hotel → Hofburg). | [ ] pro Taxi und Abend, max. [ ] Stunden |
+| **Showcasing** | Ein foliertes Taxi steht am Eventabend vor dem Eingang, als Fotomotiv und Blickfang. | [ ] pro Taxi und Abend |
+| **Sampling** | Fahrgäste im Shuttle bekommen ein kleines Geschenk vom Kunden (Ware stellt der Kunde). | [ ] pauschal |
+
+Regeln:
+- Nur buchbar, wenn der Kunde auch Taxiwerbung (Event-Paket oder länger) gebucht hat.
+- Sampling nur bei Shuttle-Fahrten für den Kunden, nicht bei normalen Fahrgästen.
+- Fahrer und Termin mindestens 1 Woche vorher fix einteilen; die Fahrer bekommen für den Abend [ ] extra.
+- Vor dem ersten Shuttle klären, wie solche vorbestellten Fahrten nach dem Wiener Taxitarif abzurechnen sind.
+- Beim Showcasing vorher klären, ob das Taxi dort stehen darf (Veranstalter, Halteverbote).
+
+## Regeln für Kampagnen
+
+- **Fahrer dürfen Alkohol- und Glücksspielwerbung ablehnen** (z. B. aus religiösen Gründen).
+  Diese Fahrer bekommen andere Kampagnen. Gerade in der Ballsaison (Sekt, Casino) vorher abfragen.
+- **QR-Codes nur im Innenraum**, nicht außen am Taxi, bis geklärt ist, was in Wien erlaubt ist.
+- Keine Spiegel- oder Reflexfolien, keine anstößigen Motive.
+- Werbung nur auf Taxis, die wirklich fahren.
+
 ## Pilotkunden-Angebot (löst das Referenz-Problem)
 
 Maxim und Pangea zeigen wir nicht als Referenz. Damit schnell vorzeigbare

@@ -22,6 +22,32 @@ Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.
 6. **Status und Notizen** pro Firma (Neu, Kontaktiert, Interessiert, Kunde, Kein Interesse),
    gespeichert im Browser.
 7. **Karte** aller Treffer und **CSV-Export für Excel**.
+8. **Liste für Mitarbeiter (Excel)**: Exportiert die angezeigten Firmen als `.xlsx` zum Ausfüllen.
+   Mehrere Namen mit Komma eingeben, dann bekommt jeder eine eigene Datei; die Firmen werden reihum verteilt
+   (jeder bekommt gute Leads). Blaue Spalten zum Ausfüllen (Status als Auswahlliste, Datum, Ansprechpartner,
+   Ergebnis, nächster Termin), zweites Blatt mit Anleitung und Gesprächsleitfaden. Zugeteilte Firmen werden im
+   Kunden-Finder vermerkt („→ Anna“), damit niemand dieselbe Firma zweimal bekommt.
+9. **Dream 100**: Mit dem Stern ☆ vor einer Firma kommt sie in die Liste der 100 besten Wunschkunden
+   (Methode nach Chet Holmes, siehe [`vertrieb/verkaufen-von-den-besten.md`](vertrieb/verkaufen-von-den-besten.md)).
+   Jede Firma bekommt über rund 8 Wochen 8 Kontakte (Mail, Anruf, Foto, Rechenbeispiel, Besuch …).
+   Der Reiter „⭐ Dream 100“ zeigt, wer heute dran oder überfällig ist und was zu tun ist.
+   Nach dem Kontakt auf „✓ erledigt“ klicken, dann erscheint der nächste Schritt. Termine am Wochenende
+   und in der Weihnachtspause (24.12.–6.1.) rutschen auf den nächsten Arbeitstag; ein eigener Termin
+   lässt sich im Firmenfenster setzen. Nach den 8 Kontakten kommt alle 6 Wochen ein Lebenszeichen,
+   bei Kunden nach 3 Monaten ein Anruf mit Frage nach Empfehlungen. Kontaktplan und Pausen stehen
+   in `KONTAKTPLAN` und `PAUSEN` in [`js/core.js`](js/core.js). Auch diese Liste bleibt nur in diesem Browser gespeichert,
+   daher regelmäßig als CSV sichern.
+10. **Postfach-Abgleich**: Über „✉ Postfach-Abgleich laden“ (oben rechts über der Tabelle) eine JSON-Datei
+   laden, die sagt, wen das Büro schon angeschrieben hat und wer schon Kunde ist. Jede Firma zeigt dann
+   „✉ angeschrieben 9.12. · Antwort steht aus“, „↩ hat geantwortet“, „⚠ Mail kam zurück“ oder „★ schon Kunde“,
+   mit einem Link zur Mail im Postfach. Der Status wird daraus vorbelegt (Kontaktiert, Interessiert,
+   Kein Interesse, Kunde), ein selbst gesetzter Status hat Vorrang. Der Reiter „✉ Postfach“ listet alle
+   angeschriebenen Firmen, auch die, die die Suche nicht findet (z. B. Messeveranstalter). Zugeordnet wird
+   über die genaue E-Mail-Adresse, dieselbe Domain (bei Website oder Mail, nicht bei gmail, gmx, aon …)
+   oder, bei Kunden, über den Namen. **Die Datei enthält Kundendaten und gehört nicht ins Repository**
+   (siehe `.gitignore`); sie bleibt nur im Browser. Aufbau:
+   `{ stand, postfach, kontakte: [{ email, firma, kategorie, datum, status: offen|auto|geantwortet|unzustellbar,
+   antwortDatum, ergebnis, notiz, domains }], kunden: [{ name, namen, emails, domains, taxis }] }`.
 
 ## Starten
 
@@ -34,8 +60,9 @@ Kein Server, keine Anmeldung, kein API-Schlüssel nötig.
 
 Hinweis: Das Tool fragt Bezirk für Bezirk ab und zeigt die Treffer sofort an. Ein Bezirk dauert
 je nach Auslastung des kostenlosen Overpass-Servers 10 bis 60 Sekunden, ganz Wien mit allen
-Branchen also bis zu 15 Minuten. Ist der Server überlastet, versucht es das Tool automatisch
-nochmal und meldet am Ende, welche Bezirke fehlen.
+Branchen also bis zu 15 Minuten. Ist ein Server überlastet, nimmt das Tool automatisch den nächsten
+(overpass-api.de, overpass.private.coffee, maps.mail.ru, overpass.kumi.systems), versucht es sonst nochmal
+und meldet am Ende, welche Bezirke fehlen und warum.
 
 ## Branchen anpassen
 
@@ -53,3 +80,9 @@ npm test
 
 © OpenStreetMap-Mitwirkende (ODbL), abgefragt über die Overpass API. Nicht jede Firma hat in
 OpenStreetMap Telefon oder E-Mail eingetragen; für diese gibt es den Google-Maps-Link in der Tabelle.
+
+## Gestaltung
+
+Farben, Logo und Schriften folgen der Taxi-Ads-CI von [taxiads.at](https://www.taxiads.at): Blau `#23AFFF`,
+Schwarz, Weiß; Schriften Radio Canada und Inter (lokal in `vendor/fonts`, SIL Open Font License, ohne Google-Server).
+Logo und Favicon liegen in `img/`. Karte: [basemap.at](https://www.basemap.at) (CC BY 4.0).
