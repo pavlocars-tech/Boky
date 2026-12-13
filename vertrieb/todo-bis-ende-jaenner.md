@@ -16,14 +16,13 @@ Punkte mit **(Claude)** bereitet Claude vor.
 ## Sofort: Do 10. bis Sa 12. Dezember
 
 - [ ] Pull Request mergen (pavlocars-tech/Boky#3), damit der Kunden-Finder die neuen Preise hat
-- [ ] Klären: Ist die Folierung (Druck + Montage) in 499 € / 749 € enthalten oder extra?
-- [ ] Klären: Darf jedes der 400 Taxis voll foliert werden?
-- [ ] Pilotfrist bestätigen (Vorschlag: 31. März 2027)
+- [x] Klären: Ist die Folierung (Druck + Montage) in 499 € / 749 € enthalten oder extra? → extra
+- [x] Klären: Darf jedes der 400 Taxis voll foliert werden? → ja
+- [x] Pilotfrist bestätigen → 31. März 2027
 - [ ] Folierer anrufen: Fixpreise für Teil- und Vollfolierung, Termin für 5 Eigenwerbe-Taxis
 - [ ] Sujet für Eigenwerbung festlegen („Hier könnte Ihre Firma fahren. Ab 499 €/Monat. taxiads.at“ + QR + Telefon)
-- [ ] Entscheiden: Fahrerprämie (Vorschlag: 10 % der ersten Monatsmiete pro vermitteltem Kunden)
-- [ ] **(Claude)** Liste der Wiener Bälle und Events Jänner bis März mit Veranstalter und Kontakt
-- [ ] **(Claude)** Event-Mail und Telefonleitfaden (mit Einwänden)
+- [x] **(Claude)** Liste der Wiener Bälle und Events (vertrieb/event-akquise.md; Kontakte noch offen)
+- [x] **(Claude)** Event-Mail und Telefonleitfaden (mit Einwänden)
 - [ ] **(Claude)** Event-Mails als Gmail-Entwürfe anlegen (nur wenn gewünscht, nichts wird gesendet)
 
 ## KW 51: Mo 14. bis Sa 19. Dezember
@@ -33,7 +32,6 @@ Punkte mit **(Claude)** bereitet Claude vor.
 - [ ] Interessenten: Angebot noch am selben Tag schicken
 - [ ] Kunden-Finder: jeden Tag 10–20 Firmen anschreiben (Botschaft: „Start im Februar, jetzt noch mit Pilotrabatt“)
 - [ ] Eigenwerbe-Taxis folieren lassen, gute Fotos machen
-- [ ] Fahrer über die Prämie informieren **(Claude: Info-Blatt für Fahrer)**
 - [ ] QR-Karten / Aufkleber für den Innenraum bestellen („Ihr Unternehmen auf diesem Taxi?“)
 - [ ] Google-Unternehmensprofil „Taxiads – Taxiwerbung Wien“ anlegen bzw. mit Fotos pflegen
 - [ ] Maxim und Pangea kurz anrufen: zufrieden? (nur intern, keine Referenz)

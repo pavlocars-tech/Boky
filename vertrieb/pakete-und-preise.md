@@ -5,11 +5,11 @@ Werte in [eckigen Klammern] bitte selbst eintragen bzw. bestätigen.
 
 ## Grundlage
 
-- **400 Taxis** unter Vertrag, aktuell 15 im Einsatz → **385 frei**.
+- **400 Taxis** unter Vertrag, alle dürfen voll foliert werden, aktuell 15 im Einsatz → **385 frei**.
 - **Standardpreise (Listenpreis) pro Taxi und Monat:**
   - Teilfolierung: **499 €**
   - Vollfolierung: **749 €**
-- [Bestätigen: Sind Produktion, Folierung, Montage im Standardpreis enthalten oder extra?]
+- Produktion, Folierung und Montage sind **nicht** enthalten und werden einmalig extra verrechnet.
 
 Zur Einordnung: 385 freie Taxis × 499 € = rund 192.000 € Monatsumsatz bei Vollauslastung.
 Schon 60 Taxis (Teilfolierung, Listenpreis) wären rund 30.000 € pro Monat.
@@ -46,7 +46,7 @@ Beispiele (Monatsbetrag):
 Hinweis: Maxim (5 Taxis) und Pangea (10 Taxis) liegen mit 400 € pro Taxi bereits
 unter Listenpreis. Bei Verlängerungen Richtung Paketpreis (449 € bzw. 399 €) bewegen.
 
-### Einmalige Produktionskosten (falls nicht im Standardpreis enthalten)
+### Einmalige Produktionskosten
 
 | Leistung | Preis pro Taxi |
 |---|---|
@@ -67,13 +67,12 @@ Referenzen aus „normalen“ Branchen entstehen:
   **20 % Rabatt im ersten Jahr** (Teilfolierung 399 €, Vollfolierung 599 € pro Taxi).
 - Gegenleistung: Wir dürfen Name, Logo und Fotos der Taxis auf Website und Social Media
   zeigen, plus ein kurzes Zitat nach 3 Monaten.
-- Befristet bis [31. März 2027], damit Druck zur Entscheidung da ist.
+- Befristet bis 31. März 2027, damit Druck zur Entscheidung da ist.
 
 Zusätzlich: **ein Musterauto** mit Taxiads-Eigenwerbung folieren
 („Hier könnte Ihre Werbung fahren, taxiads.at“). Das ist Referenzfoto, Werbung und Verkaufsargument in einem.
 
 ## Offene Punkte
 
-- Produktion im Standardpreis enthalten oder extra?
 - Screen-Software reparieren oder ersetzen (ca. 20 Geräte), danach Preis pro Screen festlegen.
-- Dürfen alle 400 Fahrzeuge voll foliert werden, oder nur Teilfolierung?
+- Fixpreise mit dem Folierer vereinbaren (Teil-, Vollfolierung, Demontage).
