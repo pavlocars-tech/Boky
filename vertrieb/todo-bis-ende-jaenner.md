@@ -9,7 +9,7 @@ Punkte mit **(Claude)** bereitet Claude vor.
 - [ ] 20 Erstgespräche geführt
 - [ ] 3 Pilotkunden unterschrieben
 - [ ] 1 Event-Kampagne (Ballsaison) gebucht
-- [ ] 5 Taxis mit Taxiads-Eigenwerbung auf der Straße
+- [ ] (optional) 5 Taxis mit Taxiads-Eigenwerbung auf der Straße
 
 ---
 
@@ -19,8 +19,8 @@ Punkte mit **(Claude)** bereitet Claude vor.
 - [x] Klären: Ist die Folierung (Druck + Montage) in 499 € / 749 € enthalten oder extra? → extra
 - [x] Klären: Darf jedes der 400 Taxis voll foliert werden? → ja
 - [x] Pilotfrist bestätigen → 31. März 2027
-- [ ] Folierer anrufen: Fixpreise für Teil- und Vollfolierung, Termin für 5 Eigenwerbe-Taxis
-- [ ] Sujet für Eigenwerbung festlegen („Hier könnte Ihre Firma fahren. Ab 499 €/Monat. taxiads.at“ + QR + Telefon)
+- [ ] Preisliste von Folienprofis für Taxiads-Kunden festlegen (Teil-, Vollfolierung, Demontage)
+- [ ] Optional: Entscheiden, ob eigene Taxis mit Taxiads-Werbung foliert werden (Sujet: „Hier könnte Ihre Firma fahren“)
 - [x] **(Claude)** Liste der Wiener Bälle und Events (vertrieb/event-akquise.md; Kontakte noch offen)
 - [x] **(Claude)** Event-Mail und Telefonleitfaden (mit Einwänden)
 - [ ] **(Claude)** Event-Mails als Gmail-Entwürfe anlegen (nur wenn gewünscht, nichts wird gesendet)
@@ -31,7 +31,7 @@ Punkte mit **(Claude)** bereitet Claude vor.
 - [ ] Di/Mi: Allen Ballveranstaltern nachtelefonieren
 - [ ] Interessenten: Angebot noch am selben Tag schicken
 - [ ] Kunden-Finder: jeden Tag 10–20 Firmen anschreiben (Botschaft: „Start im Februar, jetzt noch mit Pilotrabatt“)
-- [ ] Eigenwerbe-Taxis folieren lassen, gute Fotos machen
+- [ ] Falls entschieden: Eigenwerbe-Taxis bei Folienprofis folieren, gute Fotos machen
 - [ ] QR-Karten / Aufkleber für den Innenraum bestellen („Ihr Unternehmen auf diesem Taxi?“)
 - [ ] Google-Unternehmensprofil „Taxiads – Taxiwerbung Wien“ anlegen bzw. mit Fotos pflegen
 - [ ] Maxim und Pangea kurz anrufen: zufrieden? (nur intern, keine Referenz)
@@ -55,7 +55,7 @@ Punkte mit **(Claude)** bereitet Claude vor.
 ## KW 2: Mo 11. bis Sa 16. Jänner
 
 - [ ] 10 Werbeagenturen und Grafiker anschreiben: 10–15 % Provision für vermittelte Kunden
-- [ ] Folierer fragen, ob er Kunden weiterempfiehlt
+- [ ] Folienprofis: Kunden, die ihr Firmenauto folieren lassen, auf Taxiwerbung ansprechen (und umgekehrt)
 - [ ] Persönliche Besuche im Eigenwerbe-Taxi bei den 5 besten Kontakten (Autohäuser, Makler, Fahrschulen)
 
 ## KW 3: Mo 18. bis Sa 23. Jänner

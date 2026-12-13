@@ -10,6 +10,7 @@ Werte in [eckigen Klammern] bitte selbst eintragen bzw. bestätigen.
   - Teilfolierung: **499 €**
   - Vollfolierung: **749 €**
 - Produktion, Folierung und Montage sind **nicht** enthalten und werden einmalig extra verrechnet.
+- Folierung macht **Folienprofis** (Partnerfirma, 33 % Beteiligung). Angebot an Kunden: Miete + Folierung aus einer Hand.
 
 Zur Einordnung: 385 freie Taxis × 499 € = rund 192.000 € Monatsumsatz bei Vollauslastung.
 Schon 60 Taxis (Teilfolierung, Listenpreis) wären rund 30.000 € pro Monat.
@@ -75,4 +76,4 @@ Zusätzlich: **ein Musterauto** mit Taxiads-Eigenwerbung folieren
 ## Offene Punkte
 
 - Screen-Software reparieren oder ersetzen (ca. 20 Geräte), danach Preis pro Screen festlegen.
-- Fixpreise mit dem Folierer vereinbaren (Teil-, Vollfolierung, Demontage).
+- Preisliste von Folienprofis für Taxiads-Kunden eintragen (Teil-, Vollfolierung, Demontage).
