@@ -169,3 +169,18 @@ dialog { border: 0; border-radius: 12px; padding: 0; width: min(720px, 94vw); bo
 .vorschau .toolbar { margin: 10px 0 0; }
 .feld input[type=color] { height: 38px; padding: 3px; }
 [hidden] { display: none !important; }
+
+/* Sujet-Vorschau: beim Scrollen bleibt sichtbar, was man gerade bearbeitet */
+.layout.sujet .filter { max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 900px) {
+  .layout.sujet { gap: 12px; padding-top: 0; }
+  .layout.sujet .results { order: -1; position: sticky; top: 0; z-index: 10; background: #f4f7fb; padding: 10px 0 8px; box-shadow: 0 8px 12px -10px rgba(28, 36, 75, .35); }
+  .layout.sujet .filter { position: static; max-height: none; overflow: visible; }
+  .layout.sujet .vorschau { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .layout.sujet .vorschau figure { padding: 6px 8px; }
+  .layout.sujet figcaption { margin-bottom: 4px; font-size: 13px; }
+  .layout.sujet figcaption .sub { display: none; }
+  .layout.sujet .vorschau .toolbar { margin-top: 6px; gap: 6px; }
+  .layout.sujet .vorschau .toolbar button { font-size: 12px; padding: 5px 8px; }
+  .layout.sujet #meldung { margin: 4px 0 0; }
+}
