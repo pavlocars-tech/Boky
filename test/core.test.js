@@ -15,8 +15,8 @@ test("Abfrage für Bezirke und ganz Wien", () => {
   const q = C.buildQuery(["immobilien", "gastro"], ["Leopoldstadt", "Landstraße"]);
   assert.match(q, /\^\(Leopoldstadt\|Landstraße\)\$/);
   assert.match(q, /foreach\.bezirke->\.b\(/);
-  assert.match(q, /nwr\["office"="estate_agent"\]\["name"\]\(area\.a\)/);
-  assert.match(q, /nwr\["amenity"="restaurant"\]/);
+  assert.match(q, /nwr\["office"~"\^\(estate_agent\)\$"\]\["name"\]\(area\.a\)/);
+  assert.match(q, /nwr\["amenity"~"\^\(restaurant\|cafe\|fast_food\)\$"\]/);
   const alle = C.buildQuery(["auto"], C.BEZIRKE);
   assert.match(alle, /\["admin_level"="9"\]->\.bezirke;/);
   assert.throws(() => C.buildQuery([], ["Leopoldstadt"]));
