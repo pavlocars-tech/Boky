@@ -146,3 +146,13 @@ dialog { border: 0; border-radius: 12px; padding: 0; width: min(720px, 94vw); bo
   .p-tab th { background: var(--schwarz) !important; color: #fff !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* --- Sujet-Vorschau --- */
+.vorschau { display: grid; gap: 18px; }
+.vorschau figure { margin: 0; background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 14px 16px; }
+.vorschau figcaption { margin-bottom: 6px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.taxi { background: linear-gradient(#f6f6f6, #e9e9e9); border-radius: 8px; }
+.taxi svg { display: block; width: 100%; height: auto; }
+.vorschau .toolbar { margin: 10px 0 0; }
+.feld input[type=color] { height: 38px; padding: 3px; }
+[hidden] { display: none !important; }

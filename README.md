@@ -42,6 +42,16 @@ Zweiter Bereich, oben über die Navigation erreichbar. Nach dem Erstgespräch ei
 Preise und Regeln stehen in [`js/angebot-core.js`](js/angebot-core.js) (`PAKETE`, `PRODUKTION`, `REICHWEITE`),
 die Listenpreise und das Pilotangebot kommen aus `ANGEBOT` in `js/core.js`.
 
+## Sujet-Vorschau (`sujet.html`)
+
+Dritter Bereich: zeigt dem Kunden im Gespräch, wie seine Werbung auf einem Wiener Taxi aussieht.
+
+- Logo hochladen (PNG, JPG, SVG), Firma, Slogan, Telefon und Web eintragen, Haupt- und Akzentfarbe wählen.
+- Zeigt **Teilfolierung** (Türen, Lack schwarz, weiß oder silber) und **Vollfolierung** nebeneinander.
+- **Als Bild speichern** (PNG, 2000 × 800) oder **Bild kopieren**, z. B. für E-Mail oder WhatsApp.
+- Verkaufsvorschau, keine Druckvorlage: die echte Gestaltung macht Folienprofis.
+  Die Zeichnung steht in [`js/sujet-core.js`](js/sujet-core.js).
+
 ## Starten
 
 Kein Server, keine Anmeldung, kein API-Schlüssel nötig.

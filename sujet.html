@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taxiads Sujet-Vorschau</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">TAXI<b>ADS</b></span> Sujet-Vorschau</div>
+    <nav class="tabs" aria-label="Bereiche">
+      <a href="index.html">Kunden-Finder</a>
+      <a href="angebot.html">Angebotsrechner</a>
+      <a href="sujet.html" aria-current="page">Sujet-Vorschau</a>
+    </nav>
+  </header>
+
+  <main class="layout angebot">
+    <aside class="filter" aria-label="Eingaben">
+      <section>
+        <h2>1. Logo</h2>
+        <label class="feld">Logo-Datei (PNG, JPG, SVG) <input id="logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+        <button id="logo-weg" type="button" class="link" hidden>Logo entfernen</button>
+        <p class="sub">Am besten ein Logo mit transparentem oder weißem Hintergrund. Es bleibt nur in diesem Browser.</p>
+      </section>
+
+      <section>
+        <h2>2. Texte</h2>
+        <label class="feld">Firma <input id="firma"></label>
+        <label class="feld">Slogan <input id="slogan"></label>
+        <label class="feld">Telefon <input id="telefon"></label>
+        <label class="feld">Web <input id="web"></label>
+      </section>
+
+      <section>
+        <h2>3. Farben</h2>
+        <div class="zwei">
+          <label class="feld">Hauptfarbe <input id="farbe" type="color"></label>
+          <label class="feld">Akzent (Voll) <input id="akzent" type="color"></label>
+        </div>
+        <label class="inline"><input id="text-auto" type="checkbox" checked> Textfarbe automatisch</label>
+        <label class="feld" id="textfarbe-feld" hidden>Textfarbe <input id="textfarbe" type="color" value="#ffffff"></label>
+      </section>
+
+      <section>
+        <h2>4. Taxi (Teilfolierung)</h2>
+        <label class="feld">Lackfarbe <select id="autofarbe"></select></label>
+        <label class="inline"><input id="panel" type="checkbox" checked> Türen mit Farbfläche</label>
+      </section>
+
+      <button id="zuruecksetzen" type="button" class="link">Alles zurücksetzen</button>
+      <p class="quelle">Verkaufsvorschau, keine Druckvorlage. Die echte Gestaltung und die Maße macht Folienprofis.</p>
+    </aside>
+
+    <section class="results">
+      <div class="vorschau">
+        <figure>
+          <figcaption><b>Teilfolierung</b> <span class="sub">Türen vorne und hinten · ab 499 € pro Taxi und Monat</span></figcaption>
+          <div id="v-teil" class="taxi"></div>
+          <div class="toolbar">
+            <button type="button" data-png="teil" class="primary">Als Bild speichern</button>
+            <button type="button" data-copy="teil">Bild kopieren</button>
+          </div>
+        </figure>
+        <figure>
+          <figcaption><b>Vollfolierung</b> <span class="sub">ganzes Fahrzeug · ab 749 € pro Taxi und Monat</span></figcaption>
+          <div id="v-voll" class="taxi"></div>
+          <div class="toolbar">
+            <button type="button" data-png="voll" class="primary">Als Bild speichern</button>
+            <button type="button" data-copy="voll">Bild kopieren</button>
+          </div>
+        </figure>
+      </div>
+      <p id="meldung" class="status" role="status"></p>
+    </section>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/sujet-core.js"></script>
+  <script src="js/sujet-app.js"></script>
+</body>
+</html>
