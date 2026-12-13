@@ -17,11 +17,21 @@
     "Floridsdorf", "Donaustadt", "Liesing",
   ];
 
-  // Werbeformen von Taxiads (laut taxiads.at)
+  // Werbeformen, die Taxiads derzeit verkauft. Die In-Car-Screens sind
+  // pausiert, bis ihre Software wieder läuft: dann hier wieder aufnehmen.
   const WERBEFORMEN = {
     voll: "Vollfolierung",
     teil: "Teilfolierung",
-    screen: "In-Car-Screens",
+  };
+
+  // Standardpreise pro Taxi und Monat, netto, und das Pilotkunden-Angebot.
+  // Ist das Pilotangebot vergeben oder abgelaufen: pilotAktiv auf false.
+  const ANGEBOT = {
+    preise: { teil: 499, voll: 749 },
+    pilotAktiv: true,
+    pilotRabatt: 20,
+    pilotPlaetze: 5,
+    pilotBis: "31. März 2027",
   };
 
   /*
@@ -41,17 +51,17 @@
       argument: "Autofahrer sehen Autowerbung am liebsten auf der Straße. Ein Taxi mit Ihrem Branding ist rund um die Uhr dort, wo Ihre Kunden unterwegs sind.",
     },
     {
-      id: "gastro", name: "Restaurants & Cafés", fit: 32, werbeform: ["screen", "teil"],
+      id: "gastro", name: "Restaurants & Cafés", fit: 32, werbeform: ["teil", "voll"],
       tags: [["amenity", "restaurant"], ["amenity", "cafe"], ["amenity", "fast_food"]],
-      argument: "Viele Fahrgäste überlegen im Taxi, wo sie essen gehen. Auf dem Screen in der Kopfstütze erreichen Sie sie genau in diesem Moment, 12 bis 25 Minuten pro Fahrt.",
+      argument: "Wer in Wien unterwegs ist, entscheidet oft spontan, wo er isst. Ein Taxi mit Ihrem Lokal fährt mittags und abends genau dort, wo Hunger entsteht: in Ihrem Bezirk und in der Innenstadt.",
     },
     {
-      id: "nachtleben", name: "Bars, Clubs & Nachtleben", fit: 34, werbeform: ["screen", "teil"],
+      id: "nachtleben", name: "Bars, Clubs & Nachtleben", fit: 34, werbeform: ["teil", "voll"],
       tags: [["amenity", "bar"], ["amenity", "pub"], ["amenity", "nightclub"]],
       argument: "Taxis sind abends und nachts das Verkehrsmittel des Nachtlebens. Ihre Werbung erreicht Ausgehpublikum direkt auf dem Weg in die Stadt.",
     },
     {
-      id: "events", name: "Events, Kultur & Freizeit", fit: 33, werbeform: ["voll", "screen"],
+      id: "events", name: "Events, Kultur & Freizeit", fit: 33, werbeform: ["voll", "teil"],
       tags: [["amenity", "theatre"], ["amenity", "cinema"], ["amenity", "events_venue"], ["amenity", "casino"], ["tourism", "museum"], ["leisure", "escape_game"]],
       argument: "Für Veranstaltungen zählt kurzfristige, große Sichtbarkeit. Mehrere folierte Taxis machen Ihr Event in ganz Wien sichtbar, auch für Touristen.",
     },
@@ -61,19 +71,19 @@
       argument: "Ihre Zielgruppe ist jung und mobil. Ein Taxi mit Ihrer Werbung ist sympathisch passend: wer bald selbst fährt, lernt bei Ihnen.",
     },
     {
-      id: "fitness", name: "Fitness & Sport", fit: 28, werbeform: ["teil", "screen"],
+      id: "fitness", name: "Fitness & Sport", fit: 28, werbeform: ["teil", "voll"],
       tags: [["leisure", "fitness_centre"], ["leisure", "sports_centre"], ["sport", "yoga"]],
       argument: "Neue Mitglieder kommen aus der Umgebung. Mit Taxiwerbung im eigenen Bezirk und den Nachbarbezirken sieht man Ihr Studio täglich.",
     },
     {
-      id: "beauty", name: "Beauty, Kosmetik & Friseure", fit: 27, werbeform: ["screen", "teil"],
+      id: "beauty", name: "Beauty, Kosmetik & Friseure", fit: 27, werbeform: ["teil", "voll"],
       tags: [["shop", "beauty"], ["shop", "hairdresser"], ["shop", "cosmetics"], ["shop", "massage"], ["amenity", "spa"]],
-      argument: "Beauty ist ein Bild-Geschäft. Auf den In-Car-Screens zeigen Sie Vorher-Nachher und Angebote einem kaufkräftigen Publikum.",
+      argument: "Beauty ist ein Bild-Geschäft. Ein gut gestaltetes Taxi mit Ihrem Salon und Ihrer Adresse fällt im Grätzl auf und bleibt im Kopf, Tag für Tag.",
     },
     {
-      id: "gesundheit", name: "Zahnärzte & Privatkliniken", fit: 24, werbeform: ["screen"],
+      id: "gesundheit", name: "Zahnärzte & Privatkliniken", fit: 24, werbeform: ["teil"],
       tags: [["amenity", "dentist"], ["amenity", "clinic"], ["healthcare", "dentist"], ["healthcare", "clinic"]],
-      argument: "Privatleistungen brauchen Vertrauen und Bekanntheit. Sachliche Information auf den Screens erreicht Fahrgäste in Ruhe. (Standesrecht für Werbung beachten.)",
+      argument: "Privatleistungen brauchen Vertrauen und Bekanntheit. Eine dezente Teilfolierung mit Name und Leistung macht Ihre Praxis im ganzen Bezirk bekannt. (Standesrecht für Werbung beachten.)",
       hinweis: "Standesrecht beachten",
     },
     {
@@ -82,9 +92,9 @@
       argument: "Bei Notfällen und Aufträgen zählt, wer im Kopf ist. Eine Teilfolierung mit Telefonnummer fährt Ihre Nummer 10.000 km im Monat durch Wien.",
     },
     {
-      id: "beratung", name: "Anwälte, Steuerberater & Versicherungen", fit: 22, werbeform: ["screen"],
+      id: "beratung", name: "Anwälte, Steuerberater & Versicherungen", fit: 22, werbeform: ["teil"],
       tags: [["office", "lawyer"], ["office", "tax_advisor"], ["office", "accountant"], ["office", "insurance"], ["office", "financial_advisor"]],
-      argument: "Im Taxi sitzen viele Geschäftsleute. Auf dem Screen erreichen Sie genau diese Entscheider mit Ihrer Kanzlei oder Beratung.",
+      argument: "Taxis fahren täglich durch Büroviertel, zu Gerichten und Betrieben. Eine seriöse Teilfolierung macht Ihre Kanzlei oder Beratung dort bekannt, wo Ihre Mandanten arbeiten.",
     },
     {
       id: "handel", name: "Handel (Mode, Möbel, Elektronik, Schmuck)", fit: 26, werbeform: ["teil", "voll"],
@@ -92,14 +102,14 @@
       argument: "Neue Filiale, Aktion oder Sale: Taxiwerbung bringt Ihr Geschäft in die Köpfe von Pendlern, Touristen und Einheimischen in ganz Wien.",
     },
     {
-      id: "bildung", name: "Sprach- & Nachhilfeschulen", fit: 25, werbeform: ["screen", "teil"],
+      id: "bildung", name: "Sprach- & Nachhilfeschulen", fit: 25, werbeform: ["teil", "voll"],
       tags: [["amenity", "language_school"], ["amenity", "music_school"], ["amenity", "prep_school"], ["office", "educational_institution"]],
-      argument: "Viele Fahrgäste sind Touristen, Expats und Pendler, genau Ihre Zielgruppe für Kurse. Auf dem Screen haben Sie ihre volle Aufmerksamkeit.",
+      argument: "Expats, Studierende und Eltern sind in ganz Wien unterwegs. Ein Taxi mit Ihrer Schule fährt täglich an Unis, Schulen und Wohngebieten vorbei, genau dort, wo Ihre Kursteilnehmer sind.",
     },
     {
-      id: "reisen", name: "Reisebüros & Tourismus", fit: 24, werbeform: ["screen"],
+      id: "reisen", name: "Reisebüros & Tourismus", fit: 24, werbeform: ["teil", "voll"],
       tags: [["shop", "travel_agency"], ["tourism", "attraction"]],
-      argument: "Touristen und Vielreisende nutzen das Taxi täglich, etwa zum Flughafen. Ihre Angebote laufen auf dem Screen genau dann.",
+      argument: "Taxis fahren täglich zum Flughafen, zu Bahnhöfen und Hotels. Mit Ihrer Werbung auf dem Taxi sehen Vielreisende und Touristen Ihr Angebot genau auf dem Weg in den Urlaub.",
     },
   ];
 
@@ -253,9 +263,11 @@
     const wf = lead.werbeform[0];
     const ort = lead.bezirk ? ` im ${BEZIRKE.indexOf(lead.bezirk) + 1}. Bezirk` : " in Wien";
     const betreff = `Ihre Werbung auf Wiener Taxis: ${lead.name}`;
-    const fakten = wf === "In-Car-Screens"
-      ? "Unsere In-Car-Screens in den Kopfstützen erreichen pro Taxi rund 2.800 bis 3.500 Fahrgäste im Monat, bei 12 bis 25 Minuten Fahrtzeit mit voller Aufmerksamkeit."
-      : `Ein Taxi mit ${wf} fährt über 10.000 km im Monat durch Wien, ist rund um die Uhr unterwegs und kommt auf über 300.000 Sichtkontakte im Monat.`;
+    const fakten = `Ein Taxi mit ${wf} fährt über 10.000 km im Monat durch Wien, ist rund um die Uhr unterwegs und kommt auf über 300.000 Sichtkontakte im Monat.`;
+    const preise = `Die Teilfolierung gibt es ab ${ANGEBOT.preise.teil} € pro Taxi und Monat, die Vollfolierung ab ${ANGEBOT.preise.voll} € (netto).`;
+    const pilot = ANGEBOT.pilotAktiv
+      ? `Für die ersten ${ANGEBOT.pilotPlaetze} Wiener Betriebe, die bis ${ANGEBOT.pilotBis} starten, gibt es im ersten Jahr ${ANGEBOT.pilotRabatt} % Rabatt.`
+      : "";
     const text = [
       "Sehr geehrte Damen und Herren,",
       "",
@@ -265,7 +277,9 @@
       "",
       fakten + " Die Bezirke können Sie gezielt wählen.",
       "",
-      `Für ${lead.name} würde ich ${lead.werbeform.join(" oder ")} vorschlagen. Darf ich Ihnen in einem kurzen Telefonat (10 Minuten) zeigen, wie das aussehen könnte und was es kostet?`,
+      `Für ${lead.name} würde ich ${lead.werbeform.join(" oder ")} vorschlagen. ${preise}${pilot ? " " + pilot : ""}`,
+      "",
+      `Darf ich Ihnen in einem kurzen Telefonat (10 Minuten) zeigen, wie das für Sie aussehen könnte?`,
       "",
       "Mit freundlichen Grüßen",
       a.name,
@@ -292,5 +306,5 @@
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
   }
 
-  return { BEZIRKE, BRANCHEN, WERBEFORMEN, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv };
+  return { BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv };
 });

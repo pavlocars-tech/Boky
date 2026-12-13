@@ -1,7 +1,7 @@
 # Taxiads Kunden-Finder
 
 Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.at) passen
-(Teilfolierung, Vollfolierung, In-Car-Screens), und hilft beim ersten Anschreiben.
+(Teilfolierung und Vollfolierung; die In-Car-Screens sind derzeit pausiert), und hilft beim ersten Anschreiben.
 
 ## Was das Tool macht
 
@@ -12,9 +12,12 @@ Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.
 3. **Score 0 bis 100** pro Firma: wie gut passt die Branche zu Taxiwerbung, sind Kontaktdaten da,
    ist es ein lokaler Betrieb (Chef entscheidet selbst) oder eine Kette, ist abends offen
    (24h-Sichtbarkeit) usw. Mit der Maus über den Score fahren zeigt die Gründe.
-4. **Empfohlene Werbeform** je Branche (z. B. Immobilien → Vollfolierung, Restaurants → In-Car-Screens).
+4. **Empfohlene Werbeform** je Branche (z. B. Immobilien → Vollfolierung, Handwerk → Teilfolierung).
 5. **Fertiges Anschreiben**: Klick auf den Firmennamen öffnet einen persönlichen Text mit den
-   Taxiads-Zahlen (10.000+ km/Monat, 300.000+ Sichtkontakte, 2.800–3.500 Fahrgäste pro Screen).
+   Taxiads-Zahlen (10.000+ km/Monat, 300.000+ Sichtkontakte), den Standardpreisen
+   (Teilfolierung ab 499 €, Vollfolierung ab 749 € pro Taxi und Monat, netto) und dem Pilotkunden-Angebot.
+   Preise und Pilotangebot stehen in `ANGEBOT` in [`js/core.js`](js/core.js); ist das Pilotangebot vergeben,
+   dort `pilotAktiv: false` setzen.
    Kopieren oder direkt als E-Mail öffnen. Absender lässt sich links einstellen.
 6. **Status und Notizen** pro Firma (Neu, Kontaktiert, Interessiert, Kunde, Kein Interesse),
    gespeichert im Browser.
