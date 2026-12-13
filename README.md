@@ -48,7 +48,7 @@ Dritter Bereich: zeigt dem Kunden im Gespräch, wie seine Werbung auf einem Wien
 
 - Logo hochladen (PNG, JPG, SVG), Firma, Slogan, Telefon und Web eintragen, Haupt- und Akzentfarbe wählen.
 - Zeigt **Teilfolierung** (Türen, Taxi schwarz oder weiß) und **Vollfolierung** (ganzes Auto in der Kundenfarbe) untereinander,
-  auf echten Taxi-Fotos (mit Higgsfield erzeugt, liegen in `img/`, eingebettet in `js/taxi-fotos.js`).
+  auf echten Taxi-Fotos einer Mercedes E-Klasse (mit Higgsfield erzeugt, liegen in `img/`, eingebettet in `js/taxi-fotos.js`).
 - **Als Bild speichern** (PNG, 1344 × 752) oder **Bild kopieren**, z. B. für E-Mail oder WhatsApp.
 - Verkaufsvorschau, keine Druckvorlage: die echte Gestaltung macht Folienprofis.
   Die Zeichnung steht in [`js/sujet-core.js`](js/sujet-core.js).

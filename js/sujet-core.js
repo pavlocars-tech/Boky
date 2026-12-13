@@ -15,22 +15,28 @@
   const FOTOS = {
     schwarz: {
       name: "Schwarz",
-      tuer: { x: 448, y: 426, w: 506, h: 128 }, // Fläche über beide Türen, unter den Griffen
+      tuer: { x: 445, y: 425, w: 485, h: 120 }, // Fläche über beide Türen, unter den Griffen
     },
     weiss: {
       name: "Weiß",
-      tuer: { x: 448, y: 410, w: 500, h: 128 },
+      tuer: { x: 445, y: 410, w: 470, h: 120 },
       // Karosserie-Umriss für die Vollfolierung (ohne Scheiben, Räder, Lichter)
-      karosserie: "M50 575 L48 460 L60 425 L95 400 L160 378 L240 360 L330 343 L395 325 L470 285 L560 245 L640 228 L720 218 L800 215 L880 220 L960 230 L985 222 L1012 218 L1015 238 L1060 258 L1150 290 L1250 305 L1262 330 L1275 380 L1283 440 L1285 490 L1280 530 L1255 545 L1150 560 L1150 575 L960 578 L400 580 L190 578 L60 580 Z",
+      karosserie: "M55 555 L52 500 L55 440 L70 410 L90 400 L160 385 L300 370 L420 355 L460 345 L530 290 L600 262 L700 248 L800 243 L880 248 L960 258 L1020 275 L1080 305 L1130 330 L1200 345 L1250 355 L1265 375 L1290 420 L1298 470 L1298 510 L1280 535 L1200 550 L1130 558 L930 565 L360 568 L160 572 L60 562 Z",
       ausschnitte: [
-        // Seitenscheiben und Heckscheibe
-        "M383 368 L400 340 L450 300 L520 262 L600 242 L745 233 L860 237 L960 247 L1045 262 L1130 283 L1185 302 L1100 306 L1020 320 L900 333 L760 350 L620 356 L500 365 L440 375 Z",
+        // Seitenscheiben mit B-Säule
+        "M470 355 L530 305 L600 270 L700 257 L760 255 L860 258 L940 268 L1005 300 L1020 345 L900 346 L760 349 L600 351 L520 356 Z",
         // Scheinwerfer
-        "M60 430 L120 400 L238 372 L205 395 L110 425 L66 442 Z",
+        "M74 420 L110 409 L166 409 L150 426 L100 446 L76 456 Z",
         // Rücklicht
-        "M1148 330 L1252 314 L1252 350 L1240 432 L1236 362 L1160 346 Z",
+        "M1184 381 L1270 377 L1278 411 L1240 413 L1190 396 Z",
+        // Lufteinlass vorne unten
+        "M72 504 L110 504 L114 544 L74 544 Z",
+        // Diffusor hinten unten
+        "M1150 548 L1298 502 L1298 518 L1205 552 Z",
       ],
-      raeder: [[295, 536, 108], [1056, 536, 108]],
+      raeder: [[258, 530, 106], [1030, 530, 106]],
+      // Positionen der Gestaltung bei Vollfolierung
+      voll: { logo: [450, 404, 168, 98], text: [640, 452, 486, 1000], kontakt: [690, 534, 420], vorne: [180, 410, 200], hinten: [1035, 385, 140] },
     },
   };
 
@@ -111,16 +117,18 @@
     s += `<g mask="url(#lack)">`;
     s += `<rect x="0" y="0" width="${B}" height="${H}" fill="${xml(o.farbe)}"/>`;
     s += `<path d="M0 600 L0 520 Q330 470 700 512 T1344 470 L1344 600 Z" fill="${xml(o.akzent)}"/>`;
-    if (mitLogo) s += `<rect x="452" y="404" width="168" height="98" rx="12" fill="#ffffff"/>`;
-    s += logoBild(o.logo, 462, 412, 148, 82);
-    const tx = mitLogo ? 640 : 460;
-    const tw = 1010 - tx;
-    s += text(tx, 446, o.firma, passend(o.firma, tw, 50), tf, 'font-weight="800"');
-    s += text(tx, 482, o.slogan, passend(o.slogan, tw, 24), tf);
+    const v = foto.voll;
+    const [lx, ly, lw, lh] = v.logo;
+    if (mitLogo) s += `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="12" fill="#ffffff"/>`;
+    s += logoBild(o.logo, lx + 10, ly + 8, lw - 20, lh - 16);
+    const tx = mitLogo ? v.text[0] : lx + 10;
+    const tw = v.text[3] - tx;
+    s += text(tx, v.text[1], o.firma, passend(o.firma, tw, 50), tf, 'font-weight="800"');
+    s += text(tx, v.text[2], o.slogan, passend(o.slogan, tw, 24), tf);
     const kontakt = [o.telefon, o.web].filter(Boolean).join("  ·  ");
-    s += text(700, 552, kontakt, passend(kontakt, 420, 22, 0.58), ak, 'font-weight="700" text-anchor="middle"');
-    s += text(225, 422, o.web, passend(o.web, 165, 19, 0.58), tf, 'font-weight="700"');
-    s += text(1080, 420, o.firma, passend(o.firma, 175, 24), tf, 'font-weight="800"');
+    s += text(v.kontakt[0], v.kontakt[1], kontakt, passend(kontakt, v.kontakt[2], 22, 0.58), ak, 'font-weight="700" text-anchor="middle"');
+    s += text(v.vorne[0], v.vorne[1], o.web, passend(o.web, v.vorne[2], 19, 0.58), tf, 'font-weight="700"');
+    s += text(v.hinten[0], v.hinten[1], o.firma, passend(o.firma, v.hinten[2], 20), tf, 'font-weight="800"');
     // Licht und Schatten des weißen Autos über Farbe und Schrift
     if (bild) s += `<image href="${xml(bild)}" x="0" y="0" width="${B}" height="${H}" style="mix-blend-mode:multiply"/>`;
     s += `</g>`;
