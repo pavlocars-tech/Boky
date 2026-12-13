@@ -15,7 +15,7 @@
     el.textContent = el.textContent.replace(/ab \d+ €/, `ab ${C.ANGEBOT.preise[i === 0 ? "teil" : "voll"]} €`);
   });
 
-  Object.entries(S.AUTOFARBEN).forEach(([id, f]) => {
+  Object.entries(S.FOTOS).forEach(([id, f]) => {
     const o = document.createElement("option");
     o.value = id; o.textContent = f.name;
     $("#autofarbe").appendChild(o);
@@ -40,8 +40,8 @@
   }
 
   function render() {
-    $("#v-teil").innerHTML = S.zeichne(Object.assign({}, o, { werbeform: "teil" }));
-    $("#v-voll").innerHTML = S.zeichne(Object.assign({}, o, { werbeform: "voll" }));
+    $("#v-teil").innerHTML = S.zeichne(Object.assign({}, o, { werbeform: "teil" }), window.TAXI_FOTOS);
+    $("#v-voll").innerHTML = S.zeichne(Object.assign({}, o, { werbeform: "voll" }), window.TAXI_FOTOS);
     $("#logo-weg").hidden = !o.logo;
     if (!store.set(KEY, o)) meldung("Hinweis: Das Logo ist zu groß zum Speichern im Browser. Die Vorschau funktioniert trotzdem.");
   }
@@ -65,13 +65,13 @@
 
   // --- Export als PNG --------------------------------------------------
   function alsPng(werbeform) {
-    const svg = S.zeichne(Object.assign({}, o, { werbeform }));
+    const svg = S.zeichne(Object.assign({}, o, { werbeform }), window.TAXI_FOTOS);
     return new Promise((resolve, reject) => {
       const img = new Image();
       const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
       img.onload = () => {
         const c = document.createElement("canvas");
-        c.width = 2000; c.height = 800;
+        c.width = S.BREITE; c.height = S.HOEHE;
         const ctx = c.getContext("2d");
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, c.width, c.height);
