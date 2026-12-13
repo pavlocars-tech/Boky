@@ -1,22 +1,29 @@
 # Event-Akquise Ballsaison 2027
 
-Stand: Sa, 12. Dezember 2026. Ziel: bis Anfang Jänner mindestens 1 Event-Kampagne buchen.
+Stand: So, 13. Dezember 2026. Ziel: bis Anfang Jänner mindestens 1 Event-Kampagne buchen.
 
 **Wichtig:** Termine und Orte stammen aus öffentlichen Ballkalendern. Vor dem Versand auf der
 Website des jeweiligen Balls prüfen. Kontakte (E-Mail, Telefon) stehen meist im Impressum der Ball-Website.
 
 ## Zielliste (Bälle ab 22. Jänner, früher ist mit 3 Wochen Vorlauf nicht machbar)
 
-| # | Ball | Datum | Ort | Veranstalter | Kontakt | Status |
-|---|---|---|---|---|---|---|
-| 1 | Kaffeesiederball | Fr 22.1.2027 | Hofburg | Klub der Wiener Kaffeehausbesitzer | Impressum Ball-Website | Neu |
-| 2 | Ball der Wissenschaften | 23. oder 24.1.2027 (prüfen) | Rathaus | Stadt Wien / Uni-Partner | Impressum Ball-Website | Neu |
-| 3 | Jägerball | 25.1.2027 (prüfen) | Hofburg | Wiener Jägerball-Komitee | Impressum Ball-Website | Neu |
-| 4 | Wiener Mozart Ball | 27.1.2027 | prüfen | prüfen | Impressum Ball-Website | Neu |
-| 5 | TU-Ball | 28.1.2027 | Hofburg | TU Wien | Impressum Ball-Website | Neu |
-| 6 | Wiener Ärzteball | 30.1.2027 | Hofburg | Ärztekammer Wien | Impressum Ball-Website | Neu |
-| 7 | Juristenball | Sa 6.2.2027 | Hofburg | Juristenball-Komitee | Impressum Ball-Website | Neu |
-| 8 | Rudolfina-Redoute | 8.2.2027 (prüfen) | Hofburg | Rudolfina | Impressum Ball-Website | Neu |
+Termine und Orte am 13.12.2026 über öffentliche Quellen geprüft. Die Kontaktseiten der Bälle
+konnte Claude nicht öffnen: E-Mail und Telefon bitte auf der Website unter „Kontakt“ bzw. „Impressum“ holen
+(dauert pro Ball ca. 1 Minute) und hier eintragen.
+
+| # | Ball | Datum | Ort | Veranstalter | Website (Kontakt/Impressum) | E-Mail / Telefon | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | Kaffeesiederball | Fr 22.1.2027 | Hofburg | Klub der Wiener Kaffeehausbesitzer | kaffeesiederball.at | | Neu |
+| 2 | Ball der Wissenschaften | Sa 23.1.2027 | Rathaus | Verein Wien Wissen | wissenschaftsball.at („Kontakt und Medien“) | | Neu |
+| 3 | Jägerball | Mo 25.1.2027 | Hofburg | Verein Grünes Kreuz | verein-grueneskreuz.at | | Neu |
+| 4 | Wiener Mozart Ball (1. Ausgabe) | Mi 27.1.2027 | Palais Auersperg | Wiener Mozart Orchester / Mozart Event Group | wmo.at | | Neu |
+| 5 | TU-Ball | Do 28.1.2027 | Hofburg | HTU / TU Wien | htu.at/en/tuball-en | tu-ball@tuwien.ac.at (Stand 2025, prüfen) | Neu |
+| 6 | Wiener Ärzteball | Sa 30.1.2027 | Hofburg | Ärztekammer für Wien | aerzteball.at/en/contact | | Neu |
+| 7 | Juristenball | Sa 6.2.2027 | Hofburg | Österreichischer Juristenverband | juristenball.at | | Neu |
+| 8 | Rudolfina-Redoute | Mo 8.2.2027 | Hofburg | KÖStV Rudolfina | rudolfina-redoute.at | | Neu |
+
+Tipp: Der Wiener Mozart Ball findet 2027 zum ersten Mal statt. Ein neuer Ball braucht Bekanntheit
+und muss Karten verkaufen: der beste Kandidat. Der Ärzteball war 2026 ausverkauft: eher Sponsor-Thema.
 
 Nicht anschreiben: Opernball und Philharmonikerball (ohnehin ausverkauft, kein Werbebedarf).
 
