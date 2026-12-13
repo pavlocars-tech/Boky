@@ -22,7 +22,7 @@
   });
 
   const TEXTE = ["firma", "slogan", "telefon", "web", "farbe", "akzent", "autofarbe", "textfarbe"];
-  let o = Object.assign({}, S.STANDARD, { akzent: "#141414" }, store.get(KEY, {}));
+  let o = Object.assign({}, S.STANDARD, { akzent: "#1c244b" }, store.get(KEY, {}));
 
   function inFelder() {
     TEXTE.forEach((k) => { $("#" + k).value = o[k] || (k === "textfarbe" ? "#ffffff" : ""); });
@@ -110,7 +110,7 @@
     ausFeldern(); render();
   }));
   $("#zuruecksetzen").addEventListener("click", () => {
-    o = Object.assign({}, S.STANDARD, { akzent: "#141414" });
+    o = Object.assign({}, S.STANDARD, { akzent: "#1c244b" });
     $("#logo").value = "";
     inFelder(); render();
   });

@@ -132,7 +132,7 @@
     const a = absender;
     $("#papier").innerHTML = `
       <div class="p-kopf">
-        <div><span class="logo">TAXI<b>ADS</b></span><div class="sub">${esc(a.firma)}</div></div>
+        <div><img src="img/taxiads-logo.png" alt="Taxi Ads"><div class="sub">${esc(a.firma)}</div></div>
         <div class="p-meta">
           <div><b>Angebot ${esc(nummer)}</b></div>
           <div>Datum: ${esc(datum(iso(new Date())))}</div>
