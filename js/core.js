@@ -307,7 +307,7 @@
     if (dream) kopf.push("Dream 100", "Kontakte", "Nächster Kontakt", "Nächster Schritt");
     const rows = leads.map((l) => {
       const s = (status && status[l.id]) || {};
-      const zeile = [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", "https://www.openstreetmap.org/" + l.id, s.mitarbeiter || ""];
+      const zeile = [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", (/^(node|way|relation)\//.test(l.id) ? "https://www.openstreetmap.org/" + l.id : ""), s.mitarbeiter || ""];
       return dream ? zeile.concat(csvZeileDream(l, dream, status, heute)) : zeile;
     });
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
@@ -497,7 +497,134 @@
     return out;
   }
 
+  /* --- Mail-Abgleich ----------------------------------------------------
+     Eine JSON-Datei (nicht im Repository, sie enthält Kundendaten) sagt,
+     wen das Büro schon angeschrieben hat und wer schon Kunde ist:
+     { stand, postfach, kontakte: [{ email, firma, kategorie, datum,
+       status: "offen"|"auto"|"geantwortet"|"unzustellbar", antwortDatum,
+       ergebnis: "interessiert"|"kein Interesse"|"", notiz }],
+       kunden: [{ name, namen: [], emails: [], domains: [], taxis, seit }] } */
+  const FREEMAIL = ["gmail.com", "googlemail.com", "gmx.at", "gmx.net", "gmx.de", "chello.at", "aon.at", "a1.net",
+    "yahoo.com", "yahoo.de", "hotmail.com", "outlook.com", "live.com", "live.at", "icloud.com", "me.com", "web.de", "t-online.de", "kabsi.at", "utanet.at"];
+  const MAILSTATUS_TEXT = { offen: "Antwort steht aus", auto: "Antwort steht aus (Auto-Antwort)", geantwortet: "hat geantwortet", unzustellbar: "Mail kam zurück" };
+
+  const kleinMail = (e) => String(e || "").trim().toLowerCase();
+  function domainVon(x) {
+    let s = String(x || "").trim().toLowerCase();
+    if (!s) return "";
+    if (s.includes("@") && !s.includes("/")) s = s.split("@").pop();
+    s = s.replace(/^[a-z]+:\/\//, "").split(/[\/?#:]/)[0].replace(/^www\./, "");
+    return s;
+  }
+  function firmenName(n) {
+    return String(n || "").toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/\b(gmbh|gesmbh|gesellschaft m\.?b\.?h\.?|e\.u\.|eu|kg|og|ag|co|wien|vienna)\b/g, " ")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  const wortDrin = (text, wort) => wort && new RegExp(`(^| )${wort.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`).test(text);
+
+  /* Baut aus der JSON-Datei Nachschlagetabellen. */
+  function mailIndex(daten) {
+    const idx = { mail: {}, domain: {}, name: {}, kunden: [], kontakte: [], stand: "", postfach: "" };
+    if (!daten) return idx;
+    idx.stand = daten.stand || "";
+    idx.postfach = daten.postfach || "";
+    (daten.kontakte || []).forEach((k) => {
+      if (!k || !k.email) return;
+      const e = Object.assign({}, k, { email: kleinMail(k.email) });
+      idx.kontakte.push(e);
+      idx.mail[e.email] = e;
+      const d = domainVon(e.email);
+      if (d && !FREEMAIL.includes(d) && !idx.domain[d]) idx.domain[d] = e;
+      (e.domains || []).forEach((x) => { const dd = domainVon(x); if (dd && !FREEMAIL.includes(dd)) idx.domain[dd] = e; });
+      const n = firmenName(e.firma);
+      if (n.length >= 5 && !idx.name[n]) idx.name[n] = e;
+    });
+    (daten.kunden || []).forEach((k) => {
+      if (!k) return;
+      idx.kunden.push({
+        name: k.name || "",
+        taxis: k.taxis || 0,
+        seit: k.seit || "",
+        emails: (k.emails || (k.email ? [k.email] : [])).map(kleinMail),
+        domains: (k.domains || []).map(domainVon).filter((d) => d && !FREEMAIL.includes(d)),
+        namen: (k.namen || (k.name ? [k.name] : [])).map(firmenName).filter(Boolean),
+      });
+    });
+    return idx;
+  }
+
+  /* Was weiß das Postfach über diesen Lead? { kunde, kontakt } (beides oder null). */
+  function mailInfo(lead, idx) {
+    const leer = { kunde: null, kontakt: null };
+    if (!lead || !idx) return leer;
+    const email = kleinMail(lead.email);
+    const domains = [domainVon(lead.email), domainVon(lead.website)].filter((d) => d && !FREEMAIL.includes(d));
+    const name = firmenName(lead.name);
+    const kunde = idx.kunden.find((k) =>
+      (email && k.emails.includes(email)) ||
+      domains.some((d) => k.domains.includes(d)) ||
+      k.namen.some((n) => wortDrin(name, n))) || null;
+    const kontakt = (email && idx.mail[email]) || domains.map((d) => idx.domain[d]).find(Boolean) || (name && idx.name[name]) || null;
+    return { kunde, kontakt };
+  }
+
+  /* Status aus dem Postfach, falls im Kunden-Finder noch keiner gesetzt ist. */
+  function statusAusMail(info) {
+    if (!info) return "";
+    if (info.kunde) return "Kunde";
+    const k = info.kontakt;
+    if (!k) return "";
+    if (k.status === "geantwortet") return /kein/i.test(k.ergebnis || "") ? "Kein Interesse" : "Interessiert";
+    return "Kontaktiert";
+  }
+
+  /* Kurzer Text für die Tabelle, z. B. „angeschrieben 9.12. · Antwort steht aus“. */
+  function mailText(k) {
+    if (!k) return "";
+    const tag = (iso) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.` : "";
+    if (k.status === "geantwortet") return `angeschrieben ${tag(k.datum)} · hat geantwortet ${tag(k.antwortDatum)}`.trim();
+    return `angeschrieben ${tag(k.datum)} · ${MAILSTATUS_TEXT[k.status] || MAILSTATUS_TEXT.offen}`;
+  }
+
+  /* Kontakte aus dem Postfach als Zeilen für die Tabelle (auch Firmen, die die Suche nicht kennt). */
+  function mailLeads(idx) {
+    return (idx ? idx.kontakte : []).map((k) => ({
+      id: "mail:" + k.email,
+      name: k.firma || k.email,
+      brancheId: "",
+      branche: k.kategorie || "",
+      bezirk: "",
+      adresse: "",
+      telefon: k.telefon || "",
+      email: k.email,
+      website: k.website || "",
+      kette: false,
+      werbeform: ["Teilfolierung", "Vollfolierung"],
+      hinweis: "",
+      score: null,
+      gruende: [mailText(k)],
+    })).concat((idx ? idx.kunden : []).map((k) => ({
+      id: "kunde:" + firmenName(k.name).replace(/ /g, "-"),
+      name: k.name,
+      brancheId: "",
+      branche: "Kunde",
+      bezirk: "",
+      adresse: "",
+      telefon: "",
+      email: k.emails[0] || "",
+      website: k.domains[0] ? "https://" + k.domains[0] : "",
+      kette: false,
+      werbeform: [],
+      hinweis: k.taxis ? `${k.taxis} Taxis` : "",
+      score: null,
+      gruende: ["Bestehender Kunde"],
+    })));
+  }
+
   return {
+    FREEMAIL, MAILSTATUS_TEXT, domainVon, firmenName, mailIndex, mailInfo, statusAusMail, mailText, mailLeads,
     STATUSWERTE, mitarbeiterMappe, aufteilen,
     BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv,
     DREAM_MAX, KONTAKTPLAN, PAUSEN, plusTage, arbeitstag, dreamEintrag, naechsterSchritt, kontaktErfassen, dreamUebersicht,

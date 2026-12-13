@@ -1,0 +1,3 @@
+# Kundendaten aus dem Postfach nie ins (öffentliche) Repository
+taxiads-postfach*.json
+*postfach*.json

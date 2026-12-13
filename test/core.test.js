@@ -144,3 +144,40 @@ test("Mitarbeiter-Liste als Excel und Aufteilen", () => {
   assert.strictEqual(X.spalte(0), "A");
   assert.strictEqual(X.spalte(26), "AA");
 });
+
+test("Postfach-Abgleich: angeschrieben, Antwort, Kunde", () => {
+  const daten = {
+    stand: "2026-12-13", postfach: "office@example.at",
+    kontakte: [
+      { email: "office@kugel.at", firma: "Kugelhalle", datum: "2026-12-09", status: "offen" },
+      { email: "Office@Fahrschule-X.at", firma: "Fahrschule X", datum: "2026-12-09", status: "geantwortet", antwortDatum: "2026-12-09", ergebnis: "kein Interesse" },
+      { email: "info@design.at", firma: "Designmarkt", datum: "2026-12-10", status: "geantwortet", antwortDatum: "2026-12-12", ergebnis: "interessiert" },
+      { email: "max@gmail.com", firma: "Max Bar", datum: "2026-12-10", status: "unzustellbar" },
+    ],
+    kunden: [{ name: "Maxim", namen: ["Maxim"], emails: ["verwaltung@maxim-wien.com"], domains: ["maxim-wien.com"], taxis: 5 }],
+  };
+  const idx = C.mailIndex(daten);
+  const info = (l) => C.mailInfo(Object.assign({ name: "", email: "", website: "" }, l), idx);
+  // gleiche Domain über die Website
+  assert.equal(info({ name: "Kugel", website: "https://www.kugel.at/" }).kontakt.firma, "Kugelhalle");
+  assert.equal(C.statusAusMail(info({ website: "kugel.at" })), "Kontaktiert");
+  // Groß-/Kleinschreibung egal
+  assert.equal(C.statusAusMail(info({ email: "office@fahrschule-x.at" })), "Kein Interesse");
+  assert.equal(C.statusAusMail(info({ email: "kontakt@design.at" })), "Interessiert");
+  // Freemail: nur die genaue Adresse zählt, nicht die Domain
+  assert.equal(info({ email: "jemand@gmail.com" }).kontakt, null);
+  assert.equal(info({ email: "max@gmail.com" }).kontakt.status, "unzustellbar");
+  // Kunden über Name oder Domain
+  assert.equal(C.statusAusMail(info({ name: "Club Maxim" })), "Kunde");
+  assert.equal(C.statusAusMail(info({ website: "http://maxim-wien.com" })), "Kunde");
+  assert.equal(info({ name: "Maximilian Bäckerei" }).kunde, null);
+  assert.equal(C.statusAusMail(info({ name: "Irgendwer" })), "");
+  // Texte und Zeilen für den Reiter
+  assert.equal(C.mailText(idx.mail["office@kugel.at"]), "angeschrieben 9.12. · Antwort steht aus");
+  assert.equal(C.mailText(idx.mail["info@design.at"]), "angeschrieben 10.12. · hat geantwortet 12.12.");
+  const zeilen = C.mailLeads(idx);
+  assert.equal(zeilen.length, 5);
+  assert.equal(zeilen[4].id, "kunde:maxim");
+  assert.equal(C.statusAusMail(C.mailInfo(zeilen[4], idx)), "Kunde");
+  assert.equal(C.mailIndex(null).kontakte.length, 0);
+});

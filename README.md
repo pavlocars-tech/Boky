@@ -37,6 +37,17 @@ Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.
    bei Kunden nach 3 Monaten ein Anruf mit Frage nach Empfehlungen. Kontaktplan und Pausen stehen
    in `KONTAKTPLAN` und `PAUSEN` in [`js/core.js`](js/core.js). Auch diese Liste bleibt nur in diesem Browser gespeichert,
    daher regelmäßig als CSV sichern.
+10. **Postfach-Abgleich**: Über „✉ Postfach-Abgleich laden“ (oben rechts über der Tabelle) eine JSON-Datei
+   laden, die sagt, wen das Büro schon angeschrieben hat und wer schon Kunde ist. Jede Firma zeigt dann
+   „✉ angeschrieben 9.12. · Antwort steht aus“, „↩ hat geantwortet“, „⚠ Mail kam zurück“ oder „★ schon Kunde“,
+   mit einem Link zur Mail im Postfach. Der Status wird daraus vorbelegt (Kontaktiert, Interessiert,
+   Kein Interesse, Kunde), ein selbst gesetzter Status hat Vorrang. Der Reiter „✉ Postfach“ listet alle
+   angeschriebenen Firmen, auch die, die die Suche nicht findet (z. B. Messeveranstalter). Zugeordnet wird
+   über die genaue E-Mail-Adresse, dieselbe Domain (bei Website oder Mail, nicht bei gmail, gmx, aon …)
+   oder, bei Kunden, über den Namen. **Die Datei enthält Kundendaten und gehört nicht ins Repository**
+   (siehe `.gitignore`); sie bleibt nur im Browser. Aufbau:
+   `{ stand, postfach, kontakte: [{ email, firma, kategorie, datum, status: offen|auto|geantwortet|unzustellbar,
+   antwortDatum, ergebnis, notiz, domains }], kunden: [{ name, namen, emails, domains, taxis }] }`.
 
 ## Starten
 

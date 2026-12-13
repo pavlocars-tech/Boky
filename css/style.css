@@ -136,3 +136,13 @@ dialog { border: 0; border-radius: 12px; padding: 0; width: min(720px, 94vw); bo
 .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dlg label.inline { display: flex; gap: 6px; align-items: center; color: var(--schwarz); font-size: 14px; }
 .zugeteilt { font-size: 12px; color: var(--blau-text); margin-top: 3px; white-space: nowrap; }
+/* Postfach-Abgleich */
+.ansicht { flex-wrap: wrap; align-items: center; }
+.tab-rechts { margin-left: auto; display: flex; gap: 4px; }
+.tab-knopf { border-radius: 18px; padding: 6px 12px; font-size: 13px; }
+.mailinfo { font-size: 12px; margin-top: 4px; padding: 2px 8px; border-radius: 10px; display: inline-block; background: #f1f1f1; color: #444; }
+.mailinfo a { color: inherit; text-decoration: underline; margin-left: 4px; }
+.mailinfo.st-offen, .mailinfo.st-auto { background: #fff4d6; color: #7a5a00; }
+.mailinfo.st-geantwortet { background: #e3f6ea; color: #1f6b3d; font-weight: 600; }
+.mailinfo.st-unzustellbar { background: #fde4e4; color: #a12626; }
+.mailinfo.kunde { background: var(--blau); color: #fff; font-weight: 700; margin-right: 4px; }

@@ -20,6 +20,11 @@
   let leads = [];
   let statusMap = store.get("taxiads.status", {});
   let dreamMap = store.get("taxiads.dream", {});
+  // Mail-Abgleich: wer wurde aus dem Büro-Postfach angeschrieben, wer ist schon Kunde.
+  // Die Daten kommen aus einer JSON-Datei, die man selbst lädt (nie im Repository).
+  let mailDaten = store.get("taxiads.mails", null);
+  let mailIdx = C.mailIndex(mailDaten);
+  let infoCache = new Map();
   let ansicht = "suche";
   let sortKey = "score";
   let sortDir = -1;
@@ -30,7 +35,12 @@
   const pad = (n) => String(n).padStart(2, "0");
   const heute = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const datumDe = (iso) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.${iso.slice(0, 4)}` : "";
-  const statusVon = (id) => (statusMap[id] || {}).status || "Neu";
+  function infoVon(id, lead) {
+    if (!infoCache.has(id)) infoCache.set(id, C.mailInfo(lead || findeLead(id), mailIdx));
+    return infoCache.get(id);
+  }
+  // Selbst gesetzter Status hat Vorrang, sonst zählt, was das Postfach weiß.
+  const statusVon = (id, lead) => (statusMap[id] || {}).status || C.statusAusMail(infoVon(id, lead)) || "Neu";
   const schrittVon = (id) => dreamMap[id] ? C.naechsterSchritt(dreamMap[id], statusVon(id), heute()) : null;
   function speichereDream() { store.set("taxiads.dream", dreamMap); }
 
@@ -131,6 +141,7 @@
         if (!ok) fehler.push(bezirke[i]);
         balken.style.width = `${Math.round(((i + 1) / bezirke.length) * 100)}%`;
         leads = C.parseErgebnisse({ elements: elemente }, bezirke);
+        postfachCache = null;
         render();
       }
       st.textContent = `${leads.length} Firmen gefunden.`;
@@ -152,20 +163,29 @@
     const s = $("#filter-status").value;
     const nurKontakt = $("#filter-kontakt").checked;
     const ohneKetten = $("#filter-ketten").checked;
-    const basis = ansicht === "dream" ? Object.values(dreamMap).map((e) => e.lead) : leads;
+    const m = $("#filter-mail").value;
+    const basis = ansicht === "dream" ? Object.values(dreamMap).map((e) => e.lead) : ansicht === "mail" ? postfachLeads() : leads;
     return basis.filter((l) => {
       if (nurKontakt && !l.telefon && !l.email) return false;
       if (ohneKetten && l.kette) return false;
-      if (s && ((statusMap[l.id] || {}).status || "Neu") !== s) return false;
+      if (s && statusVon(l.id, l) !== s) return false;
+      if (m) {
+        const k = infoVon(l.id, l).kontakt;
+        if (m === "nie" ? k : !k || (m === "offen" ? !["offen", "auto"].includes(k.status) : k.status !== m)) return false;
+      }
       if (q && !(l.name + " " + l.adresse + " " + l.branche + " " + l.bezirk).toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => {
+      if (sortKey === "mail") {
+        const r = (l) => { const i = infoVon(l.id, l); return i.kunde ? "0" : !i.kontakt ? "9" : ({ geantwortet: "1", offen: "2", auto: "3", unzustellbar: "4" }[i.kontakt.status] || "5") + i.kontakt.datum; };
+        return r(a).localeCompare(r(b)) * sortDir || a.name.localeCompare(b.name, "de");
+      }
       if (sortKey === "faellig") {
         const fa = (schrittVon(a.id) || {}).faellig || "9999", fb = (schrittVon(b.id) || {}).faellig || "9999";
         return fa.localeCompare(fb) * sortDir || b.score - a.score;
       }
       const va = a[sortKey], vb = b[sortKey];
-      if (typeof va === "number") return (va - vb) * sortDir;
+      if (typeof va === "number" || typeof vb === "number") return ((va || 0) - (vb || 0)) * sortDir;
       return String(va).localeCompare(String(vb), "de") * sortDir;
     });
   }
@@ -178,6 +198,13 @@
     $("#ansicht-dream").innerHTML = `⭐ Dream 100 (${u.anzahl})${offen ? `<span class="zahl" title="heute fällig oder überfällig">${offen}</span>` : ""}`;
     $("#ansicht-suche").classList.toggle("aktiv", ansicht === "suche");
     $("#ansicht-dream").classList.toggle("aktiv", ansicht === "dream");
+    const nMail = mailIdx.kontakte.length + mailIdx.kunden.length;
+    $("#ansicht-mail").hidden = !nMail;
+    $("#ansicht-mail").textContent = `✉ Postfach (${nMail})`;
+    $("#ansicht-mail").classList.toggle("aktiv", ansicht === "mail");
+    $("#mail-filter-box").hidden = !nMail;
+    $("#mail-entfernen").hidden = !mailDaten;
+    $("#mail-laden").textContent = mailDaten ? `✉ Postfach-Abgleich (Stand ${datumDe(mailIdx.stand) || "?"})` : "✉ Postfach-Abgleich laden";
     return u;
   }
 
@@ -185,7 +212,7 @@
     const u = renderTabs();
     const liste = sichtbar();
     const tbody = $("#tabelle tbody");
-    const gesamt = ansicht === "dream" ? u.anzahl : leads.length;
+    const gesamt = ansicht === "dream" ? u.anzahl : ansicht === "mail" ? postfachLeads().length : leads.length;
     $("#leer").hidden = gesamt > 0;
     $("#tabelle").hidden = gesamt === 0;
     $("#export").disabled = !gesamt;
@@ -197,7 +224,11 @@
         : (leads.length === 0 && $("#leer").dataset.gesucht ? "<p>Keine passenden Firmen gefunden. Probier mehr Branchen oder Bezirke.</p>" : $("#leer").dataset.start);
     }
     const hoch = liste.filter((l) => l.score >= 75).length;
-    if (ansicht === "dream" && gesamt) {
+    if (ansicht === "mail" && gesamt) {
+      const ks = mailIdx.kontakte;
+      const z = (f) => ks.filter(f).length;
+      $("#summary").innerHTML = `<b>${ks.length}</b> Firmen aus ${esc(mailIdx.postfach || "dem Postfach")} angeschrieben (Stand ${esc(datumDe(mailIdx.stand))}): <b>${z((k) => k.status === "geantwortet")}</b> haben geantwortet, bei <b>${z((k) => k.status === "offen" || k.status === "auto")}</b> steht die Antwort aus, <b class="${z((k) => k.status === "unzustellbar") ? "rot" : ""}">${z((k) => k.status === "unzustellbar")}</b> Mails kamen zurück. Dazu <b>${mailIdx.kunden.length}</b> bestehende Kunden.`;
+    } else if (ansicht === "dream" && gesamt) {
       $("#summary").innerHTML = `<b>${u.anzahl}</b> von ${C.DREAM_MAX} Wunschkunden. Heute fällig: <b>${u.faellig}</b>, überfällig: <b class="${u.ueberfaellig ? "rot" : ""}">${u.ueberfaellig}</b>. Nach dem Kontakt auf „✓ erledigt“ klicken, dann erscheint der nächste Schritt.`;
     } else if (gesamt) {
       $("#summary").innerHTML = `<b>${liste.length}</b> von ${leads.length} Firmen angezeigt, davon <b>${hoch}</b> mit hohem Score (75+). Klick auf eine Firma für das fertige Anschreiben, auf ☆ für die Dream-100-Liste.`;
@@ -206,7 +237,11 @@
     const MAX = 500;
     if (liste.length > MAX) $("#summary").innerHTML += ` Die Tabelle zeigt die besten ${MAX}, der CSV-Export enthält alle.`;
     tbody.innerHTML = liste.slice(0, MAX).map((l) => {
-      const st = statusVon(l.id);
+      const st = statusVon(l.id, l);
+      const info = infoVon(l.id, l);
+      const mk = info.kontakt;
+      const mailZeile = (info.kunde ? `<div class="mailinfo kunde" title="${esc(info.kunde.taxis ? info.kunde.taxis + " Taxis" : "")}">★ schon Kunde</div>` : "")
+        + (mk ? `<div class="mailinfo st-${esc(mk.status)}" title="${esc([mk.email, mk.notiz].filter(Boolean).join("\n"))}">${mk.status === "geantwortet" ? "↩" : mk.status === "unzustellbar" ? "⚠" : "✉"} ${esc(C.mailText(mk))}${mk.ergebnis ? ` · ${esc(mk.ergebnis)}` : ""} <a href="https://mail.google.com/mail/?authuser=${encodeURIComponent(mailIdx.postfach || "")}#search/${encodeURIComponent("to:" + mk.email + " OR from:" + mk.email)}" target="_blank" rel="noopener" title="Im Postfach öffnen">öffnen</a></div>` : "");
       const imDream = Boolean(dreamMap[l.id]);
       const sch = schrittVon(l.id);
       const faellig = !imDream ? "" : !sch ? '<span class="sub">kein weiterer Kontakt</span>'
@@ -220,8 +255,8 @@
       ].join("") || '<span class="sub">keine Kontaktdaten</span>';
       return `<tr data-id="${esc(l.id)}">
         <td><button type="button" class="stern ${imDream ? "an" : ""}" data-stern="${esc(l.id)}" title="${imDream ? "Aus der Dream-100-Liste nehmen" : "In die Dream-100-Liste aufnehmen"}">${imDream ? "★" : "☆"}</button></td>
-        <td><span class="score ${scoreKlasse(l.score)}" title="${esc(l.gruende.join("\n"))}">${l.score}</span></td>
-        <td><a href="#" class="firma" data-open="${esc(l.id)}">${esc(l.name)}</a>${l.kette ? ' <span class="tag kette">Kette</span>' : ""}<div class="sub">${esc(l.adresse)}</div></td>
+        <td>${l.score == null ? '<span class="sub">–</span>' : `<span class="score ${scoreKlasse(l.score)}" title="${esc(l.gruende.join("\n"))}">${l.score}</span>`}</td>
+        <td><a href="#" class="firma" data-open="${esc(l.id)}">${esc(l.name)}</a>${l.kette ? ' <span class="tag kette">Kette</span>' : ""}<div class="sub">${esc(l.adresse)}</div>${mailZeile}</td>
         <td>${esc(l.branche)}</td>
         <td>${esc(l.bezirk || "–")}</td>
         <td class="kontakt">${kontakt}</td>
@@ -264,7 +299,7 @@
 
   // --- Interaktion -----------------------------------------------------
   function findeLead(id) {
-    return leads.find((x) => x.id === id) || (dreamMap[id] && dreamMap[id].lead);
+    return leads.find((x) => x.id === id) || (dreamMap[id] && dreamMap[id].lead) || postfachLeads().find((x) => x.id === id);
   }
 
   function dreamUmschalten(id) {
@@ -287,7 +322,7 @@
     if (!e || !sch) return;
     dreamMap[id] = C.kontaktErfassen(e, heute(), sch.art);
     speichereDream();
-    if (statusVon(id) === "Neu") {
+    if (!(statusMap[id] || {}).status && ["Neu", "Kontaktiert"].includes(statusVon(id))) {
       statusMap[id] = Object.assign({}, statusMap[id], { status: "Kontaktiert", datum: heute() });
       store.set("taxiads.status", statusMap);
     }
@@ -304,11 +339,12 @@
   function wechsle(neu) {
     if (ansicht === neu) return;
     ansicht = neu;
-    if (neu === "dream") { sortKey = "faellig"; sortDir = 1; } else { sortKey = "score"; sortDir = -1; }
+    if (neu === "dream") { sortKey = "faellig"; sortDir = 1; } else if (neu === "mail") { sortKey = "mail"; sortDir = 1; } else { sortKey = "score"; sortDir = -1; }
     render();
   }
   $("#ansicht-suche").addEventListener("click", () => wechsle("suche"));
   $("#ansicht-dream").addEventListener("click", () => wechsle("dream"));
+  $("#ansicht-mail").addEventListener("click", () => wechsle("mail"));
   $("#tabelle tbody").addEventListener("change", (e) => {
     const sel = e.target.closest("[data-status]");
     if (!sel) return;
@@ -323,7 +359,7 @@
     sortKey = k;
     render();
   }));
-  ["#filter-text", "#filter-status", "#filter-kontakt", "#filter-ketten"].forEach((s) => $(s).addEventListener("input", render));
+  ["#filter-text", "#filter-status", "#filter-mail", "#filter-kontakt", "#filter-ketten"].forEach((s) => $(s).addEventListener("input", render));
 
   function oeffne(id) {
     const l = findeLead(id);
@@ -331,7 +367,7 @@
     aktiv = l;
     renderDlgDream();
     const { betreff, text } = C.anschreiben(l, absender);
-    $("#dlg-titel").textContent = `${l.name} · Score ${l.score}`;
+    $("#dlg-titel").textContent = l.score == null ? l.name : `${l.name} · Score ${l.score}`;
     $("#dlg-gruende").innerHTML = l.gruende.map(esc).join(" · ");
     $("#dlg-betreff").value = betreff;
     $("#dlg-text").value = text;
@@ -388,7 +424,7 @@
   });
 
   $("#export").addEventListener("click", () => {
-    const blob = new Blob([C.toCsv(sichtbar(), statusMap, dreamMap, heute())], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([C.toCsv(sichtbar(), statusFuerExport(sichtbar()), dreamMap, heute())], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `taxiads-${ansicht === "dream" ? "dream100" : "kunden"}-${heute()}.csv`;
@@ -403,8 +439,8 @@
       .filter((n, i, arr) => arr.indexOf(n) === i);
   }
   function exportAuswahl() {
-    let liste = sichtbar().slice().sort((a, b) => b.score - a.score);
-    if ($("#exp-offen").checked) liste = liste.filter((l) => !["Kunde", "Kein Interesse"].includes(statusVon(l.id)));
+    let liste = sichtbar().slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+    if ($("#exp-offen").checked) liste = liste.filter((l) => !["Kunde", "Kein Interesse"].includes(statusVon(l.id, l)));
     if ($("#exp-kontakt").checked) liste = liste.filter((l) => l.telefon || l.email);
     if ($("#exp-frei").checked) liste = liste.filter((l) => !(statusMap[l.id] || {}).mitarbeiter);
     const namen = exportNamen();
@@ -441,7 +477,7 @@
     const pakete = exportAuswahl().filter((p) => p.leads.length);
     const tag = heute();
     pakete.forEach((p, i) => {
-      const mappe = C.mitarbeiterMappe(p.leads, statusMap, { mitarbeiter: p.name, heute: tag, bis: $("#exp-bis").value, absender });
+      const mappe = C.mitarbeiterMappe(p.leads, statusFuerExport(p.leads), { mitarbeiter: p.name, heute: tag, bis: $("#exp-bis").value, absender });
       const datei = `Taxiads-Anrufliste${p.name ? "-" + p.name.replace(/[^\wÄÖÜäöüß-]+/g, "_") : ""}-${tag}.xlsx`;
       // mehrere Dateien leicht versetzt, sonst blockt der Browser manche Downloads
       setTimeout(() => herunterladen(TaxiadsXlsx.build(mappe), datei), i * 600);
@@ -451,6 +487,63 @@
     });
     store.set("taxiads.status", statusMap);
     $("#dlg-export").close();
+    render();
+  });
+
+  // --- Postfach-Abgleich ----------------------------------------------
+  // Zeilen für den Reiter „Postfach“: gefundene Firmen aus der Suche, sonst
+  // ein Eintrag nur mit den Daten aus dem Postfach (z. B. Messeveranstalter).
+  let postfachCache = null;
+  function postfachLeads() {
+    if (postfachCache) return postfachCache;
+    const roh = C.mailLeads(mailIdx);
+    postfachCache = roh.map((p) => {
+      const info = C.mailInfo(p, mailIdx);
+      const treffer = leads.find((l) => {
+        const i = infoVon(l.id, l);
+        return p.id.startsWith("kunde:") ? i.kunde && i.kunde === info.kunde : i.kontakt && i.kontakt === info.kontakt;
+      });
+      return treffer || p;
+    }).filter((l, i, arr) => arr.indexOf(l) === i);
+    return postfachCache;
+  }
+  function mailNeu(daten) {
+    mailDaten = daten;
+    mailIdx = C.mailIndex(daten);
+    infoCache = new Map();
+    postfachCache = null;
+  }
+  function statusFuerExport(liste) {
+    const out = {};
+    liste.forEach((l) => {
+      const s = statusMap[l.id] || {};
+      const info = infoVon(l.id, l);
+      const mail = [info.kunde ? "schon Kunde" : "", info.kontakt ? C.mailText(info.kontakt) + (info.kontakt.ergebnis ? " (" + info.kontakt.ergebnis + ")" : "") : ""].filter(Boolean).join(", ");
+      out[l.id] = Object.assign({}, s, { status: statusVon(l.id, l), notiz: [mail, s.notiz].filter(Boolean).join(" · ") });
+    });
+    return out;
+  }
+  $("#mail-laden").addEventListener("click", () => $("#mail-datei").click());
+  $("#mail-datei").addEventListener("change", async () => {
+    const f = $("#mail-datei").files[0];
+    $("#mail-datei").value = "";
+    if (!f) return;
+    try {
+      const daten = JSON.parse(await f.text());
+      if (!daten || !Array.isArray(daten.kontakte)) throw new Error("In der Datei fehlt die Liste „kontakte“.");
+      mailNeu(daten);
+      store.set("taxiads.mails", daten);
+      wechsle("mail");
+      render();
+    } catch (e) {
+      alert("Die Datei konnte nicht gelesen werden: " + e.message);
+    }
+  });
+  $("#mail-entfernen").addEventListener("click", () => {
+    if (!confirm("Postfach-Abgleich aus diesem Browser entfernen? Selbst gesetzte Status bleiben erhalten.")) return;
+    mailNeu(null);
+    try { localStorage.removeItem("taxiads.mails"); } catch (e) { /* egal */ }
+    if (ansicht === "mail") ansicht = "suche";
     render();
   });
 

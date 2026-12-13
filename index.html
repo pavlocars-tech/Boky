@@ -46,13 +46,19 @@
         <label>E-Mail <input id="abs-email"></label>
         <label>Web <input id="abs-web"></label>
       </details>
-      <p class="quelle">Daten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, abgefragt über die Overpass API. Karte: basemap.at. Status, Notizen und die Dream-100-Liste bleiben nur in diesem Browser gespeichert.</p>
+      <p class="quelle">Daten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, abgefragt über die Overpass API. Karte: basemap.at. Status, Notizen, die Dream-100-Liste und der Postfach-Abgleich bleiben nur in diesem Browser gespeichert.</p>
     </aside>
 
     <section class="results">
       <div class="ansicht" role="tablist">
         <button type="button" id="ansicht-suche" class="tab aktiv" role="tab">Suchergebnisse</button>
         <button type="button" id="ansicht-dream" class="tab" role="tab">⭐ Dream 100</button>
+        <button type="button" id="ansicht-mail" class="tab" role="tab" hidden>✉ Postfach</button>
+        <span class="tab-rechts">
+          <button type="button" id="mail-laden" class="tab-knopf" title="JSON-Datei mit den angeschriebenen Firmen und den Kunden laden. Sie bleibt nur in diesem Browser.">✉ Postfach-Abgleich laden</button>
+          <button type="button" id="mail-entfernen" class="tab-knopf" title="Abgleich aus diesem Browser entfernen" hidden>✕</button>
+          <input type="file" id="mail-datei" accept=".json,application/json" hidden>
+        </span>
       </div>
       <div class="toolbar">
         <input id="filter-text" type="search" placeholder="In Ergebnissen suchen (Name, Adresse…)">
@@ -64,6 +70,13 @@
           <option>Kunde</option>
           <option>Kein Interesse</option>
         </select>
+        <span id="mail-filter-box" hidden><select id="filter-mail" title="Abgleich mit dem Postfach">
+          <option value="">Mail: alle</option>
+          <option value="offen">Antwort steht aus</option>
+          <option value="geantwortet">hat geantwortet</option>
+          <option value="unzustellbar">Mail kam zurück</option>
+          <option value="nie">noch nicht angeschrieben</option>
+        </select></span>
         <label class="inline"><input id="filter-kontakt" type="checkbox"> nur mit Telefon/E-Mail</label>
         <label class="inline"><input id="filter-ketten" type="checkbox"> Ketten ausblenden</label>
         <button id="export" type="button" disabled>CSV für Excel</button>
