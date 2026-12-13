@@ -1,0 +1,74 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const F = require("../js/flotte-core.js");
+
+const K = [
+  { id: "a", kunde: "Kunde A", taxis: [1, 2, 3, 4, 5], preis: 400, start: "2026-01-01", ende: "2026-12-31" },
+  { id: "b", kunde: "Kunde B", taxis: [6, 7, 8, 9, 10], preis: 499, start: "2027-01-15", ende: "2027-06-30" },
+  { id: "c", kunde: "Kunde C", taxis: [11, 12], preis: 749, start: "2025-01-01", ende: "2025-12-31" },
+];
+
+test("Taxi-Nummern lesen und schreiben", () => {
+  assert.deepStrictEqual(F.parseTaxis("1-3, 5; 7–8").taxis, [1, 2, 3, 5, 7, 8]);
+  assert.deepStrictEqual(F.parseTaxis("3 1 2 2").taxis, [1, 2, 3]);
+  assert.deepStrictEqual(F.parseTaxis("0, 401, x, 5-3").fehler, ["0", "401", "x", "5-3"]);
+  assert.strictEqual(F.formatTaxis([1, 2, 3, 5, 7, 8]), "1-3, 5, 7-8");
+});
+
+test("Status und Belegung am Stichtag", () => {
+  assert.strictEqual(F.status(K[0], "2026-12-13"), "aktiv");
+  assert.strictEqual(F.status(K[1], "2026-12-13"), "reserviert");
+  assert.strictEqual(F.status(K[2], "2026-12-13"), "beendet");
+  assert.strictEqual(F.status({}, "2026-12-13"), "aktiv"); // ohne Daten: laufend
+  const b = F.belegung(K, "2026-12-13");
+  assert.strictEqual(b.length, 400);
+  assert.strictEqual(b[0].status, "aktiv");
+  assert.strictEqual(b[5].status, "reserviert");
+  assert.strictEqual(b[10].status, "frei");
+});
+
+test("Kennzahlen", () => {
+  const z = F.kennzahlen(K, "2026-12-13");
+  assert.strictEqual(z.aktiv, 5);
+  assert.strictEqual(z.reserviert, 5);
+  assert.strictEqual(z.frei, 390);
+  assert.strictEqual(z.auslastung, 1.3);
+  assert.strictEqual(z.umsatzMonat, 2000);
+});
+
+test("Konflikte und freie Taxis", () => {
+  const mit = K.concat([{ id: "d", kunde: "D", taxis: [5, 6], preis: 499, start: "2026-12-01", ende: "2027-02-28" }]);
+  const k = F.konflikte(mit);
+  assert.strictEqual(k.length, 2);
+  assert.deepStrictEqual(k.map((x) => x.taxis), [[5], [6]]);
+  assert.deepStrictEqual(F.freieTaxis(K, "2027-02-01", "2027-03-31", 3), [1, 2, 3]);
+  assert.deepStrictEqual(F.freieTaxis(K, "2026-12-01", "2027-03-31", 3), [11, 12, 13]);
+});
+
+test("Umsatz je Monat, anteilig", () => {
+  const u = F.umsatzVorschau(K, "2026-12-13", 3);
+  assert.deepStrictEqual(u.map((m) => m.monat), ["2026-12", "2027-01", "2027-02"]);
+  assert.strictEqual(u[0].umsatz, 2000);
+  // Jänner: B ab 15. → 17/31 von 5 × 499
+  assert.strictEqual(u[1].umsatz, Math.round(5 * 499 * 17 / 31));
+  assert.strictEqual(u[2].umsatz, 2495);
+});
+
+test("Auslaufende Verträge und Termine", () => {
+  const a = F.auslaufend(K, "2026-12-13", 60);
+  assert.strictEqual(a.length, 1);
+  assert.strictEqual(a[0].tage, 18);
+  const t = F.termine(K, "2026-12-13");
+  assert.deepStrictEqual(t.map((x) => [x.datum, x.art, x.kampagne.id]), [
+    ["2027-01-01", "Demontage", "a"],
+    ["2027-01-13", "Folierung", "b"],
+    ["2027-07-01", "Demontage", "b"],
+  ]);
+});
+
+test("Lücken und CSV", () => {
+  assert.deepStrictEqual(F.luecken({ kunde: "X", taxis: [1] }), ["Start", "Ende", "Preis"]);
+  const csv = F.toCsv(K, "2026-12-13");
+  assert.ok(csv.startsWith("﻿Kunde;"));
+  assert.match(csv, /Kunde A;Teilfolierung;aktiv;5;1-5;2026-01-01;2026-12-31;400;2000/);
+});

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taxiads Flotte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><img src="img/taxiads-logo.png" alt="Taxi Ads"><span>Flotte</span></a>
+    <nav class="tabs" aria-label="Bereiche">
+      <a href="index.html">Kunden-Finder</a>
+      <a href="angebot.html">Angebotsrechner</a>
+      <a href="sujet.html">Sujet-Vorschau</a>
+      <a href="flotte.html" aria-current="page">Flotte</a>
+    </nav>
+  </header>
+
+  <main class="layout angebot flotte">
+    <aside class="filter" aria-label="Kampagne bearbeiten">
+      <section>
+        <h2 id="form-titel">Neue Kampagne</h2>
+        <label class="feld">Kunde <input id="f-kunde" placeholder="z. B. Prater Immobilien"></label>
+        <div class="seg" role="radiogroup" aria-label="Werbeform">
+          <label><input type="radio" name="f-werbeform" value="teil" checked> Teilfolierung</label>
+          <label><input type="radio" name="f-werbeform" value="voll"> Vollfolierung</label>
+        </div>
+        <div class="zwei">
+          <label class="feld">Start <input id="f-start" type="date"></label>
+          <label class="feld">Ende <input id="f-ende" type="date"></label>
+        </div>
+        <label class="feld">Taxi-Nummern <input id="f-taxis" placeholder="z. B. 1-5, 12, 20-24"></label>
+        <p class="sub" id="f-taxis-info">Oder im Raster Taxis anklicken.</p>
+        <div class="zwei vorschlag">
+          <label class="feld">Anzahl <input id="f-anzahl" type="number" min="1" max="400" value="5"></label>
+          <button type="button" id="f-vorschlag">Freie Taxis vorschlagen</button>
+        </div>
+        <label class="feld">Preis pro Taxi und Monat (netto) <input id="f-preis" type="number" min="0" step="1" value="499"></label>
+        <div class="zwei">
+          <label class="feld">Folierung am <input id="f-folierung" type="date"></label>
+          <label class="feld">Demontage am <input id="f-demontage" type="date"></label>
+        </div>
+        <p class="sub">Leer lassen: Folierung 2 Tage vor Start, Demontage am Tag nach dem Ende.</p>
+        <label class="feld">Notiz <input id="f-notiz" placeholder="z. B. Ansprechpartner, Sujet bei Folienprofis"></label>
+        <label class="inline"><input id="f-storniert" type="checkbox"> storniert</label>
+        <div class="form-knoepfe">
+          <button type="button" id="f-speichern" class="primary">Speichern</button>
+          <button type="button" id="f-neu">Neu</button>
+          <button type="button" id="f-loeschen" class="gefahr" hidden>Löschen</button>
+        </div>
+        <p id="f-meldung" class="status" role="status"></p>
+      </section>
+
+      <details class="settings">
+        <summary>Daten sichern und übertragen</summary>
+        <p class="sub">Die Daten liegen nur in diesem Browser. Regelmäßig sichern, damit nichts verloren geht.</p>
+        <div class="form-knoepfe">
+          <button type="button" id="d-export">Sicherung speichern</button>
+          <button type="button" id="d-kopieren">Sicherung kopieren</button>
+          <button type="button" id="d-csv">CSV für Excel</button>
+        </div>
+        <label class="feld">Sicherung laden (Datei) <input id="d-datei" type="file" accept=".json,application/json"></label>
+        <label class="feld">… oder Sicherung hier einfügen <textarea id="d-text" rows="3" placeholder='{"kampagnen": [...]}'></textarea></label>
+        <button type="button" id="d-import">Eingefügte Sicherung laden</button>
+      </details>
+    </aside>
+
+    <section class="results">
+      <div class="toolbar">
+        <label class="inline">Stichtag <input id="stichtag" type="date"></label>
+        <button type="button" id="heute" class="link">heute</button>
+      </div>
+      <div class="kacheln" id="kacheln"></div>
+      <div id="meldungen"></div>
+
+      <section class="block">
+        <div class="block-kopf">
+          <h2>Belegung der 400 Taxis</h2>
+          <div class="legende">
+            <span><i class="zelle aktiv"></i> fährt mit Werbung</span>
+            <span><i class="zelle reserviert"></i> reserviert</span>
+            <span><i class="zelle"></i> frei</span>
+            <span><i class="zelle gewaehlt"></i> in Bearbeitung</span>
+          </div>
+        </div>
+        <div id="raster" class="raster" role="grid" aria-label="Taxis 1 bis 400"></div>
+      </section>
+
+      <section class="block">
+        <h2>Kampagnen</h2>
+        <div class="table-wrap">
+          <table id="kampagnen">
+            <thead><tr><th>Kunde</th><th>Status</th><th>Taxis</th><th>Laufzeit</th><th class="r">pro Monat</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="zwei-spalten">
+        <section class="block">
+          <h2>Termine bei Folienprofis (90 Tage)</h2>
+          <ul id="termine" class="liste"></ul>
+        </section>
+        <section class="block">
+          <h2>Umsatz Miete, nächste 12 Monate</h2>
+          <div id="umsatz" class="balken"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/flotte-core.js"></script>
+  <script src="js/flotte-app.js"></script>
+</body>
+</html>

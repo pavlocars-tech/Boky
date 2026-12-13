@@ -1,0 +1,270 @@
+/* Taxiads Flotten- und Belegungsplaner: Oberfläche */
+(function () {
+  "use strict";
+  const C = window.TaxiadsCore;
+  const F = window.TaxiadsFlotte;
+  const $ = (s) => document.querySelector(s);
+  const KEY = "taxiads.flotte";
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const heute = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const datum = (s) => (s ? new Date(s + "T12:00:00").toLocaleDateString("de-AT", { day: "2-digit", month: "2-digit", year: "numeric" }) : "–");
+  const euro = (n) => Math.round(n).toLocaleString("de-AT") + " €";
+  const monatName = (ym) => new Date(ym + "-15T12:00:00").toLocaleDateString("de-AT", { month: "short", year: "2-digit" });
+  const neueId = () => "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  // --- Daten ----------------------------------------------------------
+  // Erster Start: die zwei bestehenden Kunden laut Preisliste (15 Taxis, 400 €). Daten bitte ergänzen.
+  const START = {
+    kampagnen: [
+      { id: "maxim", kunde: "Maxim", werbeform: "teil", taxis: [1, 2, 3, 4, 5], preis: 400, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
+      { id: "pangea", kunde: "Pangea", werbeform: "teil", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, start: "", ende: "", notiz: "Start, Ende, Werbeform und Taxi-Nummern bitte prüfen und eintragen." },
+    ],
+  };
+  let daten = store.get(KEY, null);
+  if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
+  const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
+
+  let bearbeitet = null; // id der Kampagne im Formular oder null
+  let auswahl = new Set(); // Taxis im Formular
+  let stichtag = heute();
+  $("#stichtag").value = stichtag;
+
+  function meldung(t, fehler) {
+    const el = $("#f-meldung");
+    el.textContent = t;
+    el.classList.toggle("err", !!fehler);
+    clearTimeout(meldung.t);
+    meldung.t = setTimeout(() => { el.textContent = ""; }, 5000);
+  }
+
+  // --- Formular -------------------------------------------------------
+  const werbeform = () => document.querySelector("input[name=f-werbeform]:checked").value;
+
+  function formLeeren() {
+    bearbeitet = null;
+    auswahl = new Set();
+    ["f-kunde", "f-start", "f-ende", "f-taxis", "f-folierung", "f-demontage", "f-notiz"].forEach((id) => { $("#" + id).value = ""; });
+    document.querySelector("input[name=f-werbeform][value=teil]").checked = true;
+    $("#f-preis").value = C.ANGEBOT.preise.teil;
+    $("#f-storniert").checked = false;
+    $("#form-titel").textContent = "Neue Kampagne";
+    $("#f-loeschen").hidden = true;
+    taxisInfo();
+    render();
+  }
+
+  function formLaden(k) {
+    bearbeitet = k.id;
+    auswahl = new Set(k.taxis || []);
+    $("#f-kunde").value = k.kunde || "";
+    document.querySelector(`input[name=f-werbeform][value=${k.werbeform === "voll" ? "voll" : "teil"}]`).checked = true;
+    $("#f-start").value = k.start || "";
+    $("#f-ende").value = k.ende || "";
+    $("#f-taxis").value = F.formatTaxis(k.taxis);
+    $("#f-preis").value = k.preis ?? "";
+    $("#f-folierung").value = k.folierung || "";
+    $("#f-demontage").value = k.demontage || "";
+    $("#f-notiz").value = k.notiz || "";
+    $("#f-storniert").checked = !!k.storniert;
+    $("#form-titel").textContent = "Kampagne bearbeiten";
+    $("#f-loeschen").hidden = false;
+    taxisInfo();
+    render();
+    if (window.matchMedia("(max-width: 900px)").matches) $(".filter").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function taxisInfo() {
+    const n = auswahl.size;
+    const preis = Number($("#f-preis").value) || 0;
+    $("#f-taxis-info").textContent = n
+      ? `${n} ${n === 1 ? "Taxi" : "Taxis"} gewählt · ${euro(n * preis)} pro Monat. Im Raster anklicken zum Hinzufügen/Entfernen.`
+      : "Oder im Raster Taxis anklicken.";
+  }
+
+  $("#f-taxis").addEventListener("input", () => {
+    const r = F.parseTaxis($("#f-taxis").value);
+    auswahl = new Set(r.taxis);
+    taxisInfo();
+    if (r.fehler.length) $("#f-taxis-info").textContent = `Nicht erkannt: ${r.fehler.join(", ")} (Nummern 1 bis ${F.ANZAHL_TAXIS}, z. B. 1-5, 12)`;
+    render();
+  });
+  $("#f-preis").addEventListener("input", taxisInfo);
+  document.querySelectorAll("input[name=f-werbeform]").forEach((r) => r.addEventListener("change", () => {
+    // Preis auf Listenpreis setzen, solange er einem Listenpreis entspricht
+    const p = Number($("#f-preis").value);
+    if (!p || p === C.ANGEBOT.preise.teil || p === C.ANGEBOT.preise.voll) $("#f-preis").value = C.ANGEBOT.preise[werbeform()];
+    taxisInfo();
+  }));
+
+  $("#f-vorschlag").addEventListener("click", () => {
+    const n = Math.max(1, Number($("#f-anzahl").value) || 1);
+    const start = $("#f-start").value || stichtag;
+    const ende = $("#f-ende").value || "";
+    const frei = F.freieTaxis(daten.kampagnen, start, ende, n, bearbeitet);
+    if (frei.length < n) meldung(`Im Zeitraum sind nur ${frei.length} Taxis frei.`, true);
+    auswahl = new Set(frei);
+    $("#f-taxis").value = F.formatTaxis(frei);
+    taxisInfo();
+    render();
+  });
+
+  $("#f-speichern").addEventListener("click", () => {
+    const r = F.parseTaxis($("#f-taxis").value);
+    if (r.fehler.length) { meldung(`Taxi-Nummern prüfen: ${r.fehler.join(", ")}`, true); return; }
+    const k = {
+      id: bearbeitet || neueId(),
+      kunde: $("#f-kunde").value.trim(),
+      werbeform: werbeform(),
+      taxis: r.taxis,
+      preis: Number($("#f-preis").value) || 0,
+      start: $("#f-start").value,
+      ende: $("#f-ende").value,
+      folierung: $("#f-folierung").value,
+      demontage: $("#f-demontage").value,
+      notiz: $("#f-notiz").value.trim(),
+      storniert: $("#f-storniert").checked,
+    };
+    if (!k.kunde) { meldung("Bitte einen Kunden eintragen.", true); return; }
+    if (k.start && k.ende && k.ende < k.start) { meldung("Das Ende liegt vor dem Start.", true); return; }
+    const i = daten.kampagnen.findIndex((x) => x.id === k.id);
+    if (i >= 0) daten.kampagnen[i] = k; else daten.kampagnen.push(k);
+    speichern();
+    const doppelt = F.konflikte(daten.kampagnen).filter((x) => x.a.id === k.id || x.b.id === k.id);
+    meldung(doppelt.length ? `Gespeichert, aber Achtung: Taxis doppelt belegt (${doppelt.map((x) => F.formatTaxis(x.taxis)).join(", ")}).` : "Gespeichert.", doppelt.length > 0);
+    bearbeitet = k.id;
+    $("#form-titel").textContent = "Kampagne bearbeiten";
+    $("#f-loeschen").hidden = false;
+    render();
+  });
+  $("#f-neu").addEventListener("click", formLeeren);
+  $("#f-loeschen").addEventListener("click", () => {
+    const k = daten.kampagnen.find((x) => x.id === bearbeitet);
+    if (!k) return;
+    const btn = $("#f-loeschen");
+    if (btn.dataset.sicher !== "1") { btn.dataset.sicher = "1"; btn.textContent = "Wirklich löschen?"; setTimeout(() => { btn.dataset.sicher = ""; btn.textContent = "Löschen"; }, 4000); return; }
+    btn.dataset.sicher = ""; btn.textContent = "Löschen";
+    daten.kampagnen = daten.kampagnen.filter((x) => x.id !== bearbeitet);
+    speichern();
+    formLeeren();
+    meldung(`„${k.kunde}“ gelöscht.`);
+  });
+
+  // --- Stichtag -------------------------------------------------------
+  $("#stichtag").addEventListener("input", () => { stichtag = $("#stichtag").value || heute(); render(); });
+  $("#heute").addEventListener("click", () => { stichtag = heute(); $("#stichtag").value = stichtag; render(); });
+
+  // --- Raster ---------------------------------------------------------
+  const raster = $("#raster");
+  raster.innerHTML = Array.from({ length: F.ANZAHL_TAXIS }, (_, i) => `<button type="button" class="zelle" data-nr="${i + 1}">${i + 1}</button>`).join("");
+  raster.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-nr]");
+    if (!b) return;
+    const nr = Number(b.dataset.nr);
+    if (auswahl.has(nr)) auswahl.delete(nr); else auswahl.add(nr);
+    $("#f-taxis").value = F.formatTaxis([...auswahl]);
+    taxisInfo();
+    render();
+  });
+
+  // --- Anzeige --------------------------------------------------------
+  function render() {
+    const ks = daten.kampagnen;
+    const z = F.kennzahlen(ks, stichtag);
+    const konf = F.konflikte(ks);
+    const doppelt = new Set(konf.flatMap((x) => x.taxis));
+    const aus = F.auslaufend(ks, stichtag, 60);
+
+    $("#kacheln").innerHTML = [
+      ["Fahren mit Werbung", `${z.aktiv}`, `von ${z.gesamt} Taxis · ${z.auslastung.toLocaleString("de-AT")} % Auslastung`],
+      ["Reserviert", `${z.reserviert}`, "Start nach dem Stichtag"],
+      ["Frei", `${z.frei}`, `${euro(z.frei * C.ANGEBOT.preise.teil)} Potenzial pro Monat`],
+      ["Miete pro Monat", euro(z.umsatzMonat), "laufende Kampagnen, netto"],
+    ].map(([t, w, s]) => `<div class="kachel"><div class="k-titel">${esc(t)}</div><div class="k-wert">${esc(w)}</div><div class="sub">${esc(s)}</div></div>`).join("");
+
+    const meld = [];
+    konf.forEach((x) => meld.push(`<p class="meldung fehler">Doppelt belegt: Taxi ${esc(F.formatTaxis(x.taxis))} bei „${esc(x.a.kunde)}“ und „${esc(x.b.kunde)}“ im selben Zeitraum.</p>`));
+    aus.forEach((x) => meld.push(`<p class="meldung tipp">„${esc(x.kampagne.kunde)}“ endet in ${x.tage} ${x.tage === 1 ? "Tag" : "Tagen"} (${datum(x.kampagne.ende)}, ${x.kampagne.taxis.length} Taxis). Wegen Verlängerung anrufen.</p>`));
+    const unvollstaendig = ks.filter((k) => !k.storniert && F.luecken(k).length);
+    if (unvollstaendig.length) meld.push(`<p class="meldung tipp">Angaben fehlen bei: ${unvollstaendig.map((k) => `„${esc(k.kunde || "ohne Namen")}“ (${esc(F.luecken(k).join(", "))})`).join(", ")}.</p>`);
+    $("#meldungen").innerHTML = meld.join("");
+
+    const plaetze = F.belegung(ks, stichtag);
+    raster.querySelectorAll(".zelle").forEach((el, i) => {
+      const p = plaetze[i];
+      el.className = "zelle " + p.status + (doppelt.has(p.nr) ? " konflikt" : "") + (auswahl.has(p.nr) ? " gewaehlt" : "");
+      const k = p.kampagne;
+      el.title = `Taxi ${p.nr}: ` + (p.status === "frei" ? "frei" + (p.naechste ? "" : "")
+        : `${k.kunde}${p.status === "reserviert" ? " ab " + datum(k.start) : ""}${k.ende ? " bis " + datum(k.ende) : ""}`)
+        + (p.status === "aktiv" && p.naechste ? ` · danach ${p.naechste.kunde} ab ${datum(p.naechste.start)}` : "");
+    });
+
+    const ordnung = { aktiv: 0, reserviert: 1, beendet: 2, storniert: 3 };
+    const sortiert = ks.slice().sort((a, b) => ordnung[F.status(a, stichtag)] - ordnung[F.status(b, stichtag)] || String(a.start).localeCompare(String(b.start)));
+    $("#kampagnen tbody").innerHTML = sortiert.length ? sortiert.map((k) => {
+      const st = F.status(k, stichtag);
+      return `<tr class="${k.id === bearbeitet ? "aktiv-zeile" : ""}">
+        <td><b>${esc(k.kunde)}</b><div class="sub">${k.werbeform === "voll" ? "Vollfolierung" : "Teilfolierung"}${k.notiz ? " · " + esc(k.notiz) : ""}</div></td>
+        <td><span class="tag st-${st}">${esc(st)}</span></td>
+        <td>${k.taxis.length}<div class="sub">${esc(F.formatTaxis(k.taxis))}</div></td>
+        <td>${datum(k.start)} – ${datum(k.ende)}</td>
+        <td class="r">${euro(F.monatsBetrag(k))}<div class="sub">${esc(k.preis)} € / Taxi</div></td>
+        <td><button type="button" class="link" data-edit="${esc(k.id)}">bearbeiten</button></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="6" class="sub">Noch keine Kampagnen.</td></tr>`;
+
+    const ts = F.termine(ks, stichtag, 90);
+    $("#termine").innerHTML = ts.length ? ts.map((t) => `<li><b>${datum(t.datum)}</b> · ${t.art} · ${esc(t.kampagne.kunde)}, ${t.taxis} ${t.taxis === 1 ? "Taxi" : "Taxis"}${t.geplant ? "" : ' <span class="sub">(geschätzt)</span>'}</li>`).join("")
+      : `<li class="sub">Keine Termine in den nächsten 90 Tagen.</li>`;
+
+    const u = F.umsatzVorschau(ks, stichtag, 12);
+    const max = Math.max(1, ...u.map((m) => m.umsatz));
+    $("#umsatz").innerHTML = u.map((m) => `<div class="b-zeile"><span class="b-monat">${esc(monatName(m.monat))}</span><span class="b-spur"><span class="b-wert" style="width:${(m.umsatz / max) * 100}%"></span></span><span class="b-zahl">${euro(m.umsatz)}</span></div>`).join("");
+  }
+
+  $("#kampagnen").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-edit]");
+    if (!b) return;
+    const k = daten.kampagnen.find((x) => x.id === b.dataset.edit);
+    if (k) formLaden(k);
+  });
+
+  // --- Sichern und laden ----------------------------------------------
+  const sicherung = () => JSON.stringify({ version: 1, gespeichert: new Date().toISOString(), kampagnen: daten.kampagnen }, null, 2);
+  function herunterladen(name, inhalt, typ) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([inhalt], { type: typ }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("#d-export").addEventListener("click", () => herunterladen(`taxiads-flotte-${heute()}.json`, sicherung(), "application/json"));
+  $("#d-csv").addEventListener("click", () => herunterladen(`taxiads-kampagnen-${heute()}.csv`, F.toCsv(daten.kampagnen, stichtag), "text/csv;charset=utf-8"));
+  $("#d-kopieren").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(sicherung()); meldung("Sicherung kopiert. Z. B. in eine Notiz oder E-Mail an dich selbst einfügen."); }
+    catch (e) { $("#d-text").value = sicherung(); meldung("Kopieren nicht möglich: die Sicherung steht jetzt im Textfeld."); }
+  });
+  function laden(text) {
+    try {
+      const d = JSON.parse(text);
+      if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
+      daten = { kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      speichern();
+      formLeeren();
+      meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
+    } catch (e) { meldung("Das ist keine gültige Sicherung.", true); }
+  }
+  $("#d-import").addEventListener("click", () => laden($("#d-text").value));
+  $("#d-datei").addEventListener("change", () => {
+    const f = $("#d-datei").files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => laden(r.result);
+    r.readAsText(f);
+  });
+
+  formLeeren();
+})();

@@ -53,6 +53,24 @@ Dritter Bereich: zeigt dem Kunden im Gespräch, wie seine Werbung auf einem Wien
 - Verkaufsvorschau, keine Druckvorlage: die echte Gestaltung macht Folienprofis.
   Die Zeichnung steht in [`js/sujet-core.js`](js/sujet-core.js).
 
+## Flotte (`flotte.html`)
+
+Vierter Bereich: Belegungsplaner für die 400 Taxis.
+
+- **Kampagnen anlegen**: Kunde, Teil-/Vollfolierung, Start, Ende, Taxi-Nummern (z. B. `1-5, 12`),
+  Preis pro Taxi und Monat, Termine für Folierung und Demontage, Notiz. Taxis lassen sich auch
+  direkt im Raster anklicken oder mit **Freie Taxis vorschlagen** automatisch wählen.
+- **Raster aller 400 Taxis** am gewählten Stichtag: fährt mit Werbung, reserviert, frei.
+  Doppelt belegte Taxis werden rot markiert und gemeldet.
+- **Kennzahlen**: Auslastung, freie Taxis, Miete pro Monat.
+- **Hinweise**: Verträge, die in den nächsten 60 Tagen enden (Verlängerung anrufen),
+  und Kampagnen mit fehlenden Angaben.
+- **Termine bei Folienprofis** für die nächsten 90 Tage und **Umsatz-Vorschau** für 12 Monate
+  (anteilig nach Tagen).
+- Daten bleiben im Browser. **Sicherung speichern/kopieren** und wieder laden, **CSV für Excel**.
+  Beim ersten Start sind Maxim (5 Taxis) und Pangea (10 Taxis) zu je 400 € angelegt,
+  Start, Ende und Taxi-Nummern bitte eintragen.
+
 ## Starten
 
 Kein Server, keine Anmeldung, kein API-Schlüssel nötig.
