@@ -300,14 +300,117 @@
   }
 
   /* CSV für Excel (Semikolon, UTF-8 mit BOM). */
-  function toCsv(leads, status) {
+  /* Mit dream (und heute) kommen Spalten für die Dream-100-Liste dazu. */
+  function toCsv(leads, status, dream, heute) {
     const kopf = ["Score", "Name", "Branche", "Bezirk", "Adresse", "Telefon", "E-Mail", "Website", "Empfohlene Werbeform", "Kette", "Status", "Notiz", "OSM"];
+    if (dream) kopf.push("Dream 100", "Kontakte", "Nächster Kontakt", "Nächster Schritt");
     const rows = leads.map((l) => {
       const s = (status && status[l.id]) || {};
-      return [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", "https://www.openstreetmap.org/" + l.id];
+      const zeile = [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", "https://www.openstreetmap.org/" + l.id];
+      return dream ? zeile.concat(csvZeileDream(l, dream, status, heute)) : zeile;
     });
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
   }
 
-  return { BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv };
+  /*
+   * Dream 100 (nach Chet Holmes): die 100 besten Wunschkunden über rund
+   * 8 Wochen mit 8 Kontakten ansprechen. "tag" = Tage nach dem ersten Kontakt;
+   * der nächste Schritt wird ab dem letzten erledigten Kontakt gerechnet,
+   * damit sich bei Verspätung nichts staut.
+   */
+  const DREAM_MAX = 100;
+  const KONTAKTPLAN = [
+    { tag: 0, art: "E-Mail", was: "Erstes Anschreiben schicken (Klick auf den Firmennamen)." },
+    { tag: 2, art: "Anruf", was: "Nachtelefonieren. Einstieg: „Ist jetzt ein schlechter Moment?“ Dann Fragen stellen: Wie kommen Ihre Kunden heute auf Sie?" },
+    { tag: 9, art: "E-Mail", was: "Foto eines folierten Taxis schicken (Musterauto), ein, zwei Sätze dazu." },
+    { tag: 16, art: "Anruf", was: "Nach dem Bedarf fragen: Wo werben Sie derzeit? Was bringt Ihnen ein neuer Auftrag im Schnitt?" },
+    { tag: 25, art: "E-Mail", was: "Rechenbeispiel schicken: 10.000+ km und 300.000+ Sichtkontakte im Monat, Kosten pro Sichtkontakt." },
+    { tag: 35, art: "Besuch", was: "Einladen, sich ein foliertes Taxi anzuschauen, oder mit dem Taxi vorbeifahren." },
+    { tag: 45, art: "Anruf", was: "Angebot (und Pilotfrist, falls noch aktiv) nennen: „Wäre es eine schlechte Idee, wenn ich Ihnen ein Angebot schicke?“" },
+    { tag: 56, art: "E-Mail", was: "Letzte Mail der Reihe: „Haben Sie das Thema Taxiwerbung aufgegeben?“" },
+  ];
+  const LEBENSZEICHEN_TAGE = 42; // danach alle 6 Wochen ein kurzes Lebenszeichen (Joe Girard)
+  const KUNDE_TAGE = 90; // Kunden nach 3 Monaten anrufen und nach Empfehlungen fragen
+  // Zeiten ohne Akquise: Fälligkeiten rutschen auf den Tag danach.
+  const PAUSEN = [{ von: "2026-12-24", bis: "2027-01-06" }];
+
+  function plusTage(iso, n) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  /* Verschiebt ein Datum aus Pausen und Wochenenden auf den nächsten Arbeitstag. */
+  function arbeitstag(iso) {
+    let d = iso;
+    for (let i = 0; i < 60; i++) {
+      const pause = PAUSEN.find((p) => d >= p.von && d <= p.bis);
+      if (pause) { d = plusTage(pause.bis, 1); continue; }
+      const wt = new Date(d + "T00:00:00Z").getUTCDay();
+      if (wt === 6) { d = plusTage(d, 2); continue; }
+      if (wt === 0) { d = plusTage(d, 1); continue; }
+      break;
+    }
+    return d;
+  }
+
+  /* Legt einen Eintrag für die Dream-100-Liste an (mit Kopie der Firmendaten,
+     damit die Liste auch ohne neue Suche funktioniert). */
+  function dreamEintrag(lead, heute) {
+    const felder = ["id", "name", "brancheId", "branche", "bezirk", "adresse", "telefon", "email", "website", "kette", "lat", "lon", "werbeform", "hinweis", "score", "gruende"];
+    const kopie = {};
+    felder.forEach((f) => { kopie[f] = lead[f]; });
+    return { lead: kopie, hinzugefuegt: heute, kontakte: [], naechsterManuell: "" };
+  }
+
+  /* Nächster fälliger Schritt für einen Eintrag, oder null (kein Interesse). */
+  function naechsterSchritt(eintrag, status, heute) {
+    if (status === "Kein Interesse") return null;
+    const k = eintrag.kontakte || [];
+    const letzter = k.length ? k[k.length - 1].datum : null;
+    let schritt;
+    if (status === "Kunde") {
+      schritt = { nr: null, art: "Anruf", was: "Fragen, wie es läuft, und nach 2–3 Firmen fragen, die das auch interessieren könnte.", faellig: plusTage(letzter || eintrag.hinzugefuegt, KUNDE_TAGE) };
+    } else if (k.length < KONTAKTPLAN.length) {
+      const p = KONTAKTPLAN[k.length];
+      const faellig = letzter ? plusTage(letzter, p.tag - KONTAKTPLAN[k.length - 1].tag) : eintrag.hinzugefuegt;
+      schritt = { nr: k.length + 1, art: p.art, was: p.was, faellig };
+    } else {
+      schritt = { nr: null, art: "E-Mail", was: "Lebenszeichen: kurzes Update (neues Taxi, freie Plätze), ohne Verkaufsdruck.", faellig: plusTage(letzter, LEBENSZEICHEN_TAGE) };
+    }
+    schritt.faellig = eintrag.naechsterManuell || arbeitstag(schritt.faellig);
+    schritt.ueberfaellig = schritt.faellig < heute;
+    schritt.heuteFaellig = schritt.faellig === heute;
+    return schritt;
+  }
+
+  /* Hält einen erledigten Kontakt fest. Ein manuell gesetzter Termin ist damit erledigt. */
+  function kontaktErfassen(eintrag, datum, art, notiz) {
+    const kontakte = (eintrag.kontakte || []).concat([{ datum, art, notiz: notiz || "" }]);
+    return Object.assign({}, eintrag, { kontakte, naechsterManuell: "" });
+  }
+
+  /* Zahlen für die Übersicht. */
+  function dreamUebersicht(dream, status, heute) {
+    const eintraege = Object.values(dream || {});
+    let faellig = 0, ueberfaellig = 0;
+    eintraege.forEach((e) => {
+      const s = naechsterSchritt(e, ((status || {})[e.lead.id] || {}).status, heute);
+      if (s && s.ueberfaellig) ueberfaellig++;
+      else if (s && s.heuteFaellig) faellig++;
+    });
+    return { anzahl: eintraege.length, frei: Math.max(0, DREAM_MAX - eintraege.length), faellig, ueberfaellig };
+  }
+
+  function csvZeileDream(l, dream, status, heute) {
+    const e = dream && dream[l.id];
+    if (!e) return ["nein", "", "", ""];
+    const s = naechsterSchritt(e, ((status || {})[l.id] || {}).status, heute);
+    return ["ja", (e.kontakte || []).length, s ? s.faellig : "", s ? `${s.art}: ${s.was}` : ""];
+  }
+
+  return {
+    BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv,
+    DREAM_MAX, KONTAKTPLAN, PAUSEN, plusTage, arbeitstag, dreamEintrag, naechsterSchritt, kontaktErfassen, dreamUebersicht,
+  };
 });

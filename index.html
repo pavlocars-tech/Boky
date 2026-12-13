@@ -45,10 +45,14 @@
         <label>E-Mail <input id="abs-email"></label>
         <label>Web <input id="abs-web"></label>
       </details>
-      <p class="quelle">Daten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, abgefragt über die Overpass API. Status und Notizen bleiben nur in diesem Browser gespeichert.</p>
+      <p class="quelle">Daten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, abgefragt über die Overpass API. Status, Notizen und die Dream-100-Liste bleiben nur in diesem Browser gespeichert.</p>
     </aside>
 
     <section class="results">
+      <div class="ansicht" role="tablist">
+        <button type="button" id="ansicht-suche" class="tab aktiv" role="tab">Suchergebnisse</button>
+        <button type="button" id="ansicht-dream" class="tab" role="tab">⭐ Dream 100</button>
+      </div>
       <div class="toolbar">
         <input id="filter-text" type="search" placeholder="In Ergebnissen suchen (Name, Adresse…)">
         <select id="filter-status">
@@ -69,6 +73,7 @@
         <table id="tabelle" hidden>
           <thead>
             <tr>
+              <th title="In die Dream-100-Liste aufnehmen">⭐</th>
               <th data-sort="score">Score</th>
               <th data-sort="name">Firma</th>
               <th data-sort="branche">Branche</th>
@@ -76,6 +81,7 @@
               <th>Kontakt</th>
               <th>Empfehlung</th>
               <th>Status</th>
+              <th data-sort="faellig">Nächster Kontakt</th>
               <th></th>
             </tr>
           </thead>
@@ -95,6 +101,7 @@
       <div id="dlg-gruende" class="gruende"></div>
       <label>Betreff <input id="dlg-betreff"></label>
       <label>Anschreiben <textarea id="dlg-text" rows="16"></textarea></label>
+      <div id="dlg-dream" class="dream-box"></div>
       <label>Notiz <textarea id="dlg-notiz" rows="2" placeholder="z. B. Chef heißt Herr Maier, ab Jänner wieder anrufen"></textarea></label>
       <div class="dlg-actions">
         <button type="button" id="dlg-copy">Text kopieren</button>

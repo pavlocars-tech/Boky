@@ -22,6 +22,16 @@ Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.
 6. **Status und Notizen** pro Firma (Neu, Kontaktiert, Interessiert, Kunde, Kein Interesse),
    gespeichert im Browser.
 7. **Karte** aller Treffer und **CSV-Export für Excel**.
+8. **Dream 100**: Mit dem Stern ☆ vor einer Firma kommt sie in die Liste der 100 besten Wunschkunden
+   (Methode nach Chet Holmes, siehe [`vertrieb/verkaufen-von-den-besten.md`](vertrieb/verkaufen-von-den-besten.md)).
+   Jede Firma bekommt über rund 8 Wochen 8 Kontakte (Mail, Anruf, Foto, Rechenbeispiel, Besuch …).
+   Der Reiter „⭐ Dream 100“ zeigt, wer heute dran oder überfällig ist und was zu tun ist.
+   Nach dem Kontakt auf „✓ erledigt“ klicken, dann erscheint der nächste Schritt. Termine am Wochenende
+   und in der Weihnachtspause (24.12.–6.1.) rutschen auf den nächsten Arbeitstag; ein eigener Termin
+   lässt sich im Firmenfenster setzen. Nach den 8 Kontakten kommt alle 6 Wochen ein Lebenszeichen,
+   bei Kunden nach 3 Monaten ein Anruf mit Frage nach Empfehlungen. Kontaktplan und Pausen stehen
+   in `KONTAKTPLAN` und `PAUSEN` in [`js/core.js`](js/core.js). Auch diese Liste bleibt nur in diesem Browser gespeichert,
+   daher regelmäßig als CSV sichern.
 
 ## Starten
 

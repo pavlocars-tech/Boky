@@ -73,3 +73,51 @@ test("Anschreiben ohne Pilotangebot", () => {
     C.ANGEBOT.pilotAktiv = true;
   }
 });
+
+test("Dream 100: Kontaktplan, Fälligkeit, Wochenende und Pause", () => {
+  const [immo] = C.parseErgebnisse(fixture, []);
+  assert.strictEqual(C.KONTAKTPLAN.length, 8);
+  assert.strictEqual(C.arbeitstag("2026-12-19"), "2026-12-21"); // Samstag -> Montag
+  assert.strictEqual(C.arbeitstag("2026-12-27"), "2027-01-07"); // Weihnachtspause
+  let e = C.dreamEintrag(immo, "2026-12-14");
+  assert.strictEqual(e.lead.name, "Prater Immobilien");
+  let s = C.naechsterSchritt(e, "Neu", "2026-12-14");
+  assert.strictEqual(s.nr, 1);
+  assert.strictEqual(s.art, "E-Mail");
+  assert.ok(s.heuteFaellig);
+  e = C.kontaktErfassen(e, "2026-12-14", "E-Mail");
+  s = C.naechsterSchritt(e, "Kontaktiert", "2026-12-15");
+  assert.strictEqual(s.nr, 2);
+  assert.strictEqual(s.faellig, "2026-12-16"); // 2 Tage nach dem letzten Kontakt
+  assert.ok(!s.ueberfaellig);
+  assert.ok(C.naechsterSchritt(e, "Kontaktiert", "2026-12-17").ueberfaellig);
+  e = C.kontaktErfassen(e, "2026-12-21", "Anruf");
+  s = C.naechsterSchritt(e, "Interessiert", "2026-12-21");
+  assert.strictEqual(s.nr, 3);
+  assert.strictEqual(s.faellig, "2027-01-07"); // 28.12. liegt in der Pause
+  // manuell gesetzter Termin gilt, bis der nächste Kontakt erledigt ist
+  e.naechsterManuell = "2027-02-01";
+  assert.strictEqual(C.naechsterSchritt(e, "Interessiert", "2026-12-21").faellig, "2027-02-01");
+  e = C.kontaktErfassen(e, "2027-01-07", "E-Mail");
+  assert.strictEqual(e.naechsterManuell, "");
+  assert.strictEqual(e.kontakte.length, 3);
+});
+
+test("Dream 100: nach dem Plan, Kunde, kein Interesse, Übersicht, CSV", () => {
+  const [immo] = C.parseErgebnisse(fixture, []);
+  let e = C.dreamEintrag(immo, "2027-01-11");
+  C.KONTAKTPLAN.forEach((p) => { e = C.kontaktErfassen(e, C.plusTage("2027-01-11", p.tag), p.art); });
+  const s = C.naechsterSchritt(e, "Kontaktiert", "2027-03-08");
+  assert.strictEqual(s.nr, null);
+  assert.match(s.was, /Lebenszeichen/);
+  assert.match(C.naechsterSchritt(e, "Kunde", "2027-03-08").was, /Empfehlungen|Firmen fragen/);
+  assert.strictEqual(C.naechsterSchritt(e, "Kein Interesse", "2027-03-08"), null);
+  const neu = C.dreamEintrag(immo, "2027-01-11");
+  const dream = { [immo.id]: neu };
+  const u = C.dreamUebersicht(dream, {}, "2027-01-12");
+  assert.deepStrictEqual(u, { anzahl: 1, frei: 99, faellig: 0, ueberfaellig: 1 });
+  const csv = C.toCsv([immo], {}, dream, "2027-01-12");
+  assert.match(csv, /;Dream 100;Kontakte;Nächster Kontakt;Nächster Schritt/);
+  assert.match(csv, /;ja;0;2027-01-11;E-Mail: /);
+  assert.doesNotMatch(C.toCsv([immo], {}), /Dream 100/);
+});

@@ -15,11 +15,20 @@
 
   let leads = [];
   let statusMap = store.get("taxiads.status", {});
+  let dreamMap = store.get("taxiads.dream", {});
+  let ansicht = "suche";
   let sortKey = "score";
   let sortDir = -1;
   let map = null;
   let markerLayer = null;
   let aktiv = null;
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const heute = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const datumDe = (iso) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.${iso.slice(0, 4)}` : "";
+  const statusVon = (id) => (statusMap[id] || {}).status || "Neu";
+  const schrittVon = (id) => dreamMap[id] ? C.naechsterSchritt(dreamMap[id], statusVon(id), heute()) : null;
+  function speichereDream() { store.set("taxiads.dream", dreamMap); }
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -103,7 +112,6 @@
         }
         if (!ok) fehler.push(bezirke[i]);
         leads = C.parseErgebnisse({ elements: elemente }, bezirke);
-        $("#export").disabled = !leads.length;
         render();
       }
       st.textContent = `${leads.length} Firmen gefunden.`;
@@ -115,7 +123,8 @@
       $("#suchen").disabled = false;
     }
   }
-  $("#suchen").addEventListener("click", suchen);
+  $("#suchen").addEventListener("click", () => { $("#leer").dataset.gesucht = "1"; wechsle("suche"); suchen(); });
+  $("#leer").dataset.start = $("#leer").innerHTML;
 
   // --- Anzeige ---------------------------------------------------------
   function sichtbar() {
@@ -123,13 +132,18 @@
     const s = $("#filter-status").value;
     const nurKontakt = $("#filter-kontakt").checked;
     const ohneKetten = $("#filter-ketten").checked;
-    return leads.filter((l) => {
+    const basis = ansicht === "dream" ? Object.values(dreamMap).map((e) => e.lead) : leads;
+    return basis.filter((l) => {
       if (nurKontakt && !l.telefon && !l.email) return false;
       if (ohneKetten && l.kette) return false;
       if (s && ((statusMap[l.id] || {}).status || "Neu") !== s) return false;
       if (q && !(l.name + " " + l.adresse + " " + l.branche + " " + l.bezirk).toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => {
+      if (sortKey === "faellig") {
+        const fa = (schrittVon(a.id) || {}).faellig || "9999", fb = (schrittVon(b.id) || {}).faellig || "9999";
+        return fa.localeCompare(fb) * sortDir || b.score - a.score;
+      }
       const va = a[sortKey], vb = b[sortKey];
       if (typeof va === "number") return (va - vb) * sortDir;
       return String(va).localeCompare(String(vb), "de") * sortDir;
@@ -138,28 +152,53 @@
 
   function scoreKlasse(s) { return s >= 75 ? "hoch" : s >= 55 ? "mittel" : "niedrig"; }
 
+  function renderTabs() {
+    const u = C.dreamUebersicht(dreamMap, statusMap, heute());
+    const offen = u.faellig + u.ueberfaellig;
+    $("#ansicht-dream").innerHTML = `⭐ Dream 100 (${u.anzahl})${offen ? `<span class="zahl" title="heute fällig oder überfällig">${offen}</span>` : ""}`;
+    $("#ansicht-suche").classList.toggle("aktiv", ansicht === "suche");
+    $("#ansicht-dream").classList.toggle("aktiv", ansicht === "dream");
+    return u;
+  }
+
   function render() {
+    const u = renderTabs();
     const liste = sichtbar();
     const tbody = $("#tabelle tbody");
-    $("#leer").hidden = leads.length > 0;
-    $("#tabelle").hidden = leads.length === 0;
-    if (!leads.length) {
+    const gesamt = ansicht === "dream" ? u.anzahl : leads.length;
+    $("#leer").hidden = gesamt > 0;
+    $("#tabelle").hidden = gesamt === 0;
+    $("#export").disabled = !gesamt;
+    if (!gesamt) {
       $("#summary").textContent = "";
-      $("#leer").innerHTML = "<p>Keine passenden Firmen gefunden. Probier mehr Branchen oder Bezirke.</p>";
+      $("#leer").innerHTML = ansicht === "dream"
+        ? "<p>Noch keine Firmen in der Dream-100-Liste.</p><p>Such dir die besten Wunschkunden (Score 70+, lokale Chefs) und klick in der Suche auf den Stern ☆ vor der Firma. Jede Firma bekommt dann über rund 8 Wochen 8 Kontakte, und hier siehst du jeden Tag, wer dran ist.</p>"
+        : (leads.length === 0 && $("#leer").dataset.gesucht ? "<p>Keine passenden Firmen gefunden. Probier mehr Branchen oder Bezirke.</p>" : $("#leer").dataset.start);
     }
     const hoch = liste.filter((l) => l.score >= 75).length;
-    if (leads.length) $("#summary").innerHTML = `<b>${liste.length}</b> von ${leads.length} Firmen angezeigt, davon <b>${hoch}</b> mit hohem Score (75+). Klick auf eine Firma für das fertige Anschreiben.`;
+    if (ansicht === "dream" && gesamt) {
+      $("#summary").innerHTML = `<b>${u.anzahl}</b> von ${C.DREAM_MAX} Wunschkunden. Heute fällig: <b>${u.faellig}</b>, überfällig: <b class="${u.ueberfaellig ? "rot" : ""}">${u.ueberfaellig}</b>. Nach dem Kontakt auf „✓ erledigt“ klicken, dann erscheint der nächste Schritt.`;
+    } else if (gesamt) {
+      $("#summary").innerHTML = `<b>${liste.length}</b> von ${leads.length} Firmen angezeigt, davon <b>${hoch}</b> mit hohem Score (75+). Klick auf eine Firma für das fertige Anschreiben, auf ☆ für die Dream-100-Liste.`;
+    }
 
     const MAX = 500;
     if (liste.length > MAX) $("#summary").innerHTML += ` Die Tabelle zeigt die besten ${MAX}, der CSV-Export enthält alle.`;
     tbody.innerHTML = liste.slice(0, MAX).map((l) => {
-      const st = (statusMap[l.id] || {}).status || "Neu";
+      const st = statusVon(l.id);
+      const imDream = Boolean(dreamMap[l.id]);
+      const sch = schrittVon(l.id);
+      const faellig = !imDream ? "" : !sch ? '<span class="sub">kein weiterer Kontakt</span>'
+        : `<span class="faellig ${sch.ueberfaellig ? "ueber" : sch.heuteFaellig ? "heute" : ""}" title="${esc(sch.was)}">${sch.ueberfaellig ? "überfällig: " : sch.heuteFaellig ? "heute: " : ""}${esc(datumDe(sch.faellig))}</span>
+           <div class="sub">${sch.nr ? `${sch.nr}/${C.KONTAKTPLAN.length} ` : ""}${esc(sch.art)}</div>
+           <button type="button" class="erledigt" data-erledigt="${esc(l.id)}" title="${esc(sch.was)}">✓ erledigt</button>`;
       const kontakt = [
         l.telefon ? `<a href="tel:${esc(l.telefon.replace(/\s/g, ""))}">📞 ${esc(l.telefon)}</a>` : "",
         l.email ? `<a href="mailto:${esc(l.email)}">✉️ ${esc(l.email)}</a>` : "",
         l.website ? `<a href="${esc(l.website)}" target="_blank" rel="noopener">🌐 ${esc(l.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : "",
       ].join("") || '<span class="sub">keine Kontaktdaten</span>';
       return `<tr data-id="${esc(l.id)}">
+        <td><button type="button" class="stern ${imDream ? "an" : ""}" data-stern="${esc(l.id)}" title="${imDream ? "Aus der Dream-100-Liste nehmen" : "In die Dream-100-Liste aufnehmen"}">${imDream ? "★" : "☆"}</button></td>
         <td><span class="score ${scoreKlasse(l.score)}" title="${esc(l.gruende.join("\n"))}">${l.score}</span></td>
         <td><a href="#" class="firma" data-open="${esc(l.id)}">${esc(l.name)}</a>${l.kette ? ' <span class="tag kette">Kette</span>' : ""}<div class="sub">${esc(l.adresse)}</div></td>
         <td>${esc(l.branche)}</td>
@@ -167,6 +206,7 @@
         <td class="kontakt">${kontakt}</td>
         <td>${l.werbeform.map((w) => `<span class="tag">${esc(w)}</span>`).join("")}${l.hinweis ? `<div class="sub">${esc(l.hinweis)}</div>` : ""}</td>
         <td><select data-status="${esc(l.id)}">${STATUS.map((s) => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        <td>${faellig}</td>
         <td><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.name + " " + l.adresse + " Wien")}" target="_blank" rel="noopener" title="In Google Maps öffnen">🗺️</a></td>
       </tr>`;
     }).join("");
@@ -195,16 +235,59 @@
   }
 
   // --- Interaktion -----------------------------------------------------
+  function findeLead(id) {
+    return leads.find((x) => x.id === id) || (dreamMap[id] && dreamMap[id].lead);
+  }
+
+  function dreamUmschalten(id) {
+    if (dreamMap[id]) {
+      const n = (dreamMap[id].kontakte || []).length;
+      if (n && !confirm(`${dreamMap[id].lead.name} aus der Dream-100-Liste nehmen? Die ${n} erfassten Kontakte gehen dabei verloren.`)) return;
+      delete dreamMap[id];
+    } else {
+      if (Object.keys(dreamMap).length >= C.DREAM_MAX) { alert(`Die Dream-100-Liste ist voll (${C.DREAM_MAX}). Erst eine Firma herausnehmen.`); return; }
+      const l = findeLead(id) || (aktiv && aktiv.id === id ? aktiv : null);
+      if (!l) return;
+      dreamMap[id] = C.dreamEintrag(l, heute());
+    }
+    speichereDream();
+  }
+
+  function kontaktErledigt(id) {
+    const e = dreamMap[id];
+    const sch = schrittVon(id);
+    if (!e || !sch) return;
+    dreamMap[id] = C.kontaktErfassen(e, heute(), sch.art);
+    speichereDream();
+    if (statusVon(id) === "Neu") {
+      statusMap[id] = Object.assign({}, statusMap[id], { status: "Kontaktiert", datum: heute() });
+      store.set("taxiads.status", statusMap);
+    }
+  }
+
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-open]");
-    if (a) { e.preventDefault(); oeffne(a.dataset.open); }
+    if (a) { e.preventDefault(); oeffne(a.dataset.open); return; }
+    const stern = e.target.closest("[data-stern]");
+    if (stern) { dreamUmschalten(stern.dataset.stern); render(); if (aktiv && aktiv.id === stern.dataset.stern) renderDlgDream(); return; }
+    const erl = e.target.closest("[data-erledigt]");
+    if (erl) { kontaktErledigt(erl.dataset.erledigt); render(); if (aktiv && aktiv.id === erl.dataset.erledigt) renderDlgDream(); }
   });
+  function wechsle(neu) {
+    if (ansicht === neu) return;
+    ansicht = neu;
+    if (neu === "dream") { sortKey = "faellig"; sortDir = 1; } else { sortKey = "score"; sortDir = -1; }
+    render();
+  }
+  $("#ansicht-suche").addEventListener("click", () => wechsle("suche"));
+  $("#ansicht-dream").addEventListener("click", () => wechsle("dream"));
   $("#tabelle tbody").addEventListener("change", (e) => {
     const sel = e.target.closest("[data-status]");
     if (!sel) return;
     const id = sel.dataset.status;
     statusMap[id] = Object.assign({}, statusMap[id], { status: sel.value, datum: new Date().toISOString().slice(0, 10) });
     store.set("taxiads.status", statusMap);
+    if (dreamMap[id]) render();
   });
   document.querySelectorAll("th[data-sort]").forEach((th) => th.addEventListener("click", () => {
     const k = th.dataset.sort;
@@ -215,9 +298,10 @@
   ["#filter-text", "#filter-status", "#filter-kontakt", "#filter-ketten"].forEach((s) => $(s).addEventListener("input", render));
 
   function oeffne(id) {
-    const l = leads.find((x) => x.id === id);
+    const l = findeLead(id);
     if (!l) return;
     aktiv = l;
+    renderDlgDream();
     const { betreff, text } = C.anschreiben(l, absender);
     $("#dlg-titel").textContent = `${l.name} · Score ${l.score}`;
     $("#dlg-gruende").innerHTML = l.gruende.map(esc).join(" · ");
@@ -227,6 +311,34 @@
     updateMail();
     $("#dlg").showModal();
   }
+  function renderDlgDream() {
+    const box = $("#dlg-dream");
+    if (!aktiv) return;
+    const id = aktiv.id;
+    const e = dreamMap[id];
+    if (!e) {
+      box.innerHTML = `<div class="zeile">Nicht in der Dream-100-Liste. <button type="button" data-stern="${esc(id)}">☆ In die Dream-100-Liste</button></div>`;
+      return;
+    }
+    const sch = schrittVon(id);
+    const verlauf = (e.kontakte || []).map((k) => `<li>${esc(datumDe(k.datum))}: ${esc(k.art)}</li>`).join("");
+    box.innerHTML = `
+      <div><b>⭐ Dream 100</b> · seit ${esc(datumDe(e.hinzugefuegt))} · ${(e.kontakte || []).length} von ${C.KONTAKTPLAN.length} Kontakten</div>
+      ${sch ? `<div><b>Nächster Schritt${sch.nr ? ` (${sch.nr}/${C.KONTAKTPLAN.length})` : ""}, ${esc(sch.art)} am ${esc(datumDe(sch.faellig))}:</b> ${esc(sch.was)}</div>` : "<div>Kein weiterer Kontakt geplant (Status „Kein Interesse“).</div>"}
+      ${verlauf ? `<ol>${verlauf}</ol>` : ""}
+      <div class="zeile">
+        ${sch ? `<button type="button" data-erledigt="${esc(id)}">✓ Kontakt erledigt</button>` : ""}
+        <label class="inline">anderer Termin: <input type="date" id="dlg-termin" value="${esc(e.naechsterManuell || "")}"></label>
+        <button type="button" class="link" data-stern="${esc(id)}">aus der Liste nehmen</button>
+      </div>`;
+    $("#dlg-termin").addEventListener("change", (ev) => {
+      dreamMap[id] = Object.assign({}, dreamMap[id], { naechsterManuell: ev.target.value });
+      speichereDream();
+      renderDlgDream();
+      render();
+    });
+  }
+
   function updateMail() {
     if (!aktiv) return;
     const mail = $("#dlg-mail");
@@ -248,11 +360,13 @@
   });
 
   $("#export").addEventListener("click", () => {
-    const blob = new Blob([C.toCsv(sichtbar(), statusMap)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([C.toCsv(sichtbar(), statusMap, dreamMap, heute())], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `taxiads-kunden-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `taxiads-${ansicht === "dream" ? "dream100" : "kunden"}-${heute()}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
+
+  render();
 })();
