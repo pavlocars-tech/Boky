@@ -20,8 +20,8 @@
   // --- Daten ----------------------------------------------------------
   // Erster Start: die zwei bestehenden Kunden laut Vertrag bzw. Rechnungen. Taxi-Nummern bitte prüfen.
   const VERTRAEGE = {
-    maxim: { werbeform: "teil", preis: 200, preis2: 400, preis2Ab: "2027-03-06", start: "2026-09-05", ende: "2028-03-05",
-      notiz: "Vertrag ETOILE Digitale Marketing GmbH, 18 Monate. 200 € bis 05.03.2027, danach 400 € (Vertrag nennt ab 05.04.2027, bitte klären)." },
+    maxim: { werbeform: "teil", ausgabe: 0, preis: 200, preis2: 400, preis2Ab: "2027-03-06", start: "2026-09-05", ende: "2028-03-05",
+      notiz: "Eigene Autos, keine Ausgaben. Vertrag ETOILE Digitale Marketing GmbH, 18 Monate. 200 € bis 05.03.2027, danach 400 € (Vertrag nennt ab 05.04.2027, bitte klären)." },
     pangea: { werbeform: "voll", start: "2026-11-18", ende: "",
       notiz: "TNA Club GmbH. Start laut Rechnung RE2026-PA-1 (ab 18.11.2026), Ende noch offen. Rechnungen über 5 Taxis, hier 10 erfasst." },
   };
@@ -35,8 +35,8 @@
       notiz: "Wiener MOZART Orchester Konzertveranstaltungs GmbH, 9 Monate, Rechnungen 2025-WMN. Am 02.11.2026 gekündigt." },
   ];
   // Maxim alter Vertrag: 12 Monate 05.10.2025–05.10.2026, 5 Autos à 500 € netto, vom neuen Vertrag ab 05.09.2026 abgelöst.
-  const MAXIM_ALT = { id: "maxim-alt", kunde: "Maxim (alter Vertrag)", werbeform: "teil", taxis: [1, 2, 3, 4, 5], preis: 500, start: "2025-10-05", ende: "2026-09-04",
-    notiz: "ETOILE Digitale Marketing GmbH, 12 Monate ab 05.10.2025, Rechnungen 2025-MX. Ab 05.09.2026 neuer Vertrag." };
+  const MAXIM_ALT = { id: "maxim-alt", kunde: "Maxim (alter Vertrag)", werbeform: "teil", taxis: [1, 2, 3, 4, 5], ausgabe: 0, preis: 500, start: "2025-10-05", ende: "2026-09-04",
+    notiz: "Eigene Autos, keine Ausgaben. ETOILE Digitale Marketing GmbH, 12 Monate ab 05.10.2025, Rechnungen 2025-MX. Ab 05.09.2026 neuer Vertrag." };
   // Verschickte Rechnungen 2026 laut Postfach (netto). Status: offen, bezahlt oder unbekannt.
   const RECHNUNGEN = [
       { nr: "2025-MX0011", datum: "2026-05-27", kampagne: "maxim-alt", netto: 2500, leistung: "Monat 11/12, 5 Autos à 500 €", status: "unbekannt" },
@@ -67,7 +67,7 @@
       { nr: "2025-WMN009", datum: "2026-10-26", kampagne: "mozart", netto: 300, leistung: "Monat 9/9, 1 Auto à 300 €", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX." },
   ];
   const START = {
-    stand: 3,
+    stand: 4,
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
       Object.assign({ id: "pangea", kunde: "Pangea", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200 }, VERTRAEGE.pangea),
@@ -101,6 +101,15 @@
     store.set(KEY, daten);
   }
   if (!Array.isArray(daten.rechnungen)) daten.rechnungen = [];
+  // Stand 4: Maxim fährt mit eigenen Autos, daher keine Ausgaben
+  if ((daten.stand || 0) < 4) {
+    daten.kampagnen.filter((k) => k.id === "maxim" || k.id === "maxim-alt").forEach((k) => {
+      k.ausgabe = 0;
+      if (!/Eigene Autos/.test(k.notiz || "")) k.notiz = ("Eigene Autos, keine Ausgaben. " + (k.notiz || "")).trim();
+    });
+    daten.stand = 4;
+    store.set(KEY, daten);
+  }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
 
   let bearbeitet = null; // id der Kampagne im Formular oder null
@@ -380,7 +389,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 3, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 4, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);

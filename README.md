@@ -73,7 +73,7 @@ Vierter Bereich: Belegungsplaner für die 400 Taxis.
   Beim ersten Start sind Maxim (5 Taxis, Vertrag 05.09.2026–05.03.2028, 200 € und ab 06.03.2027 400 € pro Taxi) und Pangea (10 Taxis, ab 18.11.2026, 400 € pro Taxi, 200 € brutto Ausgaben pro Fahrzeug) angelegt,
   Außerdem die beendeten Verträge der Mozart Event Group (09.03.–05.11.2026, 300 € netto pro Auto): Tritschtratsch
   10 Autos (300 € brutto Ausgaben) und 2 Autos sowie Mozart Orchester 1 Auto (je 240 € brutto Ausgaben).
-  Dazu Maxims alter Vertrag (05.10.2025–05.10.2026, 5 Autos à 500 €) und die Liste **Rechnungen** mit allen 2026
+  Dazu Maxims alter Vertrag (05.10.2025–05.10.2026, 5 Autos à 500 €; Maxim fährt mit eigenen Autos, daher keine Ausgaben) und die Liste **Rechnungen** mit allen 2026
   verschickten Rechnungen laut Postfach (Status per Klick: unbekannt, offen, bezahlt; Summe und offene Beträge).
   Die Spalte **Gewinn / Verlust** zeigt pro Kampagne und als Summe das Ergebnis im Kalenderjahr des Stichtags
   (Miete netto minus Ausgaben netto, anteilig nach Tagen, ohne Folierungskosten).
