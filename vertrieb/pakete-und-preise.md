@@ -47,14 +47,28 @@ Beispiele (Monatsbetrag):
 Hinweis: Maxim (5 Taxis) und Pangea (10 Taxis) liegen mit 400 € pro Taxi bereits
 unter Listenpreis. Bei Verlängerungen Richtung Paketpreis (449 € bzw. 399 €) bewegen.
 
-### Einmalige Produktionskosten
+### Einmalige Produktionskosten (Folienprofis, netto)
 
-| Leistung | Preis pro Taxi |
-|---|---|
-| Teilfolierung inkl. Druck und Montage | [ ] |
-| Vollfolierung inkl. Druck und Montage | [ ] |
-| Demontage | [ ] |
-| Gestaltung des Sujets (falls der Kunde keins hat) | [ ] pauschal |
+| Leistung | Preis pro Taxi | Hängt ab von |
+|---|---|---|
+| Teilfolierung (Türen vorne + hinten) inkl. Montage | ca. 500–1.000 € | Plott, Druck oder beides; Fläche in m² |
+| Vollfolierung inkl. Montage | ca. 1.200–2.000 € | Plott, Druck oder beides; Fläche in m²; Dach mit oder ohne (sieht kaum jemand) |
+| Demontage Teilfolierung | ca. 150–250 € | |
+| Demontage Vollfolierung | ca. 200–500 € | |
+| Gestaltung des Sujets (falls der Kunde keins hat) | [ ] pauschal | |
+
+Spartipp für Kunden: Vollfolierung ohne Dach anbieten, das senkt die m² und den Preis.
+
+### Rechenbeispiele inkl. Folierung (Teilfolierung, netto)
+
+| Paket | Miete gesamt | Folierung + Demontage | Gesamt | Pro Monat gerechnet |
+|---|---|---|---|---|
+| Grätzl: 3 Taxis, 6 Monate | 8.982 € | 1.950–3.750 € | ca. 10.900–12.700 € | ca. 1.820–2.120 € |
+| Wien-Präsenz: 10 Taxis, 12 Monate | 53.880 € | 6.500–12.500 € | ca. 60.400–66.400 € | ca. 5.030–5.530 € |
+| Event: 5 Taxis, 1 Monat | 2.995 € | 3.250–6.250 € | ca. 6.250–9.250 € | – |
+
+**Achtung Event:** Bei 1 Monat kostet die Folierung mehr als die Miete. Deshalb bei Events
+möglichst einfach produzieren (nur Plott oder kleiner Druck) oder 2 Monate Laufzeit anbieten.
 
 Tipp: Ab 12 Monaten Laufzeit die Produktion auf die Monate aufteilen
 („alles inklusive, X € pro Monat“). Das senkt die Einstiegshürde stark.
@@ -76,4 +90,3 @@ Zusätzlich: **ein Musterauto** mit Taxiads-Eigenwerbung folieren
 ## Offene Punkte
 
 - Screen-Software reparieren oder ersetzen (ca. 20 Geräte), danach Preis pro Screen festlegen.
-- Preisliste von Folienprofis für Taxiads-Kunden eintragen (Teil-, Vollfolierung, Demontage).

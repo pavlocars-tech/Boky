@@ -19,7 +19,7 @@ Punkte mit **(Claude)** bereitet Claude vor.
 - [x] Klären: Ist die Folierung (Druck + Montage) in 499 € / 749 € enthalten oder extra? → extra
 - [x] Klären: Darf jedes der 400 Taxis voll foliert werden? → ja
 - [x] Pilotfrist bestätigen → 31. März 2027
-- [ ] Preisliste von Folienprofis für Taxiads-Kunden festlegen (Teil-, Vollfolierung, Demontage)
+- [x] Preisliste von Folienprofis für Taxiads-Kunden festlegen (Teil-, Vollfolierung, Demontage)
 - [ ] Optional: Entscheiden, ob eigene Taxis mit Taxiads-Werbung foliert werden (Sujet: „Hier könnte Ihre Firma fahren“)
 - [x] **(Claude)** Liste der Wiener Bälle und Events (vertrieb/event-akquise.md; Kontakte noch offen)
 - [x] **(Claude)** Event-Mail und Telefonleitfaden (mit Einwänden)

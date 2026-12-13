@@ -39,7 +39,8 @@ Vienna City Marathon (April), Eröffnungen von Lokalen und Geschäften.
 > Unser Vorschlag für den [Ballname]:
 > - 5 Taxis mit Ihrem Ballmotiv an den Türen
 > - Laufzeit: 4 Wochen bis zum Ballabend
-> - 599 € pro Taxi und Monat (netto), zzgl. einmalig Folierung
+> - 599 € pro Taxi und Monat (netto), zzgl. einmalig Folierung und Montage durch unseren Partner Folienprofis
+>   (Teilfolierung der Türen ab ca. 500 € pro Taxi)
 >
 > Damit die Taxis rechtzeitig fahren, bräuchten wir Ihre Zusage bis [Datum, ca. 3 Wochen vor Start].
 >
