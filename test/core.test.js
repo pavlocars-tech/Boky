@@ -121,3 +121,26 @@ test("Dream 100: nach dem Plan, Kunde, kein Interesse, Übersicht, CSV", () => {
   assert.match(csv, /;ja;0;2027-01-11;E-Mail: /);
   assert.doesNotMatch(C.toCsv([immo], {}), /Dream 100/);
 });
+
+test("Mitarbeiter-Liste als Excel und Aufteilen", () => {
+  const X = require("../js/xlsx.js");
+  const leads = C.parseErgebnisse(fixture, []);
+  const teile = C.aufteilen(leads, ["Anna", "Ben"]);
+  assert.deepStrictEqual(teile.Anna.map((l) => l.name), ["Prater Immobilien", "Burger King"]);
+  assert.deepStrictEqual(teile.Ben.map((l) => l.name), ["Club Nacht"]);
+  assert.strictEqual(C.aufteilen(leads, ["Anna", "Ben"], 1).Anna.length, 1);
+  assert.strictEqual(C.aufteilen(leads, ["Anna", "Ben"], 1).Ben.length, 1);
+  const mappe = C.mitarbeiterMappe(leads, { [leads[0].id]: { status: "Interessiert", notiz: "Chef: Hr. Maier" } }, { mitarbeiter: "Anna", heute: "2026-12-14", bis: "2026-12-18" });
+  const zeile = mappe.sheets[0].rows[0];
+  assert.strictEqual(zeile[2], "Prater Immobilien");
+  assert.strictEqual(zeile[10], "Anna");
+  assert.strictEqual(zeile[11], "Interessiert");
+  assert.strictEqual(zeile[14], "Chef: Hr. Maier");
+  assert.strictEqual(zeile[16], leads[0].id);
+  assert.match(mappe.sheets[1].rows[1][0], /bis 18\.12\.2026/);
+  const bytes = X.build(mappe);
+  assert.strictEqual(bytes[0], 0x50); // "PK"
+  assert.strictEqual(bytes[1], 0x4b);
+  assert.strictEqual(X.spalte(0), "A");
+  assert.strictEqual(X.spalte(26), "AA");
+});

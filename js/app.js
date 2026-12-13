@@ -103,6 +103,11 @@
     if (!bezirke.length) { st.textContent = "Bitte mindestens einen Bezirk wählen."; st.classList.add("err"); return; }
     store.set("taxiads.auswahl", { branchen, bezirke });
     $("#suchen").disabled = true;
+    const balken = $("#fortschritt .balken");
+    const spiegeln = new MutationObserver(() => { $("#fortschritt .fortschritt-text").textContent = st.textContent; });
+    spiegeln.observe(st, { childList: true, characterData: true, subtree: true });
+    $("#fortschritt").hidden = false;
+    balken.style.width = "2%";
     // Ein Bezirk pro Abfrage: kleine Abfragen laufen nie ins Zeitlimit des
     // Servers, und man sieht den Fortschritt.
     const elemente = [];
@@ -110,6 +115,7 @@
     try {
       for (let i = 0; i < bezirke.length; i++) {
         st.textContent = `Suche läuft… Bezirk ${i + 1} von ${bezirke.length}: ${bezirke[i]}`;
+        balken.style.width = `${Math.max(2, Math.round((i / bezirke.length) * 100))}%`;
         let ok = false;
         for (let versuch = 0; versuch < 3 && !ok; versuch++) {
           if (versuch) {
@@ -123,6 +129,7 @@
           } catch (e) { letzterServerFehler = e.message; }
         }
         if (!ok) fehler.push(bezirke[i]);
+        balken.style.width = `${Math.round(((i + 1) / bezirke.length) * 100)}%`;
         leads = C.parseErgebnisse({ elements: elemente }, bezirke);
         render();
       }
@@ -133,6 +140,7 @@
       }
     } finally {
       $("#suchen").disabled = false;
+      setTimeout(() => { spiegeln.disconnect(); $("#fortschritt").hidden = true; balken.style.width = "0"; }, 800);
     }
   }
   $("#suchen").addEventListener("click", () => { $("#leer").dataset.gesucht = "1"; wechsle("suche"); suchen(); });
@@ -181,6 +189,7 @@
     $("#leer").hidden = gesamt > 0;
     $("#tabelle").hidden = gesamt === 0;
     $("#export").disabled = !gesamt;
+    $("#mitarbeiter-export").disabled = !gesamt;
     if (!gesamt) {
       $("#summary").textContent = "";
       $("#leer").innerHTML = ansicht === "dream"
@@ -217,7 +226,7 @@
         <td>${esc(l.bezirk || "–")}</td>
         <td class="kontakt">${kontakt}</td>
         <td>${l.werbeform.map((w) => `<span class="tag">${esc(w)}</span>`).join("")}${l.hinweis ? `<div class="sub">${esc(l.hinweis)}</div>` : ""}</td>
-        <td><select data-status="${esc(l.id)}">${STATUS.map((s) => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        <td><select data-status="${esc(l.id)}">${STATUS.map((s) => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select>${(statusMap[l.id] || {}).mitarbeiter ? `<div class="zugeteilt" title="Zugeteilt am ${esc(datumDe((statusMap[l.id] || {}).zugeteilt))}">→ ${esc(statusMap[l.id].mitarbeiter)}</div>` : ""}</td>
         <td>${faellig}</td>
         <td><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.name + " " + l.adresse + " Wien")}" target="_blank" rel="noopener" title="In Google Maps öffnen">🗺️</a></td>
       </tr>`;
@@ -245,7 +254,7 @@
     map.invalidateSize();
     markerLayer.clearLayers();
     pts.forEach((l) => {
-      const farbe = l.score >= 75 ? "#1f8a4c" : l.score >= 55 ? "#ffc72c" : "#999";
+      const farbe = l.score >= 75 ? "#1f8a4c" : l.score >= 55 ? "#23afff" : "#999";
       L.circleMarker([l.lat, l.lon], { radius: 7, color: "#141414", weight: 1, fillColor: farbe, fillOpacity: 0.9 })
         .bindPopup(`<b>${esc(l.name)}</b><br>${esc(l.branche)} · Score ${l.score}<br><a href="#" data-open="${esc(l.id)}">Anschreiben öffnen</a>`)
         .addTo(markerLayer);
@@ -385,6 +394,64 @@
     a.download = `taxiads-${ansicht === "dream" ? "dream100" : "kunden"}-${heute()}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  
+  // --- Liste für Mitarbeiter (Excel) ------------------------------------
+  function exportNamen() {
+    return $("#exp-namen").value.split(/[,;]/).map((n) => n.trim()).filter(Boolean)
+      .filter((n, i, arr) => arr.indexOf(n) === i);
+  }
+  function exportAuswahl() {
+    let liste = sichtbar().slice().sort((a, b) => b.score - a.score);
+    if ($("#exp-offen").checked) liste = liste.filter((l) => !["Kunde", "Kein Interesse"].includes(statusVon(l.id)));
+    if ($("#exp-kontakt").checked) liste = liste.filter((l) => l.telefon || l.email);
+    if ($("#exp-frei").checked) liste = liste.filter((l) => !(statusMap[l.id] || {}).mitarbeiter);
+    const namen = exportNamen();
+    const anzahl = parseInt($("#exp-anzahl").value, 10) || 0;
+    if (!namen.length) return [{ name: "", leads: anzahl ? liste.slice(0, anzahl) : liste }];
+    const teile = C.aufteilen(liste, namen, anzahl);
+    return namen.map((n) => ({ name: n, leads: teile[n] }));
+  }
+  function exportVorschau() {
+    const pakete = exportAuswahl();
+    const summe = pakete.reduce((s, p) => s + p.leads.length, 0);
+    $("#exp-vorschau").innerHTML = summe
+      ? pakete.map((p) => `<b>${esc(p.name || "Liste")}</b>: ${p.leads.length} Firmen`).join(" · ") + (pakete.length > 1 ? ` (reihum verteilt, damit jeder gute Leads bekommt)` : "")
+      : "Keine Firmen passen zu dieser Auswahl.";
+    $("#exp-los").disabled = !summe;
+  }
+  ["#exp-namen", "#exp-anzahl", "#exp-offen", "#exp-kontakt", "#exp-frei"].forEach((sel) => $(sel).addEventListener("input", exportVorschau));
+  $("#mitarbeiter-export").addEventListener("click", () => {
+    if (!$("#exp-bis").value) $("#exp-bis").value = C.arbeitstag(C.plusTage(heute(), 7));
+    exportVorschau();
+    $("#dlg-export").showModal();
+  });
+  function herunterladen(bytes, dateiname) {
+    const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = dateiname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("#exp-los").addEventListener("click", () => {
+    const pakete = exportAuswahl().filter((p) => p.leads.length);
+    const tag = heute();
+    pakete.forEach((p, i) => {
+      const mappe = C.mitarbeiterMappe(p.leads, statusMap, { mitarbeiter: p.name, heute: tag, bis: $("#exp-bis").value, absender });
+      const datei = `Taxiads-Anrufliste${p.name ? "-" + p.name.replace(/[^\wÄÖÜäöüß-]+/g, "_") : ""}-${tag}.xlsx`;
+      // mehrere Dateien leicht versetzt, sonst blockt der Browser manche Downloads
+      setTimeout(() => herunterladen(TaxiadsXlsx.build(mappe), datei), i * 600);
+      if (p.name && $("#exp-merken").checked) {
+        p.leads.forEach((l) => { statusMap[l.id] = Object.assign({}, statusMap[l.id], { mitarbeiter: p.name, zugeteilt: tag }); });
+      }
+    });
+    store.set("taxiads.status", statusMap);
+    $("#dlg-export").close();
+    render();
   });
 
   render();

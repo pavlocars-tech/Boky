@@ -303,11 +303,11 @@
   /* CSV für Excel (Semikolon, UTF-8 mit BOM). */
   /* Mit dream (und heute) kommen Spalten für die Dream-100-Liste dazu. */
   function toCsv(leads, status, dream, heute) {
-    const kopf = ["Score", "Name", "Branche", "Bezirk", "Adresse", "Telefon", "E-Mail", "Website", "Empfohlene Werbeform", "Kette", "Status", "Notiz", "OSM"];
+    const kopf = ["Score", "Name", "Branche", "Bezirk", "Adresse", "Telefon", "E-Mail", "Website", "Empfohlene Werbeform", "Kette", "Status", "Notiz", "OSM", "Mitarbeiter"];
     if (dream) kopf.push("Dream 100", "Kontakte", "Nächster Kontakt", "Nächster Schritt");
     const rows = leads.map((l) => {
       const s = (status && status[l.id]) || {};
-      const zeile = [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", "https://www.openstreetmap.org/" + l.id];
+      const zeile = [l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email, l.website, l.werbeform.join(" / "), l.kette ? "ja" : "nein", s.status || "Neu", s.notiz || "", "https://www.openstreetmap.org/" + l.id, s.mitarbeiter || ""];
       return dream ? zeile.concat(csvZeileDream(l, dream, status, heute)) : zeile;
     });
     return "﻿" + [kopf, ...rows].map((r) => r.map(csvZelle).join(";")).join("\r\n");
@@ -410,7 +410,95 @@
     return ["ja", (e.kontakte || []).length, s ? s.faellig : "", s ? `${s.art}: ${s.was}` : ""];
   }
 
+  /*
+   * Excel-Liste für Mitarbeiter: Firmendaten plus gelbe Spalten zum Ausfüllen
+   * (Status als Auswahlliste) und ein Blatt mit Anleitung und Gesprächsleitfaden.
+   * Ergebnis ist die Beschreibung für TaxiadsXlsx.build().
+   */
+  const STATUSWERTE = ["Neu", "Kontaktiert", "Interessiert", "Kunde", "Kein Interesse"];
+
+  function mitarbeiterMappe(leads, status, opts) {
+    const o = Object.assign({ mitarbeiter: "", heute: "", bis: "", absender: STANDARD_ABSENDER }, opts || {});
+    const a = Object.assign({}, STANDARD_ABSENDER, o.absender || {});
+    const datum = (iso) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.${iso.slice(0, 4)}` : "";
+    const columns = [
+      { header: "Nr", width: 5 },
+      { header: "Score", width: 7 },
+      { header: "Firma", width: 30, wrap: true },
+      { header: "Branche", width: 20, wrap: true },
+      { header: "Bezirk", width: 16 },
+      { header: "Adresse", width: 28, wrap: true },
+      { header: "Telefon", width: 18 },
+      { header: "E-Mail", width: 28 },
+      { header: "Website", width: 26 },
+      { header: "Empfohlen", width: 24, wrap: true },
+      { header: "Mitarbeiter", width: 14, fill: true },
+      { header: "Status", width: 15, fill: true },
+      { header: "Datum Kontakt", width: 14, fill: true },
+      { header: "Ansprechpartner", width: 20, fill: true },
+      { header: "Ergebnis / Notiz", width: 42, fill: true, wrap: true },
+      { header: "Nächster Termin", width: 15, fill: true },
+      { header: "ID (nicht ändern)", width: 16 },
+    ];
+    const rows = leads.map((l, i) => {
+      const s = (status && status[l.id]) || {};
+      return [i + 1, l.score, l.name, l.branche, l.bezirk, l.adresse, l.telefon, l.email,
+        (l.website || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), (l.werbeform || []).join(" / "),
+        o.mitarbeiter, s.status || "Neu", "", "", s.notiz || "", "", l.id];
+    });
+    const pilot = ANGEBOT.pilotAktiv
+      ? ` Pilotangebot: Die ersten ${ANGEBOT.pilotPlaetze} Wiener Betriebe, die bis ${ANGEBOT.pilotBis} starten, bekommen im ersten Jahr ${ANGEBOT.pilotRabatt} % Rabatt.` : "";
+    const T = 5; // Titelstil
+    const text = (t, stil) => { const r = [t]; if (stil != null) r.style = [stil]; return r; };
+    const anleitung = [
+      text(`Taxiads – Anrufliste${o.mitarbeiter ? " für " + o.mitarbeiter : ""}`, T),
+      text(`Erstellt am ${datum(o.heute)}, ${leads.length} Firmen.${o.bis ? ` Bitte ausgefüllt bis ${datum(o.bis)} an ${a.email} zurückschicken.` : ` Ausgefüllt bitte an ${a.email} zurückschicken.`}`),
+      text(""),
+      text("So füllst du die Liste aus", T),
+      text("1. Blatt „Leads“: Nur die gelben Spalten ausfüllen – Status (Auswahlliste), Datum Kontakt, Ansprechpartner, Ergebnis / Notiz, Nächster Termin."),
+      text("2. Die Spalte „ID“ nicht ändern, damit wir die Liste wieder einlesen können. Mit dem Filter in der Kopfzeile kannst du nach Bezirk oder Branche sortieren."),
+      text("3. Status: Kontaktiert = gesprochen oder Mail geschickt · Interessiert = will Angebot oder Termin · Kunde = unterschrieben · Kein Interesse = klares Nein."),
+      text("4. Nicht erreicht? Status lassen, in „Ergebnis / Notiz“ „nicht erreicht“ und das Datum schreiben und später nochmal anrufen (am besten 9–11 Uhr)."),
+      text(""),
+      text("Gesprächsleitfaden", T),
+      text("Einstieg: „Grüß Gott, [dein Name] von Taxiads. Ist jetzt ein schlechter Moment für zwei Minuten?“"),
+      text("Erst fragen, dann erzählen: Wie kommen Ihre Kunden heute auf Sie? Wo werben Sie derzeit? Was bringt Ihnen ein neuer Auftrag im Schnitt?"),
+      text("Kern: Ein Taxi mit Ihrer Werbung fährt über 10.000 km im Monat durch Wien, rund um die Uhr, und kommt auf über 300.000 Sichtkontakte im Monat."),
+      text(`Preise (netto, pro Taxi und Monat): Teilfolierung ab ${ANGEBOT.preise.teil} €, Vollfolierung ab ${ANGEBOT.preise.voll} €. Folierung und Montage einmalig extra.${pilot}`),
+      text("Einwand „zu teuer“: „Wie müsste so ein Angebot aussehen, damit es für Sie passt?“ – oder kleiner starten, z. B. mit 3 Taxis."),
+      text("Einwand „Bringt das was?“: „In London werben Marken wie Disney+, Samsung und Netflix seit Jahren auf Taxis – genau dort, wo die Kunden unterwegs sind.“"),
+      text("Einwand „Schicken Sie mal was“: „Mache ich heute noch. Darf ich am Donnerstag kurz nachfragen?“"),
+      text("Ende: Immer einen nächsten Schritt ausmachen (Angebot schicken, Rückruf am …) und unter „Nächster Termin“ eintragen."),
+      text(""),
+      text(`Fragen? ${a.name}, ${a.telefon}, ${a.email}`),
+    ];
+    return {
+      sheets: [
+        { name: "Leads", columns, rows, freeze: true, autofilter: true, lists: [{ col: 11, values: STATUSWERTE, extraRows: 200 }] },
+        { name: "Anleitung", columns: [{ header: "", width: 120, wrap: true }], rows: anleitung, noHeader: true },
+      ],
+    };
+  }
+
+  /* Verteilt Leads reihum auf Mitarbeiter, damit jeder gute und weniger gute bekommt.
+     proKopf (optional) begrenzt die Anzahl je Mitarbeiter. */
+  function aufteilen(leads, namen, proKopf) {
+    const out = {};
+    namen.forEach((n) => { out[n] = []; });
+    if (!namen.length) return out;
+    const max = proKopf > 0 ? proKopf : Infinity;
+    let i = 0;
+    for (const l of leads) {
+      if (namen.every((n) => out[n].length >= max)) break;
+      const n = namen[i % namen.length];
+      out[n].push(l);
+      i++;
+    }
+    return out;
+  }
+
   return {
+    STATUSWERTE, mitarbeiterMappe, aufteilen,
     BEZIRKE, BRANCHEN, WERBEFORMEN, ANGEBOT, STANDARD_ABSENDER, buildQuery, bezirkAusPlz, parseErgebnisse, bewerte, anschreiben, toCsv,
     DREAM_MAX, KONTAKTPLAN, PAUSEN, plusTage, arbeitstag, dreamEintrag, naechsterSchritt, kontaktErfassen, dreamUebersicht,
   };

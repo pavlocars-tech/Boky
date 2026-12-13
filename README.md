@@ -22,7 +22,12 @@ Findet in Wien Firmen, die gut zu Taxiwerbung von [Taxiads](https://www.taxiads.
 6. **Status und Notizen** pro Firma (Neu, Kontaktiert, Interessiert, Kunde, Kein Interesse),
    gespeichert im Browser.
 7. **Karte** aller Treffer und **CSV-Export für Excel**.
-8. **Dream 100**: Mit dem Stern ☆ vor einer Firma kommt sie in die Liste der 100 besten Wunschkunden
+8. **Liste für Mitarbeiter (Excel)**: Exportiert die angezeigten Firmen als `.xlsx` zum Ausfüllen.
+   Mehrere Namen mit Komma eingeben, dann bekommt jeder eine eigene Datei; die Firmen werden reihum verteilt
+   (jeder bekommt gute Leads). Blaue Spalten zum Ausfüllen (Status als Auswahlliste, Datum, Ansprechpartner,
+   Ergebnis, nächster Termin), zweites Blatt mit Anleitung und Gesprächsleitfaden. Zugeteilte Firmen werden im
+   Kunden-Finder vermerkt („→ Anna“), damit niemand dieselbe Firma zweimal bekommt.
+9. **Dream 100**: Mit dem Stern ☆ vor einer Firma kommt sie in die Liste der 100 besten Wunschkunden
    (Methode nach Chet Holmes, siehe [`vertrieb/verkaufen-von-den-besten.md`](vertrieb/verkaufen-von-den-besten.md)).
    Jede Firma bekommt über rund 8 Wochen 8 Kontakte (Mail, Anruf, Foto, Rechenbeispiel, Besuch …).
    Der Reiter „⭐ Dream 100“ zeigt, wer heute dran oder überfällig ist und was zu tun ist.
@@ -64,3 +69,9 @@ npm test
 
 © OpenStreetMap-Mitwirkende (ODbL), abgefragt über die Overpass API. Nicht jede Firma hat in
 OpenStreetMap Telefon oder E-Mail eingetragen; für diese gibt es den Google-Maps-Link in der Tabelle.
+
+## Gestaltung
+
+Farben, Logo und Schriften folgen der Taxi-Ads-CI von [taxiads.at](https://www.taxiads.at): Blau `#23AFFF`,
+Schwarz, Weiß; Schriften Radio Canada und Inter (lokal in `vendor/fonts`, SIL Open Font License, ohne Google-Server).
+Logo und Favicon liegen in `img/`. Karte: [basemap.at](https://www.basemap.at) (CC BY 4.0).

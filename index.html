@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taxiads Kunden-Finder</title>
+  <link rel="icon" href="img/favicon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="logo">TAXI<b>ADS</b></span> Kunden-Finder</div>
+    <div class="brand"><img src="img/taxiads-logo.png" alt="Taxi Ads" class="logo"> <span>Kunden-Finder</span></div>
     <div class="claim">Passende Werbekunden für Taxiwerbung in Wien finden</div>
   </header>
 
@@ -66,6 +67,11 @@
         <label class="inline"><input id="filter-kontakt" type="checkbox"> nur mit Telefon/E-Mail</label>
         <label class="inline"><input id="filter-ketten" type="checkbox"> Ketten ausblenden</label>
         <button id="export" type="button" disabled>CSV für Excel</button>
+        <button id="mitarbeiter-export" type="button" class="primary" disabled>Liste für Mitarbeiter</button>
+      </div>
+      <div id="fortschritt" class="fortschritt-box" hidden>
+        <div class="fortschritt-text"></div>
+        <div class="fortschritt"><div class="balken"></div></div>
       </div>
       <div id="summary" class="summary"></div>
       <div id="map" class="map" hidden></div>
@@ -111,7 +117,34 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-export">
+    <form method="dialog" class="dlg">
+      <h3>Anrufliste für Mitarbeiter (Excel)</h3>
+      <p class="sub">Exportiert die Firmen, die gerade angezeigt werden (Filter und Reiter gelten), als Excel-Datei.
+        Die Mitarbeiter füllen die blauen Spalten aus: Status (Auswahl), Datum, Ansprechpartner, Ergebnis, nächster Termin.
+        Ein zweites Blatt enthält Anleitung und Gesprächsleitfaden.</p>
+      <label>Mitarbeiter (mehrere mit Komma trennen, dann bekommt jeder eine eigene Datei)
+        <input id="exp-namen" placeholder="z. B. Anna, Ben"></label>
+      <div class="zwei">
+        <label>Firmen pro Mitarbeiter (leer = alle aufteilen)
+          <input id="exp-anzahl" type="number" min="1" placeholder="z. B. 50"></label>
+        <label>Zurück bis
+          <input id="exp-bis" type="date"></label>
+      </div>
+      <label class="inline"><input id="exp-offen" type="checkbox" checked> ohne „Kunde“ und „Kein Interesse“</label>
+      <label class="inline"><input id="exp-kontakt" type="checkbox" checked> nur Firmen mit Telefon oder E-Mail</label>
+      <label class="inline"><input id="exp-frei" type="checkbox" checked> nur Firmen, die noch keinem Mitarbeiter zugeteilt sind</label>
+      <label class="inline"><input id="exp-merken" type="checkbox" checked> Firmen im Kunden-Finder als zugeteilt vermerken</label>
+      <div id="exp-vorschau" class="gruende"></div>
+      <div class="dlg-actions">
+        <button value="close">Abbrechen</button>
+        <button type="button" id="exp-los" class="primary">Excel herunterladen</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/xlsx.js"></script>
   <script src="js/core.js"></script>
   <script src="js/app.js"></script>
 </body>
