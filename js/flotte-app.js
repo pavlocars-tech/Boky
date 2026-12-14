@@ -23,7 +23,7 @@
     maxim: { werbeform: "teil", ausgabe: 0, preis: 200, preis2: 400, preis2Ab: "2027-03-06", start: "2026-09-05", ende: "2028-03-05",
       notiz: "Eigene Autos, keine Ausgaben. Vertrag ETOILE Digitale Marketing GmbH, 18 Monate. 200 € bis 05.03.2027, danach 400 € (Vertrag nennt ab 05.04.2027, bitte klären)." },
     pangea: { werbeform: "voll", start: "2026-11-18", ende: "",
-      notiz: "TNA Club GmbH. Start laut Rechnung RE2026-PA-1 (ab 18.11.2026), Ende noch offen. Rechnungen über 5 Taxis, hier 10 erfasst." },
+      notiz: "TNA Club GmbH. Start laut Rechnung RE2026-PA-1 (ab 18.11.2026), Ende noch offen. 10 Autos bestätigt (Dezember 2026). Die Rechnungen PA-1 und PA-2 verrechnen aber nur 5 Autos à 400 €." },
   };
   // Mozart Event Group: 9-Monatsvertrag 09.03.–05.11.2026, 300 € netto pro Auto, am 02.11.2026 gekündigt (Rechnungen 4–9 im Postfach).
   const MOZART = [
@@ -146,7 +146,7 @@
     return Object.assign(x, { status: "bezahlt", notiz: x.notiz ? `${x.notiz} ${hinweis}` : hinweis });
   };
   const START = {
-    stand: 13,
+    stand: 14,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -257,6 +257,13 @@
     const ids = ["dotmedia-1", "dotmedia-2", "dotmedia-3", "mirage-amazon-13", "mirage-amazon-14", "mirage-amazon-15", "mirage-hot-2025-06"];
     AUSGABEN_KONTO.filter((x) => ids.includes(x.id)).forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
     daten.stand = 13;
+    store.set(KEY, daten);
+  }
+  // Stand 14: Pangea hat 10 Autos (bestätigt), Hinweis auf die Rechnungen über nur 5 Autos
+  if ((daten.stand || 0) < 14) {
+    const k = daten.kampagnen.find((x) => x.id === "pangea");
+    if (k && (k.notiz || "").includes("Rechnungen über 5 Taxis, hier 10 erfasst.")) k.notiz = k.notiz.replace("Rechnungen über 5 Taxis, hier 10 erfasst.", "10 Autos bestätigt (Dezember 2026). Die Rechnungen PA-1 und PA-2 verrechnen aber nur 5 Autos à 400 €.");
+    daten.stand = 14;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -598,7 +605,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 13, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 14, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
