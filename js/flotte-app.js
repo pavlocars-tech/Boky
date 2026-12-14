@@ -161,8 +161,26 @@
       notiz: "Zahlung 3.000 € brutto von ETOILE am 21.05.2026 laut BAWAG-Auszug. Zahlungsgrund nennt nochmals „Re. 2025-MX009“, gemeint ist wohl MX0010." });
     return liste;
   };
+  // Stand 16 (Angaben Dezember 2026): MX004/MX005 bezahlt (BAWAG-Auszug ab 20.10.2025 fehlt, Datum geschätzt),
+  // Folierung Pangea (PATEM + bar an die Folierer), MAC Hoffmann 2 Autos für 1 Monat.
+  const RECHNUNGEN_16 = [
+    { nr: "2025-MX004", datum: "2025-11-10", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Angabe", notiz: "Laut Angabe bezahlt. Datum geschätzt, der BAWAG-Auszug ab 20.10.2025 fehlt noch." },
+    { nr: "2025-MX005", datum: "2025-12-10", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Angabe", notiz: "Laut Angabe bezahlt. Datum geschätzt, der BAWAG-Auszug ab 20.10.2025 fehlt noch." },
+  ];
+  const AUSGABEN_16 = [
+    { id: "pangea-patem", datum: "2026-11-23", lieferant: "PATEM Werbetechnik", text: "Folierung Pangea", nr: "RE-1023", brutto: 4620, ust: 20, projekt: "Pangea", status: "bezahlt", notiz: "Laut Erste-Bank-Auszug." },
+    { id: "pangea-folierer-bar", datum: "", jahr: 2026, lieferant: "Folierer (bar)", text: "Folierung Pangea, bar bezahlt", nr: "", brutto: 4000, ust: 0, projekt: "Pangea", status: "bezahlt", notiz: "Bar bezahlt, ohne Rechnung und ohne Datum." },
+  ];
+  const korrektur16 = (d) => {
+    RECHNUNGEN_16.forEach((x) => { if (!d.rechnungen.some((y) => y.nr === x.nr)) d.rechnungen.push(Object.assign({}, x)); });
+    AUSGABEN_16.forEach((x) => { if (!d.ausgaben.some((y) => y.id === x.id)) d.ausgaben.push(Object.assign({}, x)); });
+    const mac = d.rechnungen.find((r) => r.nr === "2025-MAC001");
+    if (mac && mac.leistung === "Taxiwerbung") { mac.leistung = "2 Autos für 1 Monat à 500 €"; mac.notiz += " Vereinbart waren laut Angabe 2 Autos à 500 € für einen Monat (1.000 € netto), gezahlt wurden 3.000 € brutto: bitte prüfen."; }
+    const pg = d.kampagnen.find((k) => k.id === "pangea");
+    if (pg && !pg.projekt) pg.projekt = "Pangea";
+  };
   const START = {
-    stand: 15,
+    stand: 16,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -173,6 +191,7 @@
     rechnungen: RECHNUNGEN.concat(RECHNUNGEN_KONTO).map((x) => (BEZAHLT_KONTO.some(([n, d]) => n === x.nr && d === x.datum) ? Object.assign({}, x, { status: "bezahlt" }) : Object.assign({}, x))).map(erstePruefen),
   };
   START.rechnungen = korrektur15(START.rechnungen);
+  korrektur16(START);
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
   // Pangea: 200 € brutto Ausgaben pro Fahrzeug und Monat nachtragen, falls noch nicht erfasst
@@ -286,6 +305,11 @@
   if ((daten.stand || 0) < 15) {
     daten.rechnungen = korrektur15(daten.rechnungen);
     daten.stand = 15;
+    store.set(KEY, daten);
+  }
+  if ((daten.stand || 0) < 16) {
+    korrektur16(daten);
+    daten.stand = 16;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -627,7 +651,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 15, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 16, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
