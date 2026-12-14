@@ -182,12 +182,14 @@
   // Stand 18: neues Büro Oberlaaer Straße 331 (Area Octa GmbH) laut Erste-Bank-Auszug vom 23.11.2026
   const AUSGABEN_18 = [
     { id: "buero-oberlaa-miete-2026-12", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Miete 12/2026", nr: "", brutto: 3797.65, ust: 20, status: "bezahlt", notiz: "Laut Erste-Bank-Auszug. USt 20 % angenommen." },
-    { id: "buero-oberlaa-kaution", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Kaution (Anteil Taxiads)", nr: "", brutto: 4610.15, ust: 0, status: "bezahlt",
-      notiz: "Kaution 11.500 € an Area Octa, abzüglich Anteil PATEM Werbetechnik 1.334,10 € und Anteil CORY PRODUCTION KG 5.555,75 € (beide am selben Tag überwiesen). Kaution ist rückzahlbar." },
+    { id: "buero-oberlaa-kaution", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Kaution", nr: "", brutto: 11500, ust: 0, status: "bezahlt",
+      notiz: "Kaution an Area Octa laut Erste-Bank-Auszug. Rückzahlbar. Anteile von Cory und PATEM siehe eigene Zeile." },
+    { id: "buero-oberlaa-anteile", datum: "2026-11-23", lieferant: "Cory + PATEM", text: "Anteile am Büro Oberlaa (Kaution und 1 Monatsmiete)", nr: "", brutto: -14569.85, ust: 0, status: "bezahlt",
+      notiz: "Von den Partnern überwiesen, am 23.11.2026 laut Erste-Bank-Auszug: CORY PRODUCTION KG 7.300 € + 5.555,75 €, PATEM Werbetechnik 1.334,10 € + 380 €, für die Kaution und eine Monatsmiete. Zieht die Bürokosten für Taxiads ab." },
     { id: "buero-oberlaa-gebuehr", datum: "2026-11-23", lieferant: "Area Octa", text: "Finanzamt-Vergebührung Mietvertrag", nr: "", brutto: 1841.43, ust: 0, status: "bezahlt", notiz: "Laut Erste-Bank-Auszug." },
   ];
   const START = {
-    stand: 19,
+    stand: 20,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -338,6 +340,16 @@
     const neu = AUSGABEN_18.find((a) => a.id === "buero-oberlaa-kaution");
     if (k && Number(k.brutto) === 5944.25) Object.assign(k, { brutto: neu.brutto, notiz: neu.notiz });
     daten.stand = 19;
+    store.set(KEY, daten);
+  }
+  // Stand 20: Kaution wieder voll, Anteile von Cory und PATEM als eigene Zeile (Gutschrift)
+  if ((daten.stand || 0) < 20) {
+    const k = daten.ausgaben.find((a) => a.id === "buero-oberlaa-kaution");
+    const neu = AUSGABEN_18.find((a) => a.id === "buero-oberlaa-kaution");
+    if (k && Number(k.brutto) === 4610.15) Object.assign(k, { brutto: neu.brutto, text: neu.text, notiz: neu.notiz });
+    const an = AUSGABEN_18.find((a) => a.id === "buero-oberlaa-anteile");
+    if (!daten.ausgaben.some((a) => a.id === an.id)) daten.ausgaben.push(Object.assign({}, an));
+    daten.stand = 20;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -679,7 +691,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 19, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 20, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
