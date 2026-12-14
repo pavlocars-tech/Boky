@@ -145,8 +145,24 @@
     const hinweis = `Zahlungseingang ${t[2]} laut Erste-Bank-Auszug.`;
     return Object.assign(x, { status: "bezahlt", notiz: x.notiz ? `${x.notiz} ${hinweis}` : hinweis });
   };
+  // Korrektur nach den BAWAG-Belegen 2026 (Zahlungsgrund und Auftraggeber): Maxim-Zahlungen den Rechnungen MX006–MX0011
+  // zuordnen, 09.04. war MAC Hoffmann (2025-MAC001), 18.06. war MX0011 (sonst doppelt), 21.05. fehlte, Mozart Monate 5–7 bezahlt.
+  const korrektur15 = (liste) => {
+    const mx = { "MX Zahlung 13.01.": "2025-MX006", "MX Zahlung 10.02.": "2025-MX007", "MX Zahlung 12.03.": "2025-MX008", "MX Zahlung 17.04.": "2025-MX009" };
+    liste = liste.filter((r) => r.nr !== "MX Zahlung 18.06.");
+    liste.forEach((r) => {
+      if (mx[r.nr]) { r.notiz = `Zahlung 3.000 € brutto von ETOILE am ${r.nr.slice(12)}2026 laut BAWAG-Auszug (Zahlungsgrund „Taxi Werbung Re.${mx[r.nr]}“). Rechnung nicht im Postfach.`; r.nr = mx[r.nr]; }
+      if (r.nr === "MX Zahlung 09.04.") Object.assign(r, { nr: "2025-MAC001", kampagne: "", kunde: "MAC Hoffmann & Co. GmbH", leistung: "Taxiwerbung", notiz: "Zahlung 3.000 € brutto von MAC Hoffmann & Co. GmbH am 09.04.2026 laut BAWAG-Auszug (Zahlungsgrund „2025-MAC001“). Rechnung nicht im Postfach." });
+      if (r.nr === "2025-MX0011" && !/18\.06\./.test(r.notiz || "")) { r.status = "bezahlt"; r.notiz = (r.notiz ? r.notiz + " " : "") + "Zahlungseingang 18.06.2026 laut BAWAG-Auszug."; }
+      const wm = { "2026-06-24": "29.06.2026, 300 € statt 360 € (ohne USt)", "2026-07-21": "23.07.2026, 300 € statt 360 € (ohne USt)", "2026-08-26": "27.08.2026, 360 €" }[r.datum];
+      if (r.nr === "2025-WMN005" && wm && !/BAWAG/.test(r.notiz || "")) { r.status = "bezahlt"; r.notiz = (r.notiz ? r.notiz + " " : "") + `Zahlungseingang ${wm} laut BAWAG-Auszug.`; }
+    });
+    if (!liste.some((r) => r.nr === "2025-MX0010")) liste.push({ nr: "2025-MX0010", datum: "2026-05-21", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug",
+      notiz: "Zahlung 3.000 € brutto von ETOILE am 21.05.2026 laut BAWAG-Auszug. Zahlungsgrund nennt nochmals „Re. 2025-MX009“, gemeint ist wohl MX0010." });
+    return liste;
+  };
   const START = {
-    stand: 14,
+    stand: 15,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -156,6 +172,7 @@
     ],
     rechnungen: RECHNUNGEN.concat(RECHNUNGEN_KONTO).map((x) => (BEZAHLT_KONTO.some(([n, d]) => n === x.nr && d === x.datum) ? Object.assign({}, x, { status: "bezahlt" }) : Object.assign({}, x))).map(erstePruefen),
   };
+  START.rechnungen = korrektur15(START.rechnungen);
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
   // Pangea: 200 € brutto Ausgaben pro Fahrzeug und Monat nachtragen, falls noch nicht erfasst
@@ -264,6 +281,11 @@
     const k = daten.kampagnen.find((x) => x.id === "pangea");
     if (k && (k.notiz || "").includes("Rechnungen über 5 Taxis, hier 10 erfasst.")) k.notiz = k.notiz.replace("Rechnungen über 5 Taxis, hier 10 erfasst.", "10 Autos bestätigt (Dezember 2026). Die Rechnungen PA-1 und PA-2 verrechnen aber nur 5 Autos à 400 €.");
     daten.stand = 14;
+    store.set(KEY, daten);
+  }
+  if ((daten.stand || 0) < 15) {
+    daten.rechnungen = korrektur15(daten.rechnungen);
+    daten.stand = 15;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -456,7 +478,7 @@
       const q = b.quelle;
       const ein = b.art === "einnahme";
       const idx = ein ? "r" + daten.rechnungen.indexOf(q) : "a" + daten.ausgaben.indexOf(q);
-      const wer = ein ? esc(namen.get(q.kampagne) || q.kampagne) : `<b>${esc(q.lieferant || "")}</b>`;
+      const wer = ein ? esc(namen.get(q.kampagne) || q.kunde || q.kampagne) : `<b>${esc(q.lieferant || "")}</b>`;
       const was = ein ? q.leistung : q.text;
       const notiz = [!ein && !q.datum && !q.jahr ? "Datum fehlt." : "", q.notiz || ""].filter(Boolean).join(" ");
       return `<tr class="${ein ? "" : "zeile-ausgabe"}">
@@ -605,7 +627,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 14, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 15, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
