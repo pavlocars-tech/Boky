@@ -175,12 +175,12 @@
     RECHNUNGEN_16.forEach((x) => { if (!d.rechnungen.some((y) => y.nr === x.nr)) d.rechnungen.push(Object.assign({}, x)); });
     AUSGABEN_16.forEach((x) => { if (!d.ausgaben.some((y) => y.id === x.id)) d.ausgaben.push(Object.assign({}, x)); });
     const mac = d.rechnungen.find((r) => r.nr === "2025-MAC001");
-    if (mac && mac.leistung === "Taxiwerbung") { mac.leistung = "2 Autos für 1 Monat à 500 €"; mac.notiz += " Vereinbart waren laut Angabe 2 Autos à 500 € für einen Monat (1.000 € netto), gezahlt wurden 3.000 € brutto: bitte prüfen."; }
+    if (mac && mac.leistung === "Taxiwerbung") { mac.leistung = "2 Autos für 1 Monat à 500 €"; mac.notiz += " 2 Autos für einen Monat, Betrag laut Angabe korrekt."; }
     const pg = d.kampagnen.find((k) => k.id === "pangea");
     if (pg && !pg.projekt) pg.projekt = "Pangea";
   };
   const START = {
-    stand: 16,
+    stand: 17,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -310,6 +310,13 @@
   if ((daten.stand || 0) < 16) {
     korrektur16(daten);
     daten.stand = 16;
+    store.set(KEY, daten);
+  }
+  // Stand 17: MAC Hoffmann bestätigt
+  if ((daten.stand || 0) < 17) {
+    const mac = daten.rechnungen.find((r) => r.nr === "2025-MAC001");
+    if (mac && mac.notiz) mac.notiz = mac.notiz.replace(" Vereinbart waren laut Angabe 2 Autos à 500 € für einen Monat (1.000 € netto), gezahlt wurden 3.000 € brutto: bitte prüfen.", " 2 Autos für einen Monat, Betrag laut Angabe korrekt.");
+    daten.stand = 17;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -651,7 +658,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 16, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 17, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
