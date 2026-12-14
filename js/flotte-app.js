@@ -87,16 +87,48 @@
     { id: "mirage-amazon-11", datum: "2025-10-31", lieferant: "Amazon", text: "Firmenbestellung", nr: "", netto: 754.42, ust: 20, projekt: "Mirage", status: "bezahlt" },
     { id: "mirage-amazon-12", datum: "2025-11-05", lieferant: "Amazon", text: "Firmenbestellung", nr: "", netto: 385.88, ust: 20, projekt: "Mirage", status: "bezahlt" },
   ];
+  // Laut BAWAG-Kontoauszügen 2026 (Zahlungen ohne Rechnung im Postfach)
+  const RECHNUNGEN_KONTO = [
+    { nr: "TTNN Monat 1", datum: "2026-03-25", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 1/9, 10 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.600 € brutto laut BAWAG-Auszug." },
+    { nr: "TTN Monat 1", datum: "2026-03-24", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 1/9, 2 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 720 € brutto laut BAWAG-Auszug." },
+    { nr: "WMN Monat 1", datum: "2026-03-30", kampagne: "mozart", netto: 300, leistung: "Monat 1/9, 1 Auto à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 360 € brutto laut BAWAG-Auszug." },
+    { nr: "TTNN Monat 2", datum: "2026-04-08", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 2/9, 10 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.600 € brutto laut BAWAG-Auszug." },
+    { nr: "TTN Monat 2", datum: "2026-04-08", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 2/9, 2 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 720 € brutto laut BAWAG-Auszug." },
+    { nr: "WMN Monat 2", datum: "2026-04-09", kampagne: "mozart", netto: 300, leistung: "Monat 2/9, 1 Auto à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 360 € brutto laut BAWAG-Auszug." },
+    { nr: "TTNN Monat 3", datum: "2026-04-30", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 3/9, 10 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.600 € brutto laut BAWAG-Auszug." },
+    { nr: "TTN Monat 3", datum: "2026-04-30", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 3/9, 2 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 720 € brutto laut BAWAG-Auszug." },
+    { nr: "WMN Monat 3", datum: "2026-04-30", kampagne: "mozart", netto: 300, leistung: "Monat 3/9, 1 Auto à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 360 € brutto laut BAWAG-Auszug." },
+    { nr: "MX Zahlung 13.01.", datum: "2026-01-13", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
+    { nr: "MX Zahlung 10.02.", datum: "2026-02-10", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
+    { nr: "MX Zahlung 12.03.", datum: "2026-03-12", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
+    { nr: "MX Zahlung 09.04.", datum: "2026-04-09", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug. Zweite Zahlung im April (Überweisung statt Echtzeit): bitte prüfen, ob sie von Maxim ist." },
+    { nr: "MX Zahlung 17.04.", datum: "2026-04-17", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
+    { nr: "MX Zahlung 18.06.", datum: "2026-06-18", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
+  ];
+  const AUSGABEN_KONTO = [
+    { id: "etas-1", datum: "2026-03-16", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
+    { id: "etas-2", datum: "2026-04-09", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
+    { id: "etas-3", datum: "2026-05-12", lieferant: "ETAS", text: "Büro", nr: "RE/26-27-0048", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
+    { id: "mirage-hot-01", datum: "2026-01-28", lieferant: "HoT", text: "Aufladungen 01/2026", nr: "", netto: 410.7, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
+    { id: "mirage-hot-02", datum: "2026-02-28", lieferant: "HoT", text: "Aufladungen 02/2026", nr: "", netto: 286.5, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
+    { id: "mirage-hot-04", datum: "2026-04-28", lieferant: "HoT", text: "Aufladungen 04/2026", nr: "", netto: 186.2, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
+    { id: "mirage-hot-05", datum: "2026-05-28", lieferant: "HoT", text: "Aufladungen 05/2026", nr: "", netto: 21.7, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
+    { id: "mirage-hot-06", datum: "2026-06-28", lieferant: "HoT", text: "Aufladungen 06/2026", nr: "", netto: 27.6, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
+    { id: "mirage-hot-07", datum: "2026-07-28", lieferant: "HoT", text: "Aufladungen 07/2026", nr: "", netto: 17.7, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
+  ];
+  // Bezahlt laut BAWAG-Auszug: Rechnungsnummer + Datum
+  const BEZAHLT_KONTO = [["2025-TTNN004", "2026-05-27"], ["2025-TTN004", "2026-05-27"], ["2025-WMN004", "2026-05-27"], ["2025-TTNN005", "2026-06-24"], ["2025-TTN005", "2026-06-24"],
+    ["2025-TTNN006", "2026-07-21"], ["2025-TTN005", "2026-07-21"], ["2025-MX0011", "2026-05-27"]];
   const START = {
-    stand: 8,
-    ausgaben: AUSGABEN,
+    stand: 9,
+    ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
       Object.assign({ id: "pangea", kunde: "Pangea", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200 }, VERTRAEGE.pangea),
       ...MOZART,
       MAXIM_ALT,
     ],
-    rechnungen: RECHNUNGEN,
+    rechnungen: RECHNUNGEN.concat(RECHNUNGEN_KONTO).map((x) => (BEZAHLT_KONTO.some(([n, d]) => n === x.nr && d === x.datum) ? Object.assign({}, x, { status: "bezahlt" }) : x)),
   };
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
@@ -163,6 +195,16 @@
       if (a && !a.datum) { a.jahr = 2026; a.notiz = neu.notiz || a.notiz; }
     });
     daten.stand = 8;
+    store.set(KEY, daten);
+  }
+  // Stand 9: Zahlungen und Ausgaben aus den BAWAG-Kontoauszügen 2026
+  if ((daten.stand || 0) < 9) {
+    RECHNUNGEN_KONTO.forEach((x) => { if (!daten.rechnungen.some((y) => y.nr === x.nr && y.datum === x.datum)) daten.rechnungen.push(Object.assign({}, x)); });
+    daten.rechnungen.forEach((x) => { if (BEZAHLT_KONTO.some(([n, d]) => n === x.nr && d === x.datum) && x.status !== "offen") x.status = "bezahlt"; });
+    // HoT: eine Sammelbuchung durch Monatsbeträge laut Auszug ersetzen (gleiche Summe 950,40 €)
+    daten.ausgaben = daten.ausgaben.filter((y) => y.id !== "mirage-hot");
+    AUSGABEN_KONTO.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 9;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -504,7 +546,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 8, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 9, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
