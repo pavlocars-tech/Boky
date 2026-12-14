@@ -98,6 +98,9 @@
     { nr: "TTNN Monat 3", datum: "2026-04-30", kampagne: "tritschtratsch-10", netto: 3000, leistung: "Monat 3/9, 10 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.600 € brutto laut BAWAG-Auszug." },
     { nr: "TTN Monat 3", datum: "2026-04-30", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 3/9, 2 Autos à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 720 € brutto laut BAWAG-Auszug." },
     { nr: "WMN Monat 3", datum: "2026-04-30", kampagne: "mozart", netto: 300, leistung: "Monat 3/9, 1 Auto à 300 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 360 € brutto laut BAWAG-Auszug." },
+    { nr: "2025-MX001", datum: "2025-08-13", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Zahlung 3.000 € brutto von ETOILE am 13.08.2025 laut BAWAG-Auszug 2025 (Zahlungsgrund „Taxi Werbung Re.2025-MX001“). Rechnung nicht im Postfach." },
+    { nr: "2025-MX002", datum: "2025-09-22", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Zahlung 3.000 € brutto von ETOILE am 22.09.2025 laut BAWAG-Auszug 2025 (Zahlungsgrund „Taxi Werbung Re.2025-MX002“). Rechnung nicht im Postfach." },
+    { nr: "2025-MX003", datum: "2025-10-10", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Zahlung 3.000 € brutto von ETOILE am 10.10.2025 laut BAWAG-Auszug 2025 (Zahlungsgrund „Taxi Werbung Re.2025-MX003“). Rechnung nicht im Postfach." },
     { nr: "MX Zahlung 13.01.", datum: "2026-01-13", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
     { nr: "MX Zahlung 10.02.", datum: "2026-02-10", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
     { nr: "MX Zahlung 12.03.", datum: "2026-03-12", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
@@ -106,6 +109,8 @@
     { nr: "MX Zahlung 18.06.", datum: "2026-06-18", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
   ];
   const AUSGABEN_KONTO = [
+    { id: "mirage-hot-2025-09", datum: "2025-09-03", lieferant: "HoT", text: "Aufladungen 09/2025 (6 Stück)", nr: "", netto: 119.22, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Sechs Kartenzahlungen am 01.09.2025 laut BAWAG-Auszug 2025." },
+    { id: "mirage-hot-2025-10", datum: "2025-10-13", lieferant: "HoT", text: "Aufladungen 10/2025 (6 Stück)", nr: "", netto: 119.4, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Sechs Kartenzahlungen am 10.10.2025 laut BAWAG-Auszug 2025." },
     { id: "etas-0", datum: "2026-01-27", lieferant: "ETAS", text: "Büro", nr: "RE/25-26-0610", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug (Echtzeitüberweisung)." },
     { id: "etas-1", datum: "2026-03-16", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
     { id: "etas-2", datum: "2026-04-09", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
@@ -134,7 +139,7 @@
     return Object.assign(x, { status: "bezahlt", notiz: x.notiz ? `${x.notiz} ${hinweis}` : hinweis });
   };
   const START = {
-    stand: 11,
+    stand: 12,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -231,6 +236,13 @@
   if ((daten.stand || 0) < 11) {
     AUSGABEN_KONTO.filter((x) => x.id === "etas-0" || x.id === "etas-4").forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
     daten.stand = 11;
+    store.set(KEY, daten);
+  }
+  // Stand 12: BAWAG-Auszüge 2025 (Maxim-Zahlungen MX001–MX003, HoT-Aufladungen September und Oktober)
+  if ((daten.stand || 0) < 12) {
+    RECHNUNGEN_KONTO.filter((x) => /^2025-MX00\d$/.test(x.nr)).forEach((x) => { if (!daten.rechnungen.some((y) => y.nr === x.nr && y.datum === x.datum)) daten.rechnungen.push(Object.assign({}, x)); });
+    AUSGABEN_KONTO.filter((x) => /^mirage-hot-2025/.test(x.id)).forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 12;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -572,7 +584,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 11, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 12, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
