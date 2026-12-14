@@ -182,12 +182,12 @@
   // Stand 18: neues Büro Oberlaaer Straße 331 (Area Octa GmbH) laut Erste-Bank-Auszug vom 23.11.2026
   const AUSGABEN_18 = [
     { id: "buero-oberlaa-miete-2026-12", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Miete 12/2026", nr: "", brutto: 3797.65, ust: 20, status: "bezahlt", notiz: "Laut Erste-Bank-Auszug. USt 20 % angenommen." },
-    { id: "buero-oberlaa-kaution", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Kaution (Anteil Taxiads)", nr: "", brutto: 5944.25, ust: 0, status: "bezahlt",
-      notiz: "Kaution 11.500 € an Area Octa, abzüglich 5.555,75 € Sicherheitsleistung von CORY PRODUCTION KG am selben Tag. Kaution ist rückzahlbar." },
+    { id: "buero-oberlaa-kaution", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Kaution (Anteil Taxiads)", nr: "", brutto: 4610.15, ust: 0, status: "bezahlt",
+      notiz: "Kaution 11.500 € an Area Octa, abzüglich Anteil PATEM Werbetechnik 1.334,10 € und Anteil CORY PRODUCTION KG 5.555,75 € (beide am selben Tag überwiesen). Kaution ist rückzahlbar." },
     { id: "buero-oberlaa-gebuehr", datum: "2026-11-23", lieferant: "Area Octa", text: "Finanzamt-Vergebührung Mietvertrag", nr: "", brutto: 1841.43, ust: 0, status: "bezahlt", notiz: "Laut Erste-Bank-Auszug." },
   ];
   const START = {
-    stand: 18,
+    stand: 19,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -330,6 +330,14 @@
   if ((daten.stand || 0) < 18) {
     AUSGABEN_18.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
     daten.stand = 18;
+    store.set(KEY, daten);
+  }
+  // Stand 19: Kaution Oberlaa auch um den Anteil der PATEM gekürzt
+  if ((daten.stand || 0) < 19) {
+    const k = daten.ausgaben.find((a) => a.id === "buero-oberlaa-kaution");
+    const neu = AUSGABEN_18.find((a) => a.id === "buero-oberlaa-kaution");
+    if (k && Number(k.brutto) === 5944.25) Object.assign(k, { brutto: neu.brutto, notiz: neu.notiz });
+    daten.stand = 19;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -671,7 +679,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 18, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 19, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
