@@ -148,3 +148,8 @@ test("Projekt: Einnahmen, Kosten und Fahrzeughalter über alle Jahre", () => {
   assert.equal(F.buchungen([], as, 2026).ausgaben, 1200);
   assert.equal(F.buchungen([], as, 2025).ausgaben, 100);
 });
+
+test("Ausgabe netto erfasst", () => {
+  assert.equal(F.ausgabeNetto({ netto: 3024, ust: 20 }), 3024);
+  assert.equal(F.buchungen([], [{ jahr: 2026, netto: 950.4 }], 2026).ausgaben, 950.4);
+});

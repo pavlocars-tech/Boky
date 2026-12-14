@@ -245,8 +245,9 @@
     return { anzahl: liste.length, netto: runde2(netto), brutto: runde2(netto * (1 + UST)), offenBrutto: runde2(offen) };
   }
 
-  /* Eingangsrechnung (Ausgabe): Betrag brutto, USt-Satz in Prozent (z. B. 20, 10, 0). */
-  const ausgabeNetto = (a) => runde2((Number(a.brutto) || 0) / (1 + (Number(a.ust ?? 20) || 0) / 100));
+  /* Eingangsrechnung (Ausgabe): Betrag netto (Feld netto) oder brutto mit USt-Satz in Prozent (z. B. 20, 10, 0). */
+  const ausgabeNetto = (a) => (a.netto != null && a.netto !== "" ? runde2(Number(a.netto) || 0) : ausgabeAusBrutto(a));
+  const ausgabeAusBrutto = (a) => runde2((Number(a.brutto) || 0) / (1 + (Number(a.ust ?? 20) || 0) / 100));
 
   /* Kassabuch eines Jahres: Einnahmen (verschickte Rechnungen, netto) und Ausgaben (Eingangsrechnungen, netto),
      nach Datum sortiert, mit laufendem Stand. Ausgaben ohne Datum zählen nur, wenn ihr Jahr bekannt ist (Feld jahr), und stehen am Anfang. */
