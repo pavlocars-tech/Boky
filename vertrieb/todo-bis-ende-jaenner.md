@@ -15,7 +15,7 @@ Punkte mit **(Claude)** bereitet Claude vor.
 
 ## Sofort: Do 10. bis Sa 12. Dezember
 
-- [ ] Pull Request mergen (pavlocars-tech/Boky#3), damit der Kunden-Finder die neuen Preise hat
+- [x] Pull Request mergen (pavlocars-tech/Boky#3), damit der Kunden-Finder die neuen Preise hat
 - [x] Klären: Ist die Folierung (Druck + Montage) in 499 € / 749 € enthalten oder extra? → extra
 - [x] Klären: Darf jedes der 400 Taxis voll foliert werden? → ja
 - [x] Pilotfrist bestätigen → 31. März 2027
