@@ -249,12 +249,12 @@
   const ausgabeNetto = (a) => runde2((Number(a.brutto) || 0) / (1 + (Number(a.ust ?? 20) || 0) / 100));
 
   /* Kassabuch eines Jahres: Einnahmen (verschickte Rechnungen, netto) und Ausgaben (Eingangsrechnungen, netto),
-     nach Datum sortiert, mit laufendem Stand. Ausgaben ohne Datum zählen im gewählten Jahr und stehen am Anfang. */
+     nach Datum sortiert, mit laufendem Stand. Ausgaben ohne Datum zählen nur, wenn ihr Jahr bekannt ist (Feld jahr), und stehen am Anfang. */
   function buchungen(rechnungen, ausgaben, jahr) {
     const j = String(jahr);
     const ein = (rechnungen || []).filter((r) => !r.storniert && String(r.datum || "").slice(0, 4) === j)
       .map((r) => ({ art: "einnahme", datum: r.datum, netto: Number(r.netto) || 0, quelle: r }));
-    const aus = (ausgaben || []).filter((a) => !a.datum || String(a.datum).slice(0, 4) === j)
+    const aus = (ausgaben || []).filter((a) => (a.datum ? String(a.datum).slice(0, 4) === j : String(a.jahr || "") === j))
       .map((a) => ({ art: "ausgabe", datum: a.datum || "", netto: runde2(ausgabeNetto(a)), quelle: a }));
     const liste = ein.concat(aus).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.art === b.art ? 0 : a.art === "einnahme" ? -1 : 1));
     let stand = 0;
@@ -262,6 +262,34 @@
     const einnahmen = runde2(ein.reduce((s, b) => s + b.netto, 0));
     const ausgabenSumme = runde2(aus.reduce((s, b) => s + b.netto, 0));
     return { liste, einnahmen, ausgaben: ausgabenSumme, stand: runde2(einnahmen - ausgabenSumme) };
+  }
+
+  /* Gesamtstand über alle Jahre: alle Rechnungen, alle Ausgaben (auch ohne Datum), alle Fahrzeughalter laut Kampagnen. */
+  function gesamtStand(kampagnen, rechnungen, ausgaben) {
+    const einnahmen = (rechnungen || []).filter((r) => !r.storniert).reduce((s, r) => s + (Number(r.netto) || 0), 0);
+    const kosten = (ausgaben || []).reduce((s, a) => s + ausgabeNetto(a), 0);
+    const halter = halterGesamt(kampagnen || []);
+    return { einnahmen: runde2(einnahmen), kosten: runde2(kosten), halter: runde2(halter), ergebnis: runde2(einnahmen - kosten - halter) };
+  }
+  function halterGesamt(ks) {
+    let halter = 0;
+    ks.forEach((k) => {
+      if (!k.start) return;
+      const bis = Number((k.ende || k.start).slice(0, 4));
+      for (let j = Number(k.start.slice(0, 4)); j <= bis; j++) halter += jahresErgebnis(k, String(j)).ausgabenNetto;
+    });
+    return halter;
+  }
+
+  /* Ergebnis eines Projekts über alle Jahre: Einnahmen der zugehörigen Kampagnen (Rechnungen), Kosten (Ausgaben mit
+     diesem Projekt) und Zahlungen an Fahrzeughalter laut Kampagnen, alles netto. */
+  function projektStand(kampagnen, rechnungen, ausgaben, projekt) {
+    const ks = (kampagnen || []).filter((k) => k.projekt === projekt);
+    const ids = new Set(ks.map((k) => k.id));
+    const einnahmen = (rechnungen || []).filter((r) => !r.storniert && ids.has(r.kampagne)).reduce((s, r) => s + (Number(r.netto) || 0), 0);
+    const kosten = (ausgaben || []).filter((a) => a.projekt === projekt).reduce((s, a) => s + ausgabeNetto(a), 0);
+    const halter = halterGesamt(ks);
+    return { einnahmen: runde2(einnahmen), kosten: runde2(kosten), halter: runde2(halter), ergebnis: runde2(einnahmen - kosten - halter) };
   }
 
   function csvZelle(v) {
@@ -278,6 +306,6 @@
 
   return {
     ANZAHL_TAXIS, parseTaxis, formatTaxis, status, ueberschneidet, belegung, konflikte, freieTaxis,
-    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, rechnungenSumme, ausgabeNetto, buchungen, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
+    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, rechnungenSumme, ausgabeNetto, buchungen, projektStand, gesamtStand, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
   };
 });

@@ -112,6 +112,8 @@
       <section class="block">
         <h2 id="re-titel">Stand Taxiads</h2>
         <div id="stand-kacheln" class="kacheln"></div>
+        <div id="ohne-datum"></div>
+        <div id="projekte"></div>
         <details class="ausgabe-form" id="a-form">
           <summary><b>Ausgabe erfassen</b> (Eingangsrechnung: Büro, Bildschirme, Telefon, Programmierung …)</summary>
           <div class="a-felder">
@@ -121,6 +123,8 @@
             <label class="feld">Wofür <input id="a-text" placeholder="z. B. Büromiete Mai"></label>
             <label class="feld">Rechnungsnummer <input id="a-nr"></label>
             <label class="feld">Betrag brutto (€) <input id="a-brutto" type="number" min="0" step="0.01"></label>
+            <label class="feld">Projekt (optional) <input id="a-projekt" list="a-projekte" placeholder="z. B. Mirage"></label>
+            <datalist id="a-projekte"><option value="Mirage"></datalist>
             <label class="feld">USt <select id="a-ust"><option value="20">20 %</option><option value="10">10 %</option><option value="0">keine (0 %)</option></select></label>
           </div>
           <div class="row"><button type="button" class="primary" id="a-speichern">Ausgabe speichern</button><span class="sub" id="a-meldung"></span></div>

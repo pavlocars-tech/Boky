@@ -132,8 +132,19 @@ test("Kassabuch: Einnahmen, Ausgaben und laufender Stand", () => {
   ];
   const k = F.buchungen(rs, as, 2026);
   assert.equal(k.einnahmen, 4000);
-  assert.equal(k.ausgaben, 10000);
-  assert.equal(k.stand, -6000);
-  assert.deepEqual(k.liste.map((b) => b.stand), [-9000, -6000, -7000, -6000]);
+  assert.equal(k.ausgaben, 1000); // Max ohne Datum und Jahr zählt in keinem Jahr
+  assert.equal(k.stand, 3000);
+  assert.deepEqual(k.liste.map((b) => b.stand), [3000, 2000, 3000]);
+  assert.deepEqual(F.gesamtStand([], rs, as), { einnahmen: 4050, kosten: 10100, halter: 0, ergebnis: -6050 });
   assert.equal(F.ausgabeNetto({ brutto: 110, ust: 10 }), 100);
+});
+
+test("Projekt: Einnahmen, Kosten und Fahrzeughalter über alle Jahre", () => {
+  const ks = [{ id: "t", projekt: "Mirage", taxis: [1, 2], preis: 300, ausgabe: 240, start: "2026-01-01", ende: "2026-12-31" }, { id: "x", taxis: [3], preis: 100 }];
+  const rs = [{ kampagne: "t", datum: "2026-05-01", netto: 600 }, { kampagne: "x", datum: "2026-05-01", netto: 100 }];
+  const as = [{ projekt: "Mirage", datum: "2025-04-28", brutto: 120 }, { projekt: "Mirage", jahr: 2026, brutto: 240 }, { datum: "2026-01-01", brutto: 1200 }];
+  assert.deepEqual(F.projektStand(ks, rs, as, "Mirage"), { einnahmen: 600, kosten: 300, halter: 4800, ergebnis: -4500 });
+  // Ausgabe mit Jahr, aber ohne Datum: nur in diesem Jahr
+  assert.equal(F.buchungen([], as, 2026).ausgaben, 1200);
+  assert.equal(F.buchungen([], as, 2025).ausgaben, 100);
 });

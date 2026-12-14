@@ -243,3 +243,6 @@ button.gefahr { border-color: var(--rot); color: var(--rot); }
 .ausgabe-form summary { cursor: pointer; }
 .a-felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
 #rechnungen tr.zeile-ausgabe td { background: #fff8f7; }
+.projekt { background: #fff; border: 1px solid var(--linie); border-left: 4px solid var(--gelb); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.p-zeile { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; font-size: 14px; }
+#rechnungen td:nth-child(2) b { white-space: nowrap; }

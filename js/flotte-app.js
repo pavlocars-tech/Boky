@@ -27,11 +27,11 @@
   };
   // Mozart Event Group: 9-Monatsvertrag 09.03.–05.11.2026, 300 € netto pro Auto, am 02.11.2026 gekündigt (Rechnungen 4–9 im Postfach).
   const MOZART = [
-    { id: "tritschtratsch-10", kunde: "Tritschtratsch (TTNN)", werbeform: "teil", taxis: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25], preis: 300, ausgabe: 300, start: "2026-03-09", ende: "2026-11-05",
+    { id: "tritschtratsch-10", projekt: "Mirage", kunde: "Tritschtratsch (TTNN)", werbeform: "teil", taxis: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25], preis: 300, ausgabe: 300, start: "2026-03-09", ende: "2026-11-05",
       notiz: "Tritsch-Tratsch Veranstaltungs GmbH, 9 Monate, Rechnungen 2025-TTNN. Von Mozart Event Group am 02.11.2026 gekündigt." },
-    { id: "tritschtratsch-2", kunde: "Tritschtratsch (TTN)", werbeform: "teil", taxis: [26, 27], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
+    { id: "tritschtratsch-2", projekt: "Mirage", kunde: "Tritschtratsch (TTN)", werbeform: "teil", taxis: [26, 27], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
       notiz: "Tritsch-Tratsch Veranstaltungs GmbH, 9 Monate, Rechnungen 2025-TTN. Von Mozart Event Group am 02.11.2026 gekündigt." },
-    { id: "mozart", kunde: "Mozart Orchester (WMN)", werbeform: "teil", taxis: [28], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
+    { id: "mozart", projekt: "Mirage", kunde: "Mozart Orchester (WMN)", werbeform: "teil", taxis: [28], preis: 300, ausgabe: 240, start: "2026-03-09", ende: "2026-11-05",
       notiz: "Wiener MOZART Orchester Konzertveranstaltungs GmbH, 9 Monate, Rechnungen 2025-WMN. Am 02.11.2026 gekündigt." },
   ];
   // Maxim alter Vertrag: 12 Monate 05.10.2025–05.10.2026, 5 Autos à 500 € netto, vom neuen Vertrag ab 05.09.2026 abgelöst.
@@ -70,9 +70,25 @@
   const AUSGABEN = [
     { id: "web-max", datum: "", lieferant: "Max", text: "Webprogrammierung", nr: "", brutto: 9000, ust: 0, status: "bezahlt",
       notiz: "Datum und USt bitte prüfen (als Betrag ohne USt erfasst)." },
+    // Mirage-Projekt (Tritschtratsch und Mozart Orchester): Einbau, Aufladungen, Amazon-Bestellungen 2025
+    { id: "mirage-orlic", datum: "", lieferant: "Orlic", text: "Einbau, 14 Autos", nr: "3623 + 3988", brutto: 3024, ust: 20, projekt: "Mirage", status: "bezahlt",
+      notiz: "Rechnungsdatum bitte nachtragen." },
+    { id: "mirage-hot", datum: "", jahr: 2026, lieferant: "HoT", text: "74 Aufladungen 2026", nr: "", brutto: 950.4, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-1", datum: "2025-04-28", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 395.0, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-2", datum: "2025-06-18", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 41.17, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-3", datum: "2025-08-13", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 1960.38, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-4", datum: "2025-08-13", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 226.16, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-5", datum: "2025-08-13", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 391.32, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-6", datum: "2025-08-26", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 146.82, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-7", datum: "2025-08-31", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 298.13, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-8", datum: "2025-09-22", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 1806.19, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-9", datum: "2025-09-24", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 10.08, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-10", datum: "2025-10-31", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 3800.88, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-11", datum: "2025-10-31", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 754.42, ust: 20, projekt: "Mirage", status: "bezahlt" },
+    { id: "mirage-amazon-12", datum: "2025-11-05", lieferant: "Amazon", text: "Firmenbestellung", nr: "", brutto: 385.88, ust: 20, projekt: "Mirage", status: "bezahlt" },
   ];
   const START = {
-    stand: 5,
+    stand: 6,
     ausgaben: AUSGABEN,
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -121,6 +137,13 @@
   if ((daten.stand || 0) < 5) {
     AUSGABEN.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
     daten.stand = 5;
+    store.set(KEY, daten);
+  }
+  // Stand 6: Mirage-Projekt (Kampagnen markieren, Kosten ergänzen)
+  if ((daten.stand || 0) < 6) {
+    daten.kampagnen.forEach((k) => { if (["tritschtratsch-10", "tritschtratsch-2", "mozart"].includes(k.id)) k.projekt = "Mirage"; });
+    AUSGABEN.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 6;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -287,6 +310,8 @@
     const halter = daten.kampagnen.reduce((s, k) => s + F.jahresErgebnis(k, jahr).ausgabenNetto, 0);
     const offenEin = kb.liste.filter((b) => b.art === "einnahme" && b.quelle.status === "offen").reduce((s, b) => s + b.netto * (1 + F.UST), 0);
     const offenAus = kb.liste.filter((b) => b.art === "ausgabe" && b.quelle.status === "offen").reduce((s, b) => s + Number(b.quelle.brutto || 0), 0);
+    const gs = F.gesamtStand(daten.kampagnen, daten.rechnungen, daten.ausgaben);
+    const ohneDatum = daten.ausgaben.filter((a) => !a.datum && !a.jahr);
     const zahl = (n) => `<span class="${n < 0 ? "verlust" : "gewinn"}">${n < 0 ? "−" : "+"}${euro2(Math.abs(n))}</span>`;
     $("#re-titel").textContent = `Stand Taxiads ${jahr}`;
     $("#stand-kacheln").innerHTML = [
@@ -294,18 +319,29 @@
       ["Ausgaben", euro(kb.ausgaben), `netto, ${kb.liste.filter((b) => b.art === "ausgabe").length} Eingangsrechnungen${offenAus ? ` · offen ${euro(offenAus)} brutto` : ""}`],
       ["Stand laut Rechnungen", (kb.stand < 0 ? "−" : "") + euro(Math.abs(kb.stand)), "Einnahmen minus Ausgaben, netto"],
       ["Fahrzeughalter", euro(halter), "netto, laut Kampagnen (anteilig)"],
-      ["Stand inkl. Fahrzeughalter", (kb.stand - halter < 0 ? "−" : "") + euro(Math.abs(kb.stand - halter)), "ohne Folierungskosten"],
+      ["Stand inkl. Fahrzeughalter", (kb.stand - halter < 0 ? "−" : "") + euro(Math.abs(kb.stand - halter)), `${jahr}, ohne Folierungskosten`],
+      ["Gesamtstand Taxiads", (gs.ergebnis < 0 ? "−" : "") + euro(Math.abs(gs.ergebnis)), "alle Jahre, inkl. Ausgaben ohne Datum"],
     ].map(([t, w, sub]) => `<div class="kachel"><div class="k-titel">${esc(t)}</div><div class="k-wert">${esc(w)}</div><div class="sub">${esc(sub)}</div></div>`).join("");
+    const projekte = [...new Set(daten.ausgaben.map((a) => a.projekt).concat(daten.kampagnen.map((k) => k.projekt)).filter(Boolean))];
+    $("#ohne-datum").innerHTML = ohneDatum.length ? `<p class="meldung fehler">Ohne Datum, daher in keinem Jahr gezählt (nur im Gesamtstand): ${ohneDatum.map((a) => `${esc(a.lieferant)} ${euro2(a.brutto)} brutto`).join(", ")}. Bitte Datum nachtragen: Ausgabe löschen und mit Datum neu erfassen.</p>` : "";
+    $("#projekte").innerHTML = projekte.map((pr) => {
+      const x = F.projektStand(daten.kampagnen, daten.rechnungen, daten.ausgaben, pr);
+      return `<div class="projekt"><b>Projekt ${esc(pr)}</b> <span class="sub">alle Jahre, netto</span><div class="p-zeile">
+        <span>Einnahmen laut Rechnungen <b>${euro2(x.einnahmen)}</b></span>
+        <span>Kosten (Einbau, Geräte …) <b class="verlust">−${euro2(x.kosten)}</b></span>
+        <span>Fahrzeughalter laut Kampagnen <b class="verlust">−${euro2(x.halter)}</b></span>
+        <span>Ergebnis <b>${zahl(x.ergebnis)}</b></span></div></div>`;
+    }).join("");
     $("#rechnungen tbody").innerHTML = kb.liste.length ? kb.liste.map((b) => {
       const q = b.quelle;
       const ein = b.art === "einnahme";
       const idx = ein ? "r" + daten.rechnungen.indexOf(q) : "a" + daten.ausgaben.indexOf(q);
       const wer = ein ? esc(namen.get(q.kampagne) || q.kampagne) : `<b>${esc(q.lieferant || "")}</b>`;
       const was = ein ? q.leistung : q.text;
-      const notiz = [!ein && !q.datum ? "Datum fehlt." : "", q.notiz || ""].filter(Boolean).join(" ");
+      const notiz = [!ein && !q.datum ? `Datum fehlt (Jahr ${q.jahr}).` : "", q.notiz || ""].filter(Boolean).join(" ");
       return `<tr class="${ein ? "" : "zeile-ausgabe"}">
         <td>${q.datum ? datum(q.datum) : '<span class="verlust">fehlt</span>'}</td><td><b>${esc(q.nr || "–")}</b></td>
-        <td>${wer}<div class="sub">${esc(was || "")}</div></td>
+        <td>${wer}<div class="sub">${esc(was || "")}${!ein && q.projekt ? ` · Projekt ${esc(q.projekt)}` : ""}</div></td>
         <td class="r">${ein ? euro2(b.netto) + `<div class="sub">${euro2(b.netto * (1 + F.UST))} brutto</div>` : ""}</td>
         <td class="r">${ein ? "" : `<span class="verlust">${euro2(b.netto)}</span><div class="sub">${euro2(q.brutto)} brutto${Number(q.ust ?? 20) ? "" : ", ohne USt"}</div>`}</td>
         <td class="r"><b>${zahl(b.stand)}</b></td>
@@ -339,6 +375,7 @@
       nr: $("#a-nr").value.trim(),
       brutto: Number($("#a-brutto").value) || 0,
       ust: Number($("#a-ust").value),
+      projekt: $("#a-projekt").value.trim(),
       status: "bezahlt",
     };
     if (!a.lieferant || !a.brutto) { $("#a-meldung").textContent = "Bitte Lieferant und Betrag eintragen."; return; }
@@ -448,7 +485,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 5, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 6, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
