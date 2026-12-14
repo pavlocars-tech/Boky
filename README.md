@@ -75,6 +75,8 @@ Vierter Bereich: Belegungsplaner für die 400 Taxis.
   10 Autos (300 € brutto Ausgaben) und 2 Autos sowie Mozart Orchester 1 Auto (je 240 € brutto Ausgaben).
   Dazu Maxims alter Vertrag (05.10.2025–05.10.2026, 5 Autos à 500 €; Maxim fährt mit eigenen Autos, daher keine Ausgaben) und die Liste **Rechnungen** mit allen 2026
   verschickten Rechnungen laut Postfach (Status per Klick: unbekannt, offen, bezahlt; Summe und offene Beträge).
+  **Stand Taxiads**: Kassabuch mit Einnahmen (verschickte Rechnungen) und Ausgaben (Eingangsrechnungen, über
+  „Ausgabe erfassen“ eintragen), laufendem Stand und Kacheln inkl. Zahlungen an Fahrzeughalter.
   Die Spalte **Gewinn / Verlust** zeigt pro Kampagne und als Summe das Ergebnis im Kalenderjahr des Stichtags
   (Miete netto minus Ausgaben netto, anteilig nach Tagen, ohne Folierungskosten).
   Taxi-Nummern bitte prüfen. Ein Preiswechsel während der Laufzeit lässt sich mit **Neuer Preis ab** erfassen.

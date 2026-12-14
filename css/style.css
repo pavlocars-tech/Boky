@@ -239,3 +239,7 @@ button.gefahr { border-color: var(--rot); color: var(--rot); }
 .tag.re-unbekannt { background: #eef0f4; color: #5b6275; border: 0; cursor: pointer; }
 #rechnungen tfoot td { border-top: 2px solid var(--blau-dunkel); }
 #rechnungen td.r, #rechnungen td:first-child { white-space: nowrap; }
+.ausgabe-form { background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.ausgabe-form summary { cursor: pointer; }
+.a-felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
+#rechnungen tr.zeile-ausgabe td { background: #fff8f7; }

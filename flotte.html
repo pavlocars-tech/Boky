@@ -110,11 +110,25 @@
       </section>
 
       <section class="block">
-        <h2 id="re-titel">Rechnungen</h2>
-        <p class="sub">Verschickte Rechnungen laut Postfach. Status anklicken: unbekannt → offen → bezahlt.</p>
+        <h2 id="re-titel">Stand Taxiads</h2>
+        <div id="stand-kacheln" class="kacheln"></div>
+        <details class="ausgabe-form" id="a-form">
+          <summary><b>Ausgabe erfassen</b> (Eingangsrechnung: Büro, Bildschirme, Telefon, Programmierung …)</summary>
+          <div class="a-felder">
+            <label class="feld">Datum <input id="a-datum" type="date"></label>
+            <label class="feld">Lieferant <input id="a-lieferant" list="a-lieferanten" placeholder="z. B. ETAS"></label>
+            <datalist id="a-lieferanten"><option value="ETAS"><option value="Orlic"><option value="Amazon"><option value="HoT"><option value="Max"><option value="Folienprofis"></datalist>
+            <label class="feld">Wofür <input id="a-text" placeholder="z. B. Büromiete Mai"></label>
+            <label class="feld">Rechnungsnummer <input id="a-nr"></label>
+            <label class="feld">Betrag brutto (€) <input id="a-brutto" type="number" min="0" step="0.01"></label>
+            <label class="feld">USt <select id="a-ust"><option value="20">20 %</option><option value="10">10 %</option><option value="0">keine (0 %)</option></select></label>
+          </div>
+          <div class="row"><button type="button" class="primary" id="a-speichern">Ausgabe speichern</button><span class="sub" id="a-meldung"></span></div>
+        </details>
+        <p class="sub">Einnahmen = verschickte Rechnungen, Ausgaben = Eingangsrechnungen, beides netto. Stand = laufende Summe. Status anklicken: unbekannt → offen → bezahlt.</p>
         <div class="table-wrap">
           <table id="rechnungen">
-            <thead><tr><th>Datum</th><th>Nummer</th><th>Kunde / Leistung</th><th class="r">Netto</th><th class="r">Brutto</th><th>Status</th></tr></thead>
+            <thead><tr><th>Datum</th><th>Nummer</th><th>Kunde / Lieferant</th><th class="r">Einnahmen</th><th class="r">Ausgaben</th><th class="r">Stand</th><th>Status</th></tr></thead>
             <tfoot></tfoot>
             <tbody></tbody>
           </table>

@@ -122,3 +122,18 @@ test("Rechnungen pro Kampagne und Jahr", () => {
   assert.deepEqual(F.rechnungenSumme(rs, "m", 2026), { anzahl: 2, netto: 3500, brutto: 4200, offenBrutto: 1200 });
   assert.equal(F.rechnungenSumme(rs, "", "2026").netto, 3800);
 });
+
+test("Kassabuch: Einnahmen, Ausgaben und laufender Stand", () => {
+  const rs = [{ nr: "R1", datum: "2026-05-01", netto: 3000 }, { nr: "R2", datum: "2026-07-01", netto: 1000 }, { nr: "R0", datum: "2025-12-01", netto: 50 }];
+  const as = [
+    { lieferant: "ETAS", datum: "2026-06-01", brutto: 1200, ust: 20 },
+    { lieferant: "Max", datum: "", brutto: 9000, ust: 0 },
+    { lieferant: "Alt", datum: "2025-01-01", brutto: 120 },
+  ];
+  const k = F.buchungen(rs, as, 2026);
+  assert.equal(k.einnahmen, 4000);
+  assert.equal(k.ausgaben, 10000);
+  assert.equal(k.stand, -6000);
+  assert.deepEqual(k.liste.map((b) => b.stand), [-9000, -6000, -7000, -6000]);
+  assert.equal(F.ausgabeNetto({ brutto: 110, ust: 10 }), 100);
+});

@@ -66,8 +66,14 @@
       { nr: "2025-TTN009", datum: "2026-10-26", kampagne: "tritschtratsch-2", netto: 600, leistung: "Monat 9/9, 2 Autos à 300 €", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX." },
       { nr: "2025-WMN009", datum: "2026-10-26", kampagne: "mozart", netto: 300, leistung: "Monat 9/9, 1 Auto à 300 €", status: "unbekannt", notiz: "Fußzeile mit falscher BIC GIBAATWGXXX." },
   ];
+  // Eingangsrechnungen (Ausgaben). Weitere bitte über „Ausgabe erfassen“ eintragen.
+  const AUSGABEN = [
+    { id: "web-max", datum: "", lieferant: "Max", text: "Webprogrammierung", nr: "", brutto: 9000, ust: 0, status: "bezahlt",
+      notiz: "Datum und USt bitte prüfen (als Betrag ohne USt erfasst)." },
+  ];
   const START = {
-    stand: 4,
+    stand: 5,
+    ausgaben: AUSGABEN,
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
       Object.assign({ id: "pangea", kunde: "Pangea", taxis: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], preis: 400, ausgabe: 200 }, VERTRAEGE.pangea),
@@ -108,6 +114,13 @@
       if (!/Eigene Autos/.test(k.notiz || "")) k.notiz = ("Eigene Autos, keine Ausgaben. " + (k.notiz || "")).trim();
     });
     daten.stand = 4;
+    store.set(KEY, daten);
+  }
+  if (!Array.isArray(daten.ausgaben)) daten.ausgaben = [];
+  // Stand 5: Ausgaben (Eingangsrechnungen) einführen
+  if ((daten.stand || 0) < 5) {
+    AUSGABEN.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 5;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -269,24 +282,70 @@
   function renderRechnungen() {
     const jahr = stichtag.slice(0, 4);
     const namen = new Map(daten.kampagnen.map((k) => [k.id, k.kunde]));
-    const liste = daten.rechnungen.filter((r) => String(r.datum).slice(0, 4) === jahr).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : String(a.nr).localeCompare(String(b.nr))));
-    $("#re-titel").textContent = `Rechnungen ${jahr}`;
-    $("#rechnungen tbody").innerHTML = liste.length ? liste.map((r) => `<tr>
-        <td>${datum(r.datum)}</td><td><b>${esc(r.nr)}</b></td><td>${esc(namen.get(r.kampagne) || r.kampagne)}<div class="sub">${esc(r.leistung || "")}</div></td>
-        <td class="r">${euro2(r.netto)}</td><td class="r">${euro2(r.netto * (1 + F.UST))}</td>
-        <td><button type="button" class="tag re-${esc(r.status || "unbekannt")}" data-re="${esc(daten.rechnungen.indexOf(r))}" title="Klicken zum Ändern">${esc(r.status || "unbekannt")}</button>${r.notiz ? `<div class="sub">${esc(r.notiz)}</div>` : ""}</td>
-      </tr>`).join("") : `<tr><td colspan="6" class="sub">Keine Rechnungen in ${jahr}.</td></tr>`;
-    const proKunde = new Map();
-    liste.forEach((r) => { const n = namen.get(r.kampagne) || r.kampagne; proKunde.set(n, (proKunde.get(n) || 0) + Number(r.netto || 0)); });
-    const sum = F.rechnungenSumme(daten.rechnungen, "", jahr);
-    $("#rechnungen tfoot").innerHTML = liste.length ? `<tr><td colspan="3"><b>Summe ${jahr}</b> · ${sum.anzahl} Rechnungen<div class="sub">${[...proKunde].map(([n, b]) => `${esc(n)}: ${euro(b)}`).join(" · ")}</div></td><td class="r"><b>${euro2(sum.netto)}</b></td><td class="r"><b>${euro2(sum.brutto)}</b></td><td>${sum.offenBrutto ? `<span class="verlust">offen ${euro2(sum.offenBrutto)}</span>` : ""}</td></tr>` : "";
+    const kb = F.buchungen(daten.rechnungen, daten.ausgaben, jahr);
+    // Zahlungen an Fahrzeughalter laut Kampagnen (ohne eigene Rechnung), anteilig im Jahr
+    const halter = daten.kampagnen.reduce((s, k) => s + F.jahresErgebnis(k, jahr).ausgabenNetto, 0);
+    const offenEin = kb.liste.filter((b) => b.art === "einnahme" && b.quelle.status === "offen").reduce((s, b) => s + b.netto * (1 + F.UST), 0);
+    const offenAus = kb.liste.filter((b) => b.art === "ausgabe" && b.quelle.status === "offen").reduce((s, b) => s + Number(b.quelle.brutto || 0), 0);
+    const zahl = (n) => `<span class="${n < 0 ? "verlust" : "gewinn"}">${n < 0 ? "−" : "+"}${euro2(Math.abs(n))}</span>`;
+    $("#re-titel").textContent = `Stand Taxiads ${jahr}`;
+    $("#stand-kacheln").innerHTML = [
+      ["Einnahmen", euro(kb.einnahmen), `netto, ${kb.liste.filter((b) => b.art === "einnahme").length} Rechnungen${offenEin ? ` · offen ${euro(offenEin)} brutto` : ""}`],
+      ["Ausgaben", euro(kb.ausgaben), `netto, ${kb.liste.filter((b) => b.art === "ausgabe").length} Eingangsrechnungen${offenAus ? ` · offen ${euro(offenAus)} brutto` : ""}`],
+      ["Stand laut Rechnungen", (kb.stand < 0 ? "−" : "") + euro(Math.abs(kb.stand)), "Einnahmen minus Ausgaben, netto"],
+      ["Fahrzeughalter", euro(halter), "netto, laut Kampagnen (anteilig)"],
+      ["Stand inkl. Fahrzeughalter", (kb.stand - halter < 0 ? "−" : "") + euro(Math.abs(kb.stand - halter)), "ohne Folierungskosten"],
+    ].map(([t, w, sub]) => `<div class="kachel"><div class="k-titel">${esc(t)}</div><div class="k-wert">${esc(w)}</div><div class="sub">${esc(sub)}</div></div>`).join("");
+    $("#rechnungen tbody").innerHTML = kb.liste.length ? kb.liste.map((b) => {
+      const q = b.quelle;
+      const ein = b.art === "einnahme";
+      const idx = ein ? "r" + daten.rechnungen.indexOf(q) : "a" + daten.ausgaben.indexOf(q);
+      const wer = ein ? esc(namen.get(q.kampagne) || q.kampagne) : `<b>${esc(q.lieferant || "")}</b>`;
+      const was = ein ? q.leistung : q.text;
+      const notiz = [!ein && !q.datum ? "Datum fehlt." : "", q.notiz || ""].filter(Boolean).join(" ");
+      return `<tr class="${ein ? "" : "zeile-ausgabe"}">
+        <td>${q.datum ? datum(q.datum) : '<span class="verlust">fehlt</span>'}</td><td><b>${esc(q.nr || "–")}</b></td>
+        <td>${wer}<div class="sub">${esc(was || "")}</div></td>
+        <td class="r">${ein ? euro2(b.netto) + `<div class="sub">${euro2(b.netto * (1 + F.UST))} brutto</div>` : ""}</td>
+        <td class="r">${ein ? "" : `<span class="verlust">${euro2(b.netto)}</span><div class="sub">${euro2(q.brutto)} brutto${Number(q.ust ?? 20) ? "" : ", ohne USt"}</div>`}</td>
+        <td class="r"><b>${zahl(b.stand)}</b></td>
+        <td><button type="button" class="tag re-${esc(q.status || "unbekannt")}" data-re="${idx}" title="Klicken zum Ändern">${esc(q.status || "unbekannt")}</button>${ein ? "" : ` <button type="button" class="link" data-a-weg="${idx.slice(1)}" title="Ausgabe löschen">löschen</button>`}${notiz ? `<div class="sub">${esc(notiz)}</div>` : ""}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="7" class="sub">Keine Einträge in ${jahr}.</td></tr>`;
+    $("#rechnungen tfoot").innerHTML = kb.liste.length ? `<tr><td colspan="3"><b>Summe ${jahr}</b></td><td class="r"><b>${euro2(kb.einnahmen)}</b></td><td class="r"><b class="verlust">${euro2(kb.ausgaben)}</b></td><td class="r"><b>${zahl(kb.stand)}</b></td><td></td></tr>` : "";
   }
+  let loeschBereit = null;
   $("#rechnungen").addEventListener("click", (e) => {
+    const weg = e.target.closest("[data-a-weg]");
+    if (weg) {
+      const i = Number(weg.dataset.aWeg);
+      if (loeschBereit !== i) { loeschBereit = i; weg.textContent = "wirklich löschen?"; return; }
+      daten.ausgaben.splice(i, 1); loeschBereit = null; speichern(); render(); return;
+    }
     const b = e.target.closest("[data-re]");
     if (!b) return;
-    const r = daten.rechnungen[Number(b.dataset.re)];
-    r.status = STATUS[(STATUS.indexOf(r.status || "unbekannt") + 1) % STATUS.length];
+    const id = b.dataset.re;
+    const q = id[0] === "r" ? daten.rechnungen[Number(id.slice(1))] : daten.ausgaben[Number(id.slice(1))];
+    q.status = STATUS[(STATUS.indexOf(q.status || "unbekannt") + 1) % STATUS.length];
     speichern();
+    render();
+  });
+  $("#a-speichern").addEventListener("click", () => {
+    const a = {
+      id: neueId(),
+      datum: $("#a-datum").value,
+      lieferant: $("#a-lieferant").value.trim(),
+      text: $("#a-text").value.trim(),
+      nr: $("#a-nr").value.trim(),
+      brutto: Number($("#a-brutto").value) || 0,
+      ust: Number($("#a-ust").value),
+      status: "bezahlt",
+    };
+    if (!a.lieferant || !a.brutto) { $("#a-meldung").textContent = "Bitte Lieferant und Betrag eintragen."; return; }
+    daten.ausgaben.push(a);
+    speichern();
+    ["a-text", "a-nr", "a-brutto"].forEach((id) => { $("#" + id).value = ""; });
+    $("#a-meldung").textContent = `Gespeichert: ${a.lieferant}, ${euro2(a.brutto)} brutto.`;
     render();
   });
 
@@ -371,7 +430,7 @@
   });
 
   // --- Sichern und laden ----------------------------------------------
-  const sicherung = () => JSON.stringify({ version: 1, gespeichert: new Date().toISOString(), kampagnen: daten.kampagnen, rechnungen: daten.rechnungen }, null, 2);
+  const sicherung = () => JSON.stringify({ version: 1, gespeichert: new Date().toISOString(), kampagnen: daten.kampagnen, rechnungen: daten.rechnungen, ausgaben: daten.ausgaben }, null, 2);
   function herunterladen(name, inhalt, typ) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([inhalt], { type: typ }));
@@ -389,7 +448,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 4, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 5, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);

@@ -245,6 +245,25 @@
     return { anzahl: liste.length, netto: runde2(netto), brutto: runde2(netto * (1 + UST)), offenBrutto: runde2(offen) };
   }
 
+  /* Eingangsrechnung (Ausgabe): Betrag brutto, USt-Satz in Prozent (z. B. 20, 10, 0). */
+  const ausgabeNetto = (a) => runde2((Number(a.brutto) || 0) / (1 + (Number(a.ust ?? 20) || 0) / 100));
+
+  /* Kassabuch eines Jahres: Einnahmen (verschickte Rechnungen, netto) und Ausgaben (Eingangsrechnungen, netto),
+     nach Datum sortiert, mit laufendem Stand. Ausgaben ohne Datum zählen im gewählten Jahr und stehen am Anfang. */
+  function buchungen(rechnungen, ausgaben, jahr) {
+    const j = String(jahr);
+    const ein = (rechnungen || []).filter((r) => !r.storniert && String(r.datum || "").slice(0, 4) === j)
+      .map((r) => ({ art: "einnahme", datum: r.datum, netto: Number(r.netto) || 0, quelle: r }));
+    const aus = (ausgaben || []).filter((a) => !a.datum || String(a.datum).slice(0, 4) === j)
+      .map((a) => ({ art: "ausgabe", datum: a.datum || "", netto: runde2(ausgabeNetto(a)), quelle: a }));
+    const liste = ein.concat(aus).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.art === b.art ? 0 : a.art === "einnahme" ? -1 : 1));
+    let stand = 0;
+    liste.forEach((b) => { stand = runde2(stand + (b.art === "einnahme" ? b.netto : -b.netto)); b.stand = stand; });
+    const einnahmen = runde2(ein.reduce((s, b) => s + b.netto, 0));
+    const ausgabenSumme = runde2(aus.reduce((s, b) => s + b.netto, 0));
+    return { liste, einnahmen, ausgaben: ausgabenSumme, stand: runde2(einnahmen - ausgabenSumme) };
+  }
+
   function csvZelle(v) {
     const s = v == null ? "" : String(v);
     return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -259,6 +278,6 @@
 
   return {
     ANZAHL_TAXIS, parseTaxis, formatTaxis, status, ueberschneidet, belegung, konflikte, freieTaxis,
-    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, rechnungenSumme, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
+    kennzahlen, umsatzVorschau, auslaufend, termine, jahresErgebnis, rechnungenSumme, ausgabeNetto, buchungen, luecken, preisAm, hatStufe, monatsBetrag, monatsAusgabe, netto, toCsv, tage, plusTage, UST,
   };
 });
