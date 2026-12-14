@@ -106,9 +106,12 @@
     { nr: "MX Zahlung 18.06.", datum: "2026-06-18", kampagne: "maxim-alt", netto: 2500, leistung: "Alter Vertrag, 5 Autos à 500 €", status: "bezahlt", quelle: "Kontoauszug", notiz: "Rechnung nicht im Postfach, Zahlung 3.000 € brutto laut BAWAG-Auszug." },
   ];
   const AUSGABEN_KONTO = [
+    { id: "etas-0", datum: "2026-01-27", lieferant: "ETAS", text: "Büro", nr: "RE/25-26-0610", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug (Echtzeitüberweisung)." },
     { id: "etas-1", datum: "2026-03-16", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
     { id: "etas-2", datum: "2026-04-09", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
     { id: "etas-3", datum: "2026-05-12", lieferant: "ETAS", text: "Büro", nr: "RE/26-27-0048", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
+    { id: "etas-4", datum: "2026-07-03", lieferant: "ETAS", text: "Büro Mai 2026, Kolbegasse 75 (Miete, Parkplätze, Betriebskosten)", nr: "RE/26-27-0108", brutto: 807.84, ust: 20, status: "bezahlt",
+      notiz: "Rechnung vom 05.05.2026, netto 673,20 €. Mit der Kaution verrechnet: ETAS hat am 03.07. 1.800 € Kaution minus 807,84 € = 992,16 € zurücküberwiesen (BAWAG-Auszug)." },
     { id: "mirage-hot-01", datum: "2026-01-28", lieferant: "HoT", text: "Aufladungen 01/2026", nr: "", netto: 410.7, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
     { id: "mirage-hot-02", datum: "2026-02-28", lieferant: "HoT", text: "Aufladungen 02/2026", nr: "", netto: 286.5, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
     { id: "mirage-hot-04", datum: "2026-04-28", lieferant: "HoT", text: "Aufladungen 04/2026", nr: "", netto: 186.2, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Summe der Kartenzahlungen im Monat laut BAWAG-Auszug." },
@@ -131,7 +134,7 @@
     return Object.assign(x, { status: "bezahlt", notiz: x.notiz ? `${x.notiz} ${hinweis}` : hinweis });
   };
   const START = {
-    stand: 10,
+    stand: 11,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -222,6 +225,12 @@
   if ((daten.stand || 0) < 10) {
     daten.rechnungen.forEach(erstePruefen);
     daten.stand = 10;
+    store.set(KEY, daten);
+  }
+  // Stand 11: ETAS-Büro Jänner (BAWAG) und Mai (mit der Kaution verrechnet)
+  if ((daten.stand || 0) < 11) {
+    AUSGABEN_KONTO.filter((x) => x.id === "etas-0" || x.id === "etas-4").forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 11;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -563,7 +572,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 10, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 11, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
