@@ -179,8 +179,15 @@
     const pg = d.kampagnen.find((k) => k.id === "pangea");
     if (pg && !pg.projekt) pg.projekt = "Pangea";
   };
+  // Stand 18: neues Büro Oberlaaer Straße 331 (Area Octa GmbH) laut Erste-Bank-Auszug vom 23.11.2026
+  const AUSGABEN_18 = [
+    { id: "buero-oberlaa-miete-2026-12", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Miete 12/2026", nr: "", brutto: 3797.65, ust: 20, status: "bezahlt", notiz: "Laut Erste-Bank-Auszug. USt 20 % angenommen." },
+    { id: "buero-oberlaa-kaution", datum: "2026-11-23", lieferant: "Area Octa", text: "Büro Oberlaaer Straße 331, Kaution (Anteil Taxiads)", nr: "", brutto: 5944.25, ust: 0, status: "bezahlt",
+      notiz: "Kaution 11.500 € an Area Octa, abzüglich 5.555,75 € Sicherheitsleistung von CORY PRODUCTION KG am selben Tag. Kaution ist rückzahlbar." },
+    { id: "buero-oberlaa-gebuehr", datum: "2026-11-23", lieferant: "Area Octa", text: "Finanzamt-Vergebührung Mietvertrag", nr: "", brutto: 1841.43, ust: 0, status: "bezahlt", notiz: "Laut Erste-Bank-Auszug." },
+  ];
   const START = {
-    stand: 17,
+    stand: 18,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -192,6 +199,7 @@
   };
   START.rechnungen = korrektur15(START.rechnungen);
   korrektur16(START);
+  START.ausgaben = START.ausgaben.concat(AUSGABEN_18.map((x) => Object.assign({}, x)));
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
   // Pangea: 200 € brutto Ausgaben pro Fahrzeug und Monat nachtragen, falls noch nicht erfasst
@@ -317,6 +325,11 @@
     const mac = daten.rechnungen.find((r) => r.nr === "2025-MAC001");
     if (mac && mac.notiz) mac.notiz = mac.notiz.replace(" Vereinbart waren laut Angabe 2 Autos à 500 € für einen Monat (1.000 € netto), gezahlt wurden 3.000 € brutto: bitte prüfen.", " 2 Autos für einen Monat, Betrag laut Angabe korrekt.");
     daten.stand = 17;
+    store.set(KEY, daten);
+  }
+  if ((daten.stand || 0) < 18) {
+    AUSGABEN_18.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 18;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -658,7 +671,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 17, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 18, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
