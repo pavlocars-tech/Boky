@@ -119,8 +119,19 @@
   // Bezahlt laut BAWAG-Auszug: Rechnungsnummer + Datum
   const BEZAHLT_KONTO = [["2025-TTNN004", "2026-05-27"], ["2025-TTN004", "2026-05-27"], ["2025-WMN004", "2026-05-27"], ["2025-TTNN005", "2026-06-24"], ["2025-TTN005", "2026-06-24"],
     ["2025-TTNN006", "2026-07-21"], ["2025-TTN005", "2026-07-21"], ["2025-MX0011", "2026-05-27"]];
+  // Bezahlt laut Erste-Bank-Auszug (03.08.–11.12.2026): Rechnungsnummer, Rechnungsdatum, Zahlungseingang
+  const BEZAHLT_ERSTE = [["2025-MX0012", "2026-07-07", "03.08.2026"], ["2026-MXM001", "2026-09-17", "08.10.2026"], ["2026-MXM002", "2026-10-26", "16.11.2026"],
+    ["RE2026-PA-1", "2026-11-19", "23.11.2026"], ["2025-TTNN007", "2026-08-26", "28.08.2026"], ["2025-TTN007", "2026-08-26", "07.09.2026"],
+    ["2025-TTNN008", "2026-09-28", "30.09.2026"], ["2025-TTN008", "2026-09-28", "30.09.2026"], ["2025-WMN008", "2026-09-28", "01.10.2026"],
+    ["2025-WMN009", "2026-10-26", "29.10.2026"], ["2025-TTNN009", "2026-10-26", "04.11.2026"], ["2025-TTN009", "2026-10-26", "04.11.2026"]];
+  const erstePruefen = (x) => {
+    const t = BEZAHLT_ERSTE.find(([n, d]) => n === x.nr && d === x.datum);
+    if (!t || x.status === "bezahlt" && /Erste/.test(x.notiz || "")) return x;
+    const hinweis = `Zahlungseingang ${t[2]} laut Erste-Bank-Auszug.`;
+    return Object.assign(x, { status: "bezahlt", notiz: x.notiz ? `${x.notiz} ${hinweis}` : hinweis });
+  };
   const START = {
-    stand: 9,
+    stand: 10,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -128,7 +139,7 @@
       ...MOZART,
       MAXIM_ALT,
     ],
-    rechnungen: RECHNUNGEN.concat(RECHNUNGEN_KONTO).map((x) => (BEZAHLT_KONTO.some(([n, d]) => n === x.nr && d === x.datum) ? Object.assign({}, x, { status: "bezahlt" }) : x)),
+    rechnungen: RECHNUNGEN.concat(RECHNUNGEN_KONTO).map((x) => (BEZAHLT_KONTO.some(([n, d]) => n === x.nr && d === x.datum) ? Object.assign({}, x, { status: "bezahlt" }) : Object.assign({}, x))).map(erstePruefen),
   };
   let daten = store.get(KEY, null);
   if (!daten || !Array.isArray(daten.kampagnen)) { daten = JSON.parse(JSON.stringify(START)); store.set(KEY, daten); }
@@ -205,6 +216,12 @@
     daten.ausgaben = daten.ausgaben.filter((y) => y.id !== "mirage-hot");
     AUSGABEN_KONTO.forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
     daten.stand = 9;
+    store.set(KEY, daten);
+  }
+  // Stand 10: Zahlungseingänge aus den Erste-Bank-Auszügen (August bis Dezember 2026)
+  if ((daten.stand || 0) < 10) {
+    daten.rechnungen.forEach(erstePruefen);
+    daten.stand = 10;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -546,7 +563,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 9, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 10, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
