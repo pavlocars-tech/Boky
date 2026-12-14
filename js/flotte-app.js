@@ -111,6 +111,13 @@
   const AUSGABEN_KONTO = [
     { id: "mirage-hot-2025-09", datum: "2025-09-03", lieferant: "HoT", text: "Aufladungen 09/2025 (6 Stück)", nr: "", netto: 119.22, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Sechs Kartenzahlungen am 01.09.2025 laut BAWAG-Auszug 2025." },
     { id: "mirage-hot-2025-10", datum: "2025-10-13", lieferant: "HoT", text: "Aufladungen 10/2025 (6 Stück)", nr: "", netto: 119.4, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Sechs Kartenzahlungen am 10.10.2025 laut BAWAG-Auszug 2025." },
+    { id: "dotmedia-1", datum: "2025-08-19", lieferant: "DOT.MEDIA", text: "Folierung, 1. Teilzahlung", nr: "RE-250037", brutto: 1350, ust: 20, status: "bezahlt", notiz: "Rechnung 2.700 €, in zwei Raten bezahlt (BAWAG-Auszug 2025)." },
+    { id: "dotmedia-2", datum: "2025-09-10", lieferant: "DOT.MEDIA", text: "Folierung, Restbetrag", nr: "RE-250037", brutto: 1350, ust: 20, status: "bezahlt", notiz: "Zahlungsgrund „250037 restbetrag von 2700“ (BAWAG-Auszug 2025)." },
+    { id: "dotmedia-3", datum: "2025-09-10", lieferant: "DOT.MEDIA", text: "Folierung", nr: "250070", brutto: 90, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug 2025." },
+    { id: "mirage-amazon-13", datum: "2025-09-10", lieferant: "Amazon", text: "Bildschirme, 2 Bestellungen", nr: "", netto: 37.75, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "15,10 + 22,65 € laut BAWAG-Auszug 2025." },
+    { id: "mirage-amazon-14", datum: "2025-09-20", lieferant: "Amazon", text: "Bildschirme", nr: "", netto: 42.01, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Laut BAWAG-Auszug 2025." },
+    { id: "mirage-amazon-15", datum: "2025-10-08", lieferant: "Amazon", text: "Bildschirme, 9 Bestellungen", nr: "", netto: 335.0, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Neun Kartenzahlungen vom 08.10.2025 laut BAWAG-Auszug 2025." },
+    { id: "mirage-hot-2025-06", datum: "2025-06-02", lieferant: "HoT", text: "Aufladung 05/2025", nr: "", netto: 20, ust: 20, projekt: "Mirage", status: "bezahlt", notiz: "Kartenzahlung vom 29.05.2025 laut BAWAG-Auszug 2025." },
     { id: "etas-0", datum: "2026-01-27", lieferant: "ETAS", text: "Büro", nr: "RE/25-26-0610", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug (Echtzeitüberweisung)." },
     { id: "etas-1", datum: "2026-03-16", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
     { id: "etas-2", datum: "2026-04-09", lieferant: "ETAS", text: "Büro", nr: "", brutto: 807.84, ust: 20, status: "bezahlt", notiz: "Laut BAWAG-Auszug." },
@@ -139,7 +146,7 @@
     return Object.assign(x, { status: "bezahlt", notiz: x.notiz ? `${x.notiz} ${hinweis}` : hinweis });
   };
   const START = {
-    stand: 12,
+    stand: 13,
     ausgaben: AUSGABEN.filter((x) => x.id !== "mirage-hot").concat(AUSGABEN_KONTO),
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -243,6 +250,13 @@
     RECHNUNGEN_KONTO.filter((x) => /^2025-MX00\d$/.test(x.nr)).forEach((x) => { if (!daten.rechnungen.some((y) => y.nr === x.nr && y.datum === x.datum)) daten.rechnungen.push(Object.assign({}, x)); });
     AUSGABEN_KONTO.filter((x) => /^mirage-hot-2025/.test(x.id)).forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
     daten.stand = 12;
+    store.set(KEY, daten);
+  }
+  // Stand 13: DOT.MEDIA-Folierung, weitere Amazon-Bestellungen und HoT-Aufladung 2025
+  if ((daten.stand || 0) < 13) {
+    const ids = ["dotmedia-1", "dotmedia-2", "dotmedia-3", "mirage-amazon-13", "mirage-amazon-14", "mirage-amazon-15", "mirage-hot-2025-06"];
+    AUSGABEN_KONTO.filter((x) => ids.includes(x.id)).forEach((x) => { if (!daten.ausgaben.some((y) => y.id === x.id)) daten.ausgaben.push(Object.assign({}, x)); });
+    daten.stand = 13;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -418,7 +432,7 @@
       ["Ausgaben", euro(kb.ausgaben), `netto, ${kb.liste.filter((b) => b.art === "ausgabe").length} Eingangsrechnungen${offenAus ? ` · offen ${euro(offenAus)} brutto` : ""}`],
       ["Stand laut Rechnungen", (kb.stand < 0 ? "−" : "") + euro(Math.abs(kb.stand)), "Einnahmen minus Ausgaben, netto"],
       ["Fahrzeughalter", euro(halter), "netto, laut Kampagnen (anteilig)"],
-      ["Stand inkl. Fahrzeughalter", (kb.stand - halter < 0 ? "−" : "") + euro(Math.abs(kb.stand - halter)), `${jahr}, ohne Folierungskosten`],
+      ["Stand inkl. Fahrzeughalter", (kb.stand - halter < 0 ? "−" : "") + euro(Math.abs(kb.stand - halter)), `${jahr}, Folierung nur soweit als Ausgabe erfasst`],
       ["Gesamtstand Taxiads", (gs.ergebnis < 0 ? "−" : "") + euro(Math.abs(gs.ergebnis)), "alle Jahre, inkl. Ausgaben ohne Datum"],
     ].map(([t, w, sub]) => `<div class="kachel"><div class="k-titel">${esc(t)}</div><div class="k-wert">${esc(w)}</div><div class="sub">${esc(sub)}</div></div>`).join("");
     const projekte = [...new Set(daten.ausgaben.map((a) => a.projekt).concat(daten.kampagnen.map((k) => k.projekt)).filter(Boolean))];
@@ -584,7 +598,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 12, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 13, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
