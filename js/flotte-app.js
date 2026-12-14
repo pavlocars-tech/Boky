@@ -68,8 +68,8 @@
   ];
   // Eingangsrechnungen (Ausgaben). Weitere bitte über „Ausgabe erfassen“ eintragen.
   const AUSGABEN = [
-    { id: "web-max", datum: "", lieferant: "Max", text: "Webprogrammierung", nr: "", brutto: 9000, ust: 0, status: "bezahlt",
-      notiz: "Datum und USt bitte prüfen (als Betrag ohne USt erfasst)." },
+    { id: "web-max", datum: "", jahr: 2026, lieferant: "Max", text: "Webprogrammierung", nr: "", brutto: 9000, ust: 0, status: "bezahlt",
+      notiz: "2026, genaues Datum fehlt. Als Betrag ohne USt erfasst." },
     // Mirage-Projekt (Tritschtratsch und Mozart Orchester): Einbau, Aufladungen, Amazon-Bestellungen 2025
     { id: "mirage-orlic", datum: "", jahr: 2026, lieferant: "Orlic", text: "Einbau, 14 Autos (13 im Einsatz, 1 Ersatz)", nr: "3623 + 3988", netto: 3024.0, ust: 20, projekt: "Mirage", status: "bezahlt",
       notiz: "Rechnungen aus 2026, genaues Datum fehlt." },
@@ -88,7 +88,7 @@
     { id: "mirage-amazon-12", datum: "2025-11-05", lieferant: "Amazon", text: "Firmenbestellung", nr: "", netto: 385.88, ust: 20, projekt: "Mirage", status: "bezahlt" },
   ];
   const START = {
-    stand: 7,
+    stand: 8,
     ausgaben: AUSGABEN,
     kampagnen: [
       Object.assign({ id: "maxim", kunde: "Maxim", taxis: [1, 2, 3, 4, 5] }, VERTRAEGE.maxim),
@@ -153,6 +153,16 @@
       if (i >= 0) daten.ausgaben[i] = Object.assign({}, x, { status: daten.ausgaben[i].status || x.status });
     });
     daten.stand = 7;
+    store.set(KEY, daten);
+  }
+  // Stand 8: HoT, Orlic und Max gehören zu 2026
+  if ((daten.stand || 0) < 8) {
+    ["web-max", "mirage-hot", "mirage-orlic"].forEach((id) => {
+      const a = daten.ausgaben.find((y) => y.id === id);
+      const neu = AUSGABEN.find((y) => y.id === id);
+      if (a && !a.datum) { a.jahr = 2026; a.notiz = neu.notiz || a.notiz; }
+    });
+    daten.stand = 8;
     store.set(KEY, daten);
   }
   const speichern = () => { if (!store.set(KEY, daten)) meldung("Speichern im Browser nicht möglich. Bitte Sicherung kopieren.", true); };
@@ -347,9 +357,9 @@
       const idx = ein ? "r" + daten.rechnungen.indexOf(q) : "a" + daten.ausgaben.indexOf(q);
       const wer = ein ? esc(namen.get(q.kampagne) || q.kampagne) : `<b>${esc(q.lieferant || "")}</b>`;
       const was = ein ? q.leistung : q.text;
-      const notiz = [!ein && !q.datum ? `Datum fehlt (Jahr ${q.jahr}).` : "", q.notiz || ""].filter(Boolean).join(" ");
+      const notiz = [!ein && !q.datum && !q.jahr ? "Datum fehlt." : "", q.notiz || ""].filter(Boolean).join(" ");
       return `<tr class="${ein ? "" : "zeile-ausgabe"}">
-        <td>${q.datum ? datum(q.datum) : '<span class="verlust">fehlt</span>'}</td><td><b>${esc(q.nr || "–")}</b></td>
+        <td>${q.datum ? datum(q.datum) : q.jahr ? `${esc(q.jahr)}<div class="sub">ohne Tag</div>` : '<span class="verlust">fehlt</span>'}</td><td><b>${esc(q.nr || "–")}</b></td>
         <td>${wer}<div class="sub">${esc(was || "")}${!ein && q.projekt ? ` · Projekt ${esc(q.projekt)}` : ""}</div></td>
         <td class="r">${ein ? euro2(b.netto) + `<div class="sub">${euro2(b.netto * (1 + F.UST))} brutto</div>` : ""}</td>
         <td class="r">${ein ? "" : `<span class="verlust">${euro2(b.netto)}</span><div class="sub">${q.netto != null ? "netto erfasst" : `${euro2(q.brutto)} brutto${Number(q.ust ?? 20) ? "" : ", ohne USt"}`}</div>`}</td>
@@ -494,7 +504,7 @@
     try {
       const d = JSON.parse(text);
       if (!d || !Array.isArray(d.kampagnen)) throw new Error("kein Feld kampagnen");
-      daten = { stand: 7, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
+      daten = { stand: 8, rechnungen: Array.isArray(d.rechnungen) ? d.rechnungen : [], ausgaben: Array.isArray(d.ausgaben) ? d.ausgaben : [], kampagnen: d.kampagnen.map((k) => Object.assign({ id: neueId() }, k, { taxis: (k.taxis || []).map(Number).filter((n) => n >= 1 && n <= F.ANZAHL_TAXIS) })) };
       speichern();
       formLeeren();
       meldung(`${daten.kampagnen.length} Kampagnen geladen.`);
