@@ -48,7 +48,7 @@ Punkte mit **(Claude)** bereitet Claude vor.
 
 ## Do 7. bis Sa 9. Jänner
 
-- [ ] Nachfass-Mail an alle Dezember-Kontakte ohne Antwort **(Claude: Text)**
+- [ ] Nachfass-Mail an alle Dezember-Kontakte ohne Antwort (Text fertig: vertrieb/nachfass-mail.md)
 - [ ] Gebuchte Event-Kampagnen folieren (Ballsaison)
 - [ ] Kunden-Finder wieder voll: 20 Kontakte pro Tag
 
